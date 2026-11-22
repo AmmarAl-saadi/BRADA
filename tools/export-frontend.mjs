@@ -70,6 +70,48 @@ function rebase(html, from) {
   return out;
 }
 
+/**
+ * Menu items and some links are stored root-relative (/shop?sort=newest), so they
+ * never got an origin to rebase. Prefix them with the pages base path.
+ */
+function prefixRootRelative(html) {
+  const attributes = ['href="', 'src="', 'action="'];
+  let out = '';
+  let cursor = 0;
+
+  while (cursor < html.length) {
+    let next = -1;
+    let attr = '';
+
+    for (const candidate of attributes) {
+      const at = html.indexOf(candidate, cursor);
+      if (at !== -1 && (next === -1 || at < next)) {
+        next = at;
+        attr = candidate;
+      }
+    }
+
+    if (next === -1) {
+      out += html.slice(cursor);
+      break;
+    }
+
+    const valueStart = next + attr.length;
+    out += html.slice(cursor, valueStart);
+
+    const rest = html.slice(valueStart);
+    if (!rest.startsWith('/') || rest.startsWith('//') || rest.startsWith(BASE + '/') || rest.startsWith(BASE + '"')) {
+      cursor = valueStart;
+      continue;
+    }
+
+    out += BASE;
+    cursor = valueStart;
+  }
+
+  return out;
+}
+
 function rewrite(html) {
   let out = html;
 
@@ -77,6 +119,8 @@ function rewrite(html) {
   if (drive) out = rebase(out, drive);
 
   for (const prefix of ABSOLUTE_PREFIXES) out = rebase(out, prefix);
+
+  out = prefixRootRelative(out);
 
   return out.replace('</body>', `<script src="${BASE}/demo-preview.js" defer></script>\n</body>`);
 }

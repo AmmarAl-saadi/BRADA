@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="wGsyq3lB45ZK425rxr9gK872JQWFB9RaJmtfKaqB">
+    <meta name="csrf-token" content="HJZJ00a9n9BIM6OXHymd25A1AYDYtJ33bAWVQ46I">
     <meta name="theme-color" content="#1c1917">
 
     <title>Fine Gauge Polo — Brada</title>
@@ -45,7 +45,7 @@
 
     <div class="bg-primary text-primary-fg">
         <div class="container-page flex items-center justify-center gap-2 py-2.5 text-center text-[0.72rem] font-medium uppercase tracking-[0.16em]">
-                            <a href="/shop" class="link-underline">Free delivery on orders over JOD 50 — use code WELCOME10 for 10% off</a>
+                            <a href="/BRADA/shop" class="link-underline">Free delivery on orders over JOD 50 — use code WELCOME10 for 10% off</a>
                     </div>
     </div>
 
@@ -69,7 +69,7 @@
 
                 <nav class="hidden items-center gap-7 lg:flex" aria-label="Menu">
                                                                         <div class="group relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                                <a href="/shop?sort=newest" class="link-underline py-2 text-[0.82rem] font-medium uppercase tracking-[0.12em]">
+                                <a href="/BRADA/shop?sort=newest" class="link-underline py-2 text-[0.82rem] font-medium uppercase tracking-[0.12em]">
                                     New in
                                 </a>
                                                             </div>
@@ -285,7 +285,7 @@
                                     <p class="mt-4 text-sm leading-relaxed text-muted" dir="auto">A quietly considered piece in a soft, substantial fabric — cut to wear often and keep for years.</p>
                 
                 <form method="POST" action="/BRADA/cart/add" class="mt-7 space-y-6">
-                    <input type="hidden" name="_token" value="wGsyq3lB45ZK425rxr9gK872JQWFB9RaJmtfKaqB" autocomplete="off">                    <input type="hidden" name="product_id" value="25">
+                    <input type="hidden" name="_token" value="HJZJ00a9n9BIM6OXHymd25A1AYDYtJ33bAWVQ46I" autocomplete="off">                    <input type="hidden" name="product_id" value="25">
                     <input type="hidden" name="variant_id" :value="variant ? variant.id : ''">
 
                                             <div>
@@ -442,7 +442,7 @@
                     <details class="mt-8 border border-line p-5">
                         <summary class="cursor-pointer text-sm font-medium">Write a review</summary>
                         <form method="POST" action="/BRADA/product/25/review" class="mt-4 space-y-4">
-                            <input type="hidden" name="_token" value="wGsyq3lB45ZK425rxr9gK872JQWFB9RaJmtfKaqB" autocomplete="off">                            <div>
+                            <input type="hidden" name="_token" value="HJZJ00a9n9BIM6OXHymd25A1AYDYtJ33bAWVQ46I" autocomplete="off">                            <div>
                                 <label class="field-label">Your rating</label>
                                 <div class="flex gap-1 text-accent" x-data="{ rating: 5 }">
                                                                             <button type="button" @click="rating = 1" :class="rating >= 1 ? '' : 'opacity-30'">
@@ -603,7 +603,7 @@
                     <div>
                 <p class="eyebrow mb-4">Shop</p>
                 <ul class="space-y-2 text-sm text-muted">
-                                            <li><a href="/shop?sort=newest" class="hover:text-ink">New in</a></li>
+                                            <li><a href="/BRADA/shop?sort=newest" class="hover:text-ink">New in</a></li>
                                             <li><a href="/BRADA/category/shirts" class="hover:text-ink">Shirts</a></li>
                                             <li><a href="/BRADA/category/knitwear" class="hover:text-ink">Knitwear</a></li>
                                             <li><a href="/BRADA/category/trousers" class="hover:text-ink">Trousers</a></li>
@@ -619,7 +619,7 @@
                                             <li><a href="/BRADA/about" class="hover:text-ink">About</a></li>
                                             <li><a href="/BRADA/shipping-returns" class="hover:text-ink">Shipping &amp; returns</a></li>
                                             <li><a href="/BRADA/size-guide" class="hover:text-ink">Size guide</a></li>
-                                            <li><a href="/contact" class="hover:text-ink">Contact</a></li>
+                                            <li><a href="/BRADA/contact" class="hover:text-ink">Contact</a></li>
                                                                 <li><a href="mailto:hello@brada.store" class="hover:text-ink">hello@brada.store</a></li>
                                     </ul>
             </div>
@@ -628,7 +628,7 @@
             <p class="eyebrow mb-4">Join the list</p>
             <p class="text-sm text-muted">Early access to new pieces, styling notes and private sales.</p>
             <form method="POST" action="/BRADA/newsletter" class="mt-4 flex gap-2">
-                <input type="hidden" name="_token" value="wGsyq3lB45ZK425rxr9gK872JQWFB9RaJmtfKaqB" autocomplete="off">                <input type="email" name="email" required placeholder="Your email address"
+                <input type="hidden" name="_token" value="HJZJ00a9n9BIM6OXHymd25A1AYDYtJ33bAWVQ46I" autocomplete="off">                <input type="email" name="email" required placeholder="Your email address"
                        class="field-input flex-1" aria-label="Your email address">
                 <button type="submit" class="btn-primary btn-sm">Subscribe</button>
             </form>
