@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'order_subject' => 'تم تأكيد طلبك {number}',
+    'new_order_subject' => 'طلب جديد {number}',
+    'status_subject' => 'الطلب {number} — :status',
+    'contact_subject' => 'رسالة جديدة من :name',
+    'hello' => 'مرحباً :name،',
+    'thanks' => 'شكراً لطلبك. نجهّزه الآن وسنراسلك عند الشحن.',
+    'new_order_intro' => 'تم استلام طلب جديد في متجرك.',
+    'order_summary' => 'ملخص الطلب',
+    'item' => 'القطعة',
+    'qty' => 'الكمية',
+    'price' => 'السعر',
+    'subtotal' => 'المجموع الفرعي',
+    'shipping' => 'التوصيل',
+    'discount' => 'الخصم',
+    'tax' => 'الضريبة',
+    'total' => 'الإجمالي',
+    'shipping_to' => 'التوصيل إلى',
+    'payment_method' => 'طريقة الدفع',
+    'status_heading' => 'حالة طلبك الآن: :status',
+    'view_order' => 'عرض طلبك',
+    'manage_order' => 'فتح في لوحة التحكم',
+    'contact_heading' => 'رسالة تواصل جديدة',
+    'footer' => 'شكراً لتسوقك معنا.',
+];

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ is_rtl() ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="{{ setting('branding.primary', '#1c1917') }}">
+
+    <title>{{ $meta['title'] ?? setting('seo.meta_title', setting('site.name')) }}</title>
+    <meta name="description" content="{{ $meta['description'] ?? setting('seo.meta_description') }}">
+    @if(!empty($meta['robots']))
+        <meta name="robots" content="{{ $meta['robots'] }}">
+    @endif
+    <link rel="canonical" href="{{ url()->current() }}">
+
+    <meta property="og:type" content="{{ ($meta['type'] ?? 'website') === 'product' ? 'product' : 'website' }}">
+    <meta property="og:site_name" content="{{ setting('site.name') }}">
+    <meta property="og:title" content="{{ $meta['title'] ?? setting('site.name') }}">
+    <meta property="og:description" content="{{ $meta['description'] ?? setting('seo.meta_description') }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if(!empty($meta['image']))
+        <meta property="og:image" content="{{ $meta['image'] }}">
+    @endif
+    <meta name="twitter:card" content="summary_large_image">
+
+    @if(setting('site.favicon'))
+        <link rel="icon" href="{{ media_url(setting('site.favicon')) }}">
+    @endif
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="{{ app(\App\Services\ThemeService::class)->googleFontsUrl() }}" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>{!! theme_css() !!}</style>
+    @if(app(\App\Services\ThemeService::class)->buttonRadius() !== setting('branding.radius'))
+        <style>:root{--button-radius: {{ app(\App\Services\ThemeService::class)->buttonRadius() }};}</style>
+    @endif
+
+    @if(setting('seo.meta_pixel'))
+        <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+        document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '{{ setting('seo.meta_pixel') }}');fbq('track', 'PageView');</script>
+    @endif
+
+    @if(setting('seo.google_analytics'))
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ setting('seo.google_analytics') }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '{{ setting('seo.google_analytics') }}');
+        </script>
+    @endif
+
+    {!! setting('seo.custom_head') !!}
+
+    @if(!empty($meta['product']))
+        @php($p = $meta['product'])
+        <script type="application/ld+json">
+            {!! json_encode([
+                '@context' => 'https://schema.org',
+                '@type' => 'Product',
+                'name' => $p->t('name'),
+                'description' => strip_tags((string) $p->t('short_description')),
+                'image' => $p->main_image ? [media_url($p->main_image)] : [],
+                'sku' => $p->variants->first()?->sku,
+                'brand' => ['@type' => 'Brand', 'name' => $p->brand?->name ?? setting('site.name')],
+                'offers' => [
+                    '@type' => 'Offer',
+                    'priceCurrency' => setting('currency.code', 'JOD'),
+                    'price' => (string) $p->base_price,
+                    'availability' => $p->is_sold_out ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+                    'url' => $p->url,
+                ],
+                'aggregateRating' => $p->reviews->count() ? [
+                    '@type' => 'AggregateRating',
+                    'ratingValue' => $p->rating,
+                    'reviewCount' => $p->reviews->count(),
+                ] : null,
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+        </script>
+    @endif
+
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => setting('site.name'),
+            'url' => url('/'),
+            'email' => setting('site.email'),
+            'telephone' => setting('site.phone'),
+            'address' => setting('site.address'),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+</head>
+<body class="min-h-screen bg-surface text-ink" x-data="{ mobileMenu: false, cartOpen: false, searchOpen: false }">
+
+<a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-fg">
+    {{ __('shop.skip_to_content') }}
+</a>
+
+@if(setting('site.announcement_enabled', true) && setting('site.announcement_text'))
+    <div class="bg-primary text-primary-fg">
+        <div class="container-page flex items-center justify-center gap-2 py-2.5 text-center text-[0.72rem] font-medium uppercase tracking-[0.16em]">
+            @if(setting('site.announcement_link'))
+                <a href="{{ setting('site.announcement_link') }}" class="link-underline">{{ setting('site.announcement_text') }}</a>
+            @else
+                <span>{{ setting('site.announcement_text') }}</span>
+            @endif
+        </div>
+    </div>
+@endif
+
+<header class="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+    <div class="container-page">
+        <div class="flex h-16 items-center justify-between gap-4 lg:h-20">
+            <div class="flex items-center gap-3 lg:hidden">
+                <button type="button" @click="mobileMenu = true" class="btn-ghost -ms-2 p-2" aria-label="{{ __('shop.menu') }}">
+                    <x-icon name="menu" :size="22" />
+                </button>
+            </div>
+
+            <div class="flex flex-1 items-center gap-8 {{ setting('branding.header_layout') === 'center' ? 'justify-center lg:flex-none' : '' }}">
+                <a href="{{ route('home') }}" class="flex items-center gap-2">
+                    @if(setting('site.logo'))
+                        <img src="{{ media_url(setting('site.logo')) }}" alt="{{ setting('site.name') }}" class="h-8 w-auto lg:h-9">
+                    @else
+                        <span class="font-heading text-2xl tracking-[0.18em] uppercase lg:text-[1.7rem]">{{ setting('site.name', 'Brada') }}</span>
+                    @endif
+                </a>
+
+                <nav class="hidden items-center gap-7 lg:flex" aria-label="{{ __('shop.menu') }}">
+                    @if($headerMenu)
+                        @foreach($headerMenu->items as $item)
+                            <div class="group relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                                <a href="{{ $item->url }}" class="link-underline py-2 text-[0.82rem] font-medium uppercase tracking-[0.12em]">
+                                    {{ $item->label }}
+                                </a>
+                                @if($item->children->isNotEmpty())
+                                    <div x-show="open" x-cloak x-transition.opacity.duration.150ms
+                                         class="absolute start-0 top-full z-50 w-56 border border-line bg-surface p-3 shadow-soft">
+                                        @foreach($item->children as $child)
+                                            <a href="{{ $child->url }}" class="block rounded px-3 py-2 text-sm text-muted transition hover:bg-canvas hover:text-ink">
+                                                {{ $child->label }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+                    @endif
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-1 sm:gap-2">
+                <button type="button" @click="searchOpen = !searchOpen" class="btn-ghost p-2.5" aria-label="{{ __('shop.search') }}">
+                    <x-icon name="search" :size="20" />
+                </button>
+
+                <a href="{{ route('wishlist.index') }}" class="hidden btn-ghost p-2.5 sm:inline-flex" aria-label="{{ __('account.wishlist') }}">
+                    <x-icon name="heart" :size="20" />
+                </a>
+
+                @auth
+                    <div class="relative" x-data="{ open: false }">
+                        <button type="button" @click="open = !open" class="btn-ghost p-2.5" aria-label="{{ __('account.dashboard') }}">
+                            <x-icon name="user" :size="20" />
+                        </button>
+                        <div x-show="open" x-cloak @click.outside="open = false" x-transition
+                             class="absolute end-0 top-full z-50 w-52 border border-line bg-surface py-2 shadow-soft">
+                            <a href="{{ route('account.dashboard') }}" class="block px-4 py-2 text-sm hover:bg-canvas">{{ __('account.dashboard') }}</a>
+                            <a href="{{ route('account.orders') }}" class="block px-4 py-2 text-sm hover:bg-canvas">{{ __('account.orders') }}</a>
+                            <a href="{{ route('account.wishlist') }}" class="block px-4 py-2 text-sm hover:bg-canvas">{{ __('account.wishlist') }}</a>
+                            @if(auth()->user()->isStaff())
+                                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm hover:bg-canvas">{{ __('admin.portal') }}</a>
+                            @endif
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="block w-full px-4 py-2 text-start text-sm text-muted hover:bg-canvas">{{ __('account.logout') }}</button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="btn-ghost p-2.5" aria-label="{{ __('auth.sign_in') }}">
+                        <x-icon name="user" :size="20" />
+                    </a>
+                @endauth
+
+                <button type="button" @click="cartOpen = true; fetch('{{ route('cart.mini') }}').then(r => r.json()).then(d => { document.getElementById('mini-cart').innerHTML = d.html; })"
+                        class="btn-ghost relative p-2.5" aria-label="{{ __('cart.title') }}">
+                    <x-icon name="bag" :size="20" />
+                    <span id="cart-count" class="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6rem] font-semibold text-primary-fg">
+                        {{ $cartCount ?? 0 }}
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <div x-show="searchOpen" x-cloak x-transition class="border-t border-line py-4">
+            <form action="{{ route('store.search') }}" method="GET" class="flex items-center gap-3" role="search">
+                <x-icon name="search" :size="18" class="text-muted" />
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('shop.search_placeholder') }}"
+                       class="w-full border-0 bg-transparent p-0 text-lg placeholder:text-muted focus:ring-0" autofocus>
+                <button type="submit" class="btn-primary btn-sm">{{ __('shop.search') }}</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+{{-- Mobile navigation --}}
+<div x-show="mobileMenu" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-black/40" @click="mobileMenu = false"></div>
+    <div class="absolute inset-y-0 start-0 flex w-[86%] max-w-sm flex-col bg-surface p-6 shadow-soft"
+         x-show="mobileMenu" x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="-translate-x-full rtl:translate-x-full" x-transition:enter-end="translate-x-0"
+         @keydown.escape.window="mobileMenu = false">
+        <div class="flex items-center justify-between border-b border-line pb-4">
+            <span class="font-heading text-xl">{{ setting('site.name') }}</span>
+            <button type="button" @click="mobileMenu = false" class="btn-ghost p-2" aria-label="{{ __('shop.close') }}">
+                <x-icon name="close" />
+            </button>
+        </div>
+        <nav class="mt-6 flex-1 space-y-1 overflow-y-auto">
+            @foreach($navCategories as $category)
+                <a href="{{ $category->url }}" class="block py-2.5 font-heading text-lg">{{ $category->t('name') }}</a>
+                @foreach($category->children as $child)
+                    <a href="{{ $child->url }}" class="block py-1.5 ps-4 text-sm text-muted">{{ $child->t('name') }}</a>
+                @endforeach
+            @endforeach
+        </nav>
+        <div class="mt-6 space-y-3 border-t border-line pt-4 text-sm">
+            <a href="{{ route('store.search') }}" class="block">{{ __('shop.search') }}</a>
+            <a href="{{ route('wishlist.index') }}" class="block">{{ __('account.wishlist') }}</a>
+            @auth
+                <a href="{{ route('account.dashboard') }}" class="block">{{ __('account.dashboard') }}</a>
+            @else
+                <a href="{{ route('login') }}" class="block">{{ __('auth.sign_in') }}</a>
+            @endauth
+            @if(count((array) setting('site.locales', ['en'])) > 1)
+                <div class="flex gap-3 pt-2 text-xs uppercase tracking-wider text-muted">
+                    @foreach(config('store.locales') as $code => $locale)
+                        <a href="{{ route('locale.switch', $code) }}" class="{{ app()->getLocale() === $code ? 'text-ink underline' : '' }}">{{ $locale['label'] }}</a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+{{-- Cart drawer --}}
+<div x-show="cartOpen" x-cloak class="fixed inset-0 z-50" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-black/40" @click="cartOpen = false"></div>
+    <div class="absolute inset-y-0 end-0 flex w-full max-w-md flex-col bg-surface shadow-soft"
+         x-show="cartOpen" x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="translate-x-full rtl:-translate-x-full" x-transition:enter-end="translate-x-0"
+         @keydown.escape.window="cartOpen = false">
+        <div class="flex items-center justify-between border-b border-line px-5 py-4">
+            <h2 class="font-heading text-xl">{{ __('cart.title') }}</h2>
+            <button type="button" @click="cartOpen = false" class="btn-ghost p-2" aria-label="{{ __('shop.close') }}">
+                <x-icon name="close" />
+            </button>
+        </div>
+        <div id="mini-cart" class="flex-1 overflow-y-auto px-5 py-4">
+            <p class="py-10 text-center text-sm text-muted">{{ __('shop.loading') }}</p>
+        </div>
+        <div class="border-t border-line p-5">
+            <a href="{{ route('cart.index') }}" class="btn-primary w-full">{{ __('cart.title') }}</a>
+            <a href="{{ route('checkout.index') }}" class="btn-outline mt-2 w-full">{{ __('cart.checkout') }}</a>
+        </div>
+    </div>
+</div>
+
+<x-flash />
+
+<main id="main">
+    @yield('content')
+</main>
+
+<footer class="mt-20 border-t border-line bg-canvas">
+    <div class="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-4">
+        <div>
+            <p class="font-heading text-2xl tracking-[0.14em] uppercase">{{ setting('site.name') }}</p>
+            <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">{{ setting('site.tagline') }}</p>
+            <div class="mt-5 flex gap-3">
+                @foreach((array) setting('site.socials', []) as $network => $link)
+                    @if($link)
+                        <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($network) }}"
+                           class="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-primary hover:text-ink">
+                            <x-icon :name="$network === 'instagram' ? 'instagram' : ($network === 'facebook' ? 'facebook' : 'external')" :size="16" />
+                        </a>
+                    @endif
+                @endforeach
+            </div>
+        </div>
+
+        @if($footerMenu)
+            <div>
+                <p class="eyebrow mb-4">{{ __('shop.shop') }}</p>
+                <ul class="space-y-2 text-sm text-muted">
+                    @foreach($footerMenu->items as $item)
+                        <li><a href="{{ $item->url }}" class="hover:text-ink">{{ $item->label }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if($footerMenuTwo)
+            <div>
+                <p class="eyebrow mb-4">{{ __('pages.contact_title') }}</p>
+                <ul class="space-y-2 text-sm text-muted">
+                    @foreach($footerMenuTwo->items as $item)
+                        <li><a href="{{ $item->url }}" class="hover:text-ink">{{ $item->label }}</a></li>
+                    @endforeach
+                    @if(setting('site.email'))
+                        <li><a href="mailto:{{ setting('site.email') }}" class="hover:text-ink">{{ setting('site.email') }}</a></li>
+                    @endif
+                </ul>
+            </div>
+        @endif
+
+        <div>
+            <p class="eyebrow mb-4">{{ __('shop.newsletter_title') }}</p>
+            <p class="text-sm text-muted">{{ __('shop.newsletter_text') }}</p>
+            <form method="POST" action="{{ route('store.newsletter') }}" class="mt-4 flex gap-2">
+                @csrf
+                <input type="email" name="email" required placeholder="{{ __('shop.email_placeholder') }}"
+                       class="field-input flex-1" aria-label="{{ __('shop.email_placeholder') }}">
+                <button type="submit" class="btn-primary btn-sm">{{ __('shop.subscribe') }}</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="border-t border-line">
+        <div class="container-page flex flex-col items-center justify-between gap-4 py-6 text-xs text-muted sm:flex-row">
+            <p>&copy; {{ now()->year }} {{ setting('site.name') }}. {{ setting('site.copyright') }}</p>
+            <div class="flex items-center gap-4">
+                @if(count((array) setting('site.locales', ['en'])) > 1)
+                    @foreach(config('store.locales') as $code => $locale)
+                        <a href="{{ route('locale.switch', $code) }}" class="{{ app()->getLocale() === $code ? 'font-semibold text-ink' : 'hover:text-ink' }}">{{ $locale['label'] }}</a>
+                    @endforeach
+                @endif
+                <span class="hidden sm:inline">{{ __('pages.trust_secure') }}</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+@include('store.partials.popup')
+
+{!! setting('seo.custom_footer') !!}
+</body>
+</html>

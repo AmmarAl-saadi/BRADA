@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'sign_in' => 'Sign in',
+    'sign_in_hint' => 'Welcome back. Sign in to track orders and save your favourites.',
+    'create_account' => 'Create account',
+    'register_hint' => 'Create an account for faster checkout and order tracking.',
+    'email' => 'Email address',
+    'password' => 'Password',
+    'confirm_password' => 'Confirm password',
+    'name' => 'Full name',
+    'phone' => 'Phone (optional)',
+    'remember' => 'Keep me signed in',
+    'forgot' => 'Forgot your password?',
+    'no_account' => 'New here?',
+    'have_account' => 'Already have an account?',
+    'reset_password' => 'Reset password',
+    'reset_hint' => 'Enter your email and we will send you a reset link.',
+    'send_link' => 'Send reset link',
+    'new_password' => 'New password',
+    'update_password' => 'Update password',
+    'failed' => 'Those details do not match our records.',
+    'blocked' => 'This account is not available. Please contact the store.',
+    'welcome' => 'Welcome, :name.',
+    'welcome_back' => 'Welcome back, :name.',
+    'throttle' => 'Too many attempts. Please try again in :seconds seconds.',
+    'back_to_store' => 'Back to the store',
+];

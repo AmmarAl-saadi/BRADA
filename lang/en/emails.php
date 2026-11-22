@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'order_subject' => 'Your order {number} is confirmed',
+    'new_order_subject' => 'New order {number}',
+    'status_subject' => 'Order {number} — :status',
+    'contact_subject' => 'New message from :name',
+    'hello' => 'Hello :name,',
+    'thanks' => 'Thank you for your order. We are preparing it now and will email you as soon as it ships.',
+    'new_order_intro' => 'A new order has been placed in your store.',
+    'order_summary' => 'Order summary',
+    'item' => 'Item',
+    'qty' => 'Qty',
+    'price' => 'Price',
+    'subtotal' => 'Subtotal',
+    'shipping' => 'Shipping',
+    'discount' => 'Discount',
+    'tax' => 'Tax',
+    'total' => 'Total',
+    'shipping_to' => 'Shipping to',
+    'payment_method' => 'Payment method',
+    'status_heading' => 'Your order is now :status',
+    'view_order' => 'View your order',
+    'manage_order' => 'Open in the admin portal',
+    'contact_heading' => 'New contact message',
+    'footer' => 'Thank you for shopping with us.',
+];

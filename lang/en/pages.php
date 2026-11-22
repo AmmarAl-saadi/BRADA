@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'search_title' => 'Search',
+    'contact_title' => 'Contact us',
+    'contact_intro' => 'Questions about an order, sizing or a piece you have your eye on? Send us a note and we will reply within one working day.',
+    'contact_sent' => 'Thank you — your message is with us.',
+    'contact_subject' => 'Subject',
+    'contact_message' => 'Message',
+    'send_message' => 'Send message',
+    'visit_us' => 'Visit us',
+    'call_us' => 'Call us',
+    'email_us' => 'Email us',
+    'newsletter_subscribed' => 'You are on the list. Welcome.',
+    'maintenance_title' => 'We will be right back',
+    'not_found_title' => 'We cannot find that page',
+    'not_found_text' => 'The page may have moved, or the piece may have sold out. Let us take you back to the shop.',
+    'forbidden_title' => 'You do not have access',
+    'forbidden_text' => 'If you think this is a mistake, contact the store owner.',
+    'error_title' => 'Something went wrong',
+    'back_home' => 'Back to the store',
+    'trust_shipping' => 'Free delivery over JOD 50',
+    'trust_returns' => '14-day easy returns',
+    'trust_support' => 'Real people, ready to help',
+    'trust_secure' => 'Secure checkout',
+];

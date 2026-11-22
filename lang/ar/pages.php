@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'search_title' => 'بحث',
+    'contact_title' => 'تواصل معنا',
+    'contact_intro' => 'أسئلة عن طلب أو مقاس أو قطعة تعجبك؟ أرسل لنا رسالة وسنرد خلال يوم عمل واحد.',
+    'contact_sent' => 'شكراً لك — وصلتنا رسالتك.',
+    'contact_subject' => 'الموضوع',
+    'contact_message' => 'الرسالة',
+    'send_message' => 'إرسال الرسالة',
+    'visit_us' => 'زورونا',
+    'call_us' => 'اتصل بنا',
+    'email_us' => 'راسلنا',
+    'newsletter_subscribed' => 'أنت في القائمة. أهلاً بك.',
+    'maintenance_title' => 'سنعود بعد قليل',
+    'not_found_title' => 'لم نجد هذه الصفحة',
+    'not_found_text' => 'قد تكون الصفحة انتقلت أو نفدت القطعة. لنعد بك إلى المتجر.',
+    'forbidden_title' => 'لا تملك صلاحية الوصول',
+    'forbidden_text' => 'إذا كنت تعتقد أن هذا خطأ، تواصل مع صاحب المتجر.',
+    'error_title' => 'حدث خطأ ما',
+    'back_home' => 'العودة إلى المتجر',
+    'trust_shipping' => 'توصيل مجاني فوق 50 د.أ',
+    'trust_returns' => 'إرجاع سهل خلال 14 يوماً',
+    'trust_support' => 'فريق حقيقي جاهز للمساعدة',
+    'trust_secure' => 'دفع آمن',
+];
