@@ -46,8 +46,15 @@
                                 </select>
                             </div>
                             <div><label class="admin-label">{{ __('admin.position') }}</label><input type="number" name="position" class="admin-input" value="{{ $banner->position }}"></div>
-                            <div><label class="admin-label">{{ __('admin.desktop_image') }}</label><input type="file" name="image_desktop" accept="image/*" class="admin-input"></div>
-                            <div><label class="admin-label">{{ __('admin.mobile_image') }}</label><input type="file" name="image_mobile" accept="image/*" class="admin-input"></div>
+                            <div>
+                                <label class="admin-label">{{ __('admin.desktop_image') }}</label>
+                                <input type="file" name="image_desktop" accept="image/*" class="admin-input">
+                            </div>
+                            <div>
+                                <label class="admin-label">{{ __('admin.mobile_image') }}</label>
+                                <input type="file" name="image_mobile" accept="image/*" class="admin-input">
+                            </div>
+                            <p class="text-xs text-stone-500 sm:col-span-2">{{ __('admin.banner_size_hint') }}</p>
                             <div><label class="admin-label">{{ __('admin.starts_at') }}</label><input type="datetime-local" name="starts_at" class="admin-input" value="{{ $banner->starts_at?->format('Y-m-d\TH:i') }}"></div>
                             <div><label class="admin-label">{{ __('admin.ends_at') }}</label><input type="datetime-local" name="ends_at" class="admin-input" value="{{ $banner->ends_at?->format('Y-m-d\TH:i') }}"></div>
                             <label class="flex items-center gap-2 text-sm">
@@ -86,6 +93,7 @@
                 <div><label class="admin-label" for="button_text">{{ __('admin.button_label') }}</label><input id="button_text" name="button_text" class="admin-input" value="{{ old('button_text') }}"></div>
                 <div><label class="admin-label" for="image_desktop">{{ __('admin.desktop_image') }}</label><input id="image_desktop" type="file" name="image_desktop" accept="image/*" class="admin-input"></div>
                 <div><label class="admin-label" for="image_mobile">{{ __('admin.mobile_image') }}</label><input id="image_mobile" type="file" name="image_mobile" accept="image/*" class="admin-input"></div>
+                <p class="text-xs text-stone-500">{{ __('admin.banner_size_hint') }}</p>
                 <label class="flex items-center gap-2 text-sm">
                     <input type="hidden" name="is_active" value="0">
                     <input type="checkbox" name="is_active" value="1" checked class="rounded border-stone-300">

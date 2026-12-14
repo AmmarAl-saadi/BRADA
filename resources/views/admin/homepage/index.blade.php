@@ -4,6 +4,9 @@
 
 @section('content')
     <x-admin.page-header :title="__('admin.sidebar.homepage')" :description="__('admin.homepage_intro')">
+        <a href="{{ route('admin.banners.index') }}" class="admin-btn-secondary">
+            <x-icon name="image" :size="15" /> {{ __('admin.manage_banners') }}
+        </a>
         <a href="{{ route('home') }}" target="_blank" class="admin-btn-secondary">
             <x-icon name="external" :size="15" /> {{ __('admin.preview') }}
         </a>
@@ -37,6 +40,12 @@
 
                     <details class="mt-3">
                         <summary class="cursor-pointer text-xs font-medium text-stone-500">{{ __('admin.edit_section') }}</summary>
+                        @if($section->type === 'hero')
+                            <p class="mt-3 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-800">
+                                {{ __('admin.hero_photo_hint') }}
+                                <a href="{{ route('admin.banners.index') }}" class="underline">{{ __('admin.manage_banners') }}</a>
+                            </p>
+                        @endif
                         <form method="POST" action="{{ route('admin.homepage.update', $section) }}" class="mt-3 grid gap-3 sm:grid-cols-2">
                             @csrf @method('PUT')
                             <div>

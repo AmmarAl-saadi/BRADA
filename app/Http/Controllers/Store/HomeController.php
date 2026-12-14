@@ -38,6 +38,7 @@ class HomeController
         return match ($section->typeEnum()) {
             SectionType::Hero => [
                 'banners' => Banner::visible()->where('placement', 'home_hero')->get(),
+                'categories' => Category::active()->roots()->orderBy('position')->limit(8)->get(),
             ],
             SectionType::CategoryTiles => [
                 'categories' => Category::active()

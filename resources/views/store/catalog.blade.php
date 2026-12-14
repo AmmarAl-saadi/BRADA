@@ -26,11 +26,21 @@
         </div>
     </div>
 
+    <div class="border-b border-line bg-surface">
+        <div class="container-page flex items-center gap-2 overflow-x-auto py-4 no-scrollbar">
+            <a href="{{ route('store.shop') }}" class="whitespace-nowrap {{ ! $category && ! $collection ? 'chip-active' : 'chip' }}">{{ __('shop.all_products') }}</a>
+            @foreach($navCategories as $root)
+                @php($isCurrent = $category && ($category->id === $root->id || $category->parent_id === $root->id))
+                <a href="{{ $root->url }}" class="whitespace-nowrap {{ $isCurrent ? 'chip-active' : 'chip' }}">{{ $root->t('name') }}</a>
+            @endforeach
+        </div>
+    </div>
+
     @if($category && $category->children->isNotEmpty())
-        <div class="border-b border-line bg-surface">
-            <div class="container-page flex gap-2 overflow-x-auto py-4 no-scrollbar">
+        <div class="border-b border-line bg-canvas">
+            <div class="container-page flex gap-2 overflow-x-auto py-3 no-scrollbar">
                 @foreach($category->children as $child)
-                    <a href="{{ $child->url }}" class="chip whitespace-nowrap">{{ $child->t('name') }}</a>
+                    <a href="{{ $child->url }}" class="chip whitespace-nowrap bg-surface">{{ $child->t('name') }}</a>
                 @endforeach
             </div>
         </div>

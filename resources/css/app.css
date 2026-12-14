@@ -129,6 +129,10 @@
         @apply inline-flex items-center rounded-full border border-line px-3.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-muted transition hover:border-accent hover:text-ink;
     }
 
+    .chip-active {
+        @apply inline-flex items-center rounded-full border border-accent bg-primary px-3.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-primary-fg;
+    }
+
     .pill {
         @apply inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.18em];
     }

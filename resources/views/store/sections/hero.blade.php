@@ -1,45 +1,95 @@
 @php($banners = $data['banners'] ?? collect())
+@php($categories = $data['categories'] ?? collect())
 
 @if($banners->isNotEmpty())
-    <section class="relative" x-data="{ active: 0, count: {{ $banners->count() }} }"
-             @if($banners->count() > 1) x-init="setInterval(() => active = (active + 1) % count, 7000)" @endif>
-        <div class="relative h-[72vh] min-h-[460px] w-full overflow-hidden bg-canvas md:h-[82vh]">
-            @foreach($banners as $index => $banner)
-                <div x-show="active === {{ $index }}" x-transition.opacity.duration.900ms class="absolute inset-0">
-                    <img src="{{ media_url($banner->image_desktop) }}" alt="{{ $banner->title }}"
-                         class="h-full w-full object-cover" loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#160e08]/90 via-[#160e08]/35 to-[#160e08]/15"></div>
-                    <div class="absolute inset-x-0 bottom-0">
-                        <div class="container-page pb-16 md:pb-24">
-                            <div class="max-w-2xl text-[#f6ead3]" dir="auto">
-                                <p class="flex items-center gap-3 text-[0.62rem] font-medium uppercase tracking-[0.4em] text-accent">
-                                    <span class="h-px w-10 bg-accent"></span>
-                                    {{ $section->subtitle ?: setting('site.tagline') }}
-                                </p>
-                                <h1 class="mt-5 font-heading text-[2.7rem] font-light leading-[1.02] tracking-tight md:text-[4.5rem]">{{ $banner->title }}</h1>
-                                @if($banner->subtitle)
-                                    <p class="mt-5 max-w-md text-sm leading-relaxed text-[#e6d8c0]/85 md:text-[0.95rem]">{{ $banner->subtitle }}</p>
-                                @endif
-                                @if($banner->link)
-                                    <a href="{{ $banner->link }}" class="btn mt-9 border border-accent px-9 py-3.5 text-accent transition hover:bg-accent hover:text-accent-fg">
-                                        {{ $banner->button_text ?: __('shop.view_all') }}
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
+    <section class="relative overflow-hidden border-b border-line bg-marble"
+             x-data="{ active: 0, count: {{ $banners->count() }} }"
+             @if($banners->count() > 1) x-init="setInterval(() => active = (active + 1) % count, 8000)" @endif>
+        <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent"></div>
+
+        <div class="container-page pt-7 md:pt-12">
+            <div class="mx-auto w-full max-w-5xl">
+                <div class="border border-[#cbb287] bg-surface p-1.5 shadow-[0_36px_70px_-45px_rgba(36,26,18,0.55)] md:p-2">
+                    <div class="relative aspect-[470/353] overflow-hidden border border-[#e2d3b6] md:aspect-[960/353]">
+                        @foreach($banners as $index => $banner)
+                            @php($image = $banner->image_desktop)
+                            @if($banner->link)
+                                <a href="{{ $banner->link }}" x-show="active === {{ $index }}"
+                                   @if($index > 0) x-transition.opacity.duration.700ms @endif
+                                   class="absolute inset-0 block">
+                            @else
+                                <div x-show="active === {{ $index }}"
+                                     @if($index > 0) x-transition.opacity.duration.700ms @endif
+                                     class="absolute inset-0">
+                            @endif
+                                <picture>
+                                    <source media="(max-width: 767px)" srcset="{{ media_url($banner->image_mobile ?: $image) }}">
+                                    <img src="{{ media_url($image) }}" alt="{{ $banner->title }}"
+                                         class="h-full w-full object-cover" loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
+                                </picture>
+                            @if($banner->link)
+                                </a>
+                            @else
+                                </div>
+                            @endif
+                        @endforeach
                     </div>
                 </div>
-            @endforeach
+            </div>
+        </div>
+
+        <div class="container-page pb-11 pt-8 text-center md:pb-16 md:pt-12">
+            <div class="grid">
+                @foreach($banners as $index => $banner)
+                    <div class="col-start-1 row-start-1" x-show="active === {{ $index }}">
+                        <p class="flex items-center justify-center gap-3 text-[0.6rem] font-medium uppercase tracking-[0.42em] text-accent">
+                            <span class="hidden h-px w-10 bg-accent sm:block"></span>
+                            {{ $section->subtitle ?: setting('site.tagline') }}
+                            <span class="hidden h-px w-10 bg-accent sm:block"></span>
+                        </p>
+                        <h1 class="mx-auto mt-4 max-w-3xl font-heading text-[2.35rem] font-light leading-[1.04] tracking-tight md:text-[3.9rem]">
+                            {{ $banner->title }}
+                        </h1>
+                        @if($banner->subtitle)
+                            <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted md:text-[0.95rem]">{{ $banner->subtitle }}</p>
+                        @endif
+                        <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                            @if($banner->link)
+                                <a href="{{ $banner->link }}" class="btn-primary w-full px-10 sm:w-auto">
+                                    {{ $banner->button_text ?: __('shop.view_all') }}
+                                </a>
+                            @endif
+                            <a href="{{ route('store.shop') }}" class="btn-ghost group gap-3 px-6 text-[0.68rem] uppercase tracking-[0.24em]">
+                                {{ __('shop.all_products') }}
+                                <span class="h-px w-8 bg-accent transition-all duration-300 group-hover:w-12"></span>
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
 
             @if($banners->count() > 1)
-                <div class="absolute inset-x-0 bottom-6 flex justify-center gap-3">
+                <div class="mt-9 flex justify-center gap-3">
                     @foreach($banners as $index => $banner)
                         <button type="button" @click="active = {{ $index }}"
-                                :class="active === {{ $index }} ? 'w-10 bg-accent' : 'w-3 bg-white/40'"
-                                class="h-px transition-all duration-500" aria-label="{{ __('shop.view_all') }} {{ $index + 1 }}"></button>
+                                :class="active === {{ $index }} ? 'w-10 bg-accent' : 'w-3 bg-[#d8c9ae]'"
+                                class="h-px transition-all duration-500"
+                                aria-label="{{ __('shop.view_all') }} {{ $index + 1 }}"></button>
                     @endforeach
                 </div>
             @endif
         </div>
     </section>
+
+    @if($categories->isNotEmpty())
+        <div class="border-b border-line bg-surface">
+            <div class="container-page flex items-center gap-2 overflow-x-auto py-3.5 no-scrollbar">
+                <span class="whitespace-nowrap pe-1 text-[0.56rem] uppercase tracking-[0.28em] text-muted">{{ __('shop.shop') }}</span>
+                <span class="me-1 h-px w-5 shrink-0 bg-accent"></span>
+                @foreach($categories as $category)
+                    <a href="{{ $category->url }}" class="chip whitespace-nowrap">{{ $category->t('name') }}</a>
+                @endforeach
+            </div>
+        </div>
+    @endif
 @endif
