@@ -1,23 +1,25 @@
 @extends('layouts.store')
 
 @section('content')
-    <div class="container-page py-6">
-        <nav class="text-xs text-muted" aria-label="breadcrumb">
-            <a href="{{ route('home') }}" class="hover:text-ink">{{ __('shop.home') }}</a>
-            <span class="mx-2">/</span>
-            @if($product->category)
-                <a href="{{ $product->category->url }}" class="hover:text-ink">{{ $product->category->t('name') }}</a>
-                <span class="mx-2">/</span>
-            @endif
-            <span class="text-ink">{{ $product->t('name') }}</span>
-        </nav>
+    <div class="bg-marble border-b border-line">
+        <div class="container-page py-6">
+            <nav class="flex flex-wrap items-center gap-2 text-[0.6rem] uppercase tracking-[0.22em] text-muted" aria-label="breadcrumb">
+                <a href="{{ route('home') }}" class="transition hover:text-accent">{{ __('shop.home') }}</a>
+                <span class="text-accent">/</span>
+                @if($product->category)
+                    <a href="{{ $product->category->url }}" class="transition hover:text-accent">{{ $product->category->t('name') }}</a>
+                    <span class="text-accent">/</span>
+                @endif
+                <span class="text-ink">{{ $product->t('name') }}</span>
+            </nav>
+        </div>
     </div>
 
     <div class="container-page pb-16" x-data="productOptions(@js($variantPayload), { basePrice: {{ (float) $product->base_price }} })">
         <div class="grid gap-10 lg:grid-cols-2 lg:gap-14">
             {{-- Gallery --}}
             <div class="space-y-3" x-data="{ active: 0 }">
-                <div class="relative aspect-editorial overflow-hidden rounded-brand bg-canvas">
+                <div class="relative aspect-editorial overflow-hidden border border-line bg-canvas">
                     @forelse($product->images as $index => $image)
                         <img x-show="active === {{ $index }} || (image && @js(media_url($image->path)) === image)"
                              x-transition.opacity.duration.200ms
@@ -35,7 +37,7 @@
                     @if($product->is_sold_out)
                         <span class="pill absolute start-4 top-4 bg-ink text-white">{{ __('shop.sold_out') }}</span>
                     @elseif($product->is_new)
-                        <span class="pill absolute start-4 top-4 bg-surface/95 text-ink">{{ __('shop.new') }}</span>
+                        <span class="pill absolute start-4 top-4 bg-surface text-ink">{{ __('shop.new') }}</span>
                     @endif
                 </div>
 
@@ -174,7 +176,7 @@
                     </form>
                 @endauth
 
-                <dl class="mt-8 space-y-2 border-t border-line pt-6 text-xs text-muted">
+                <dl class="mt-8 space-y-2.5 border-t border-accent pt-6 text-xs text-muted">
                     <div class="flex gap-2"><x-icon name="truck" :size="15" /><span>{{ __('pages.trust_shipping') }} · <bdi>{{ setting('shipping.delivery_time') }}</bdi></span></div>
                     <div class="flex gap-2"><x-icon name="refresh" :size="15" /><span>{{ __('pages.trust_returns') }}</span></div>
                     <div class="flex gap-2"><x-icon name="shield" :size="15" /><span>{{ __('pages.trust_secure') }}</span></div>
@@ -279,7 +281,7 @@
     </div>
 
     {{-- Sticky mobile add to cart --}}
-    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur lg:hidden"
+    <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 backdrop-blur lg:hidden"
          x-data="{ show: false }" x-show="show" x-cloak
          x-init="window.addEventListener('scroll', () => show = window.scrollY > 500)">
         <div class="flex items-center gap-3">

@@ -114,6 +114,16 @@ class CatalogSeeder extends Seeder
         ['Merino Half-Zip', 'sweaters'],
     ];
 
+    /** Root category photo used by the home page category tiles. */
+    protected array $categoryImages = [
+        'Shirts' => 'demo/shirt.jpg',
+        'Knitwear' => 'demo/knit.jpg',
+        'Trousers' => 'demo/trousers.jpg',
+        'Outerwear' => 'demo/coat.jpg',
+        'Tees & Sweats' => 'demo/hoodie.jpg',
+        'Accessories' => 'demo/bag.jpg',
+    ];
+
     public function run(): void
     {
         $colors = $this->seedColors();
@@ -186,6 +196,10 @@ class CatalogSeeder extends Seeder
                 ['slug' => Str::slug($rootName)],
                 ['name' => $rootName, 'parent_id' => null, 'position' => $position++, 'is_active' => true],
             );
+
+            if ($photo = ($this->categoryImages[$rootName] ?? null)) {
+                $root->update(['image' => $photo]);
+            }
 
             foreach ($children as $childName) {
                 $leaf = Category::updateOrCreate(

@@ -6,33 +6,37 @@
  | Design tokens
  | The :root values are fallbacks; the layout overrides them at runtime
  | with the values the manager saves in Admin > Appearance.
+ | Palette: ivory marble, antique brass, espresso.
  * ------------------------------------------------------------------ */
 :root {
-    --c-primary: #1c1917;
-    --c-primary-fg: #ffffff;
-    --c-secondary: #7c6f64;
+    --c-primary: #241a12;
+    --c-primary-fg: #f7edda;
+    --c-secondary: #6f5c45;
     --c-secondary-fg: #ffffff;
-    --c-accent: #b45309;
-    --c-accent-fg: #ffffff;
-    --c-bg: #ffffff;
-    --c-text: #1c1917;
-    --c-muted: #78716c;
-    --c-border: #e7e5e4;
-    --c-canvas: #faf9f7;
-    --c-fallback-primary: #1c1917;
-    --c-fallback-primary-fg: #ffffff;
-    --c-fallback-secondary: #7c6f64;
+    --c-accent: #b08d57;
+    --c-accent-fg: #241a12;
+    --c-bg: #fbf7ef;
+    --c-text: #241a12;
+    --c-muted: #7a6a58;
+    --c-border: #e3d7c3;
+    --c-canvas: #f4ecdd;
+    --c-fallback-primary: #241a12;
+    --c-fallback-primary-fg: #f7edda;
+    --c-fallback-secondary: #6f5c45;
     --c-fallback-secondary-fg: #ffffff;
-    --c-fallback-accent: #b45309;
-    --c-fallback-accent-fg: #ffffff;
-    --c-fallback-bg: #ffffff;
-    --c-fallback-text: #1c1917;
-    --c-fallback-muted: #78716c;
-    --c-fallback-border: #e7e5e4;
-    --c-fallback-canvas: #faf9f7;
-    --radius: 0.25rem;
-    --font-heading: 'Playfair Display', Georgia, serif;
-    --font-body: 'Inter', system-ui, sans-serif;
+    --c-fallback-accent: #b08d57;
+    --c-fallback-accent-fg: #241a12;
+    --c-fallback-bg: #fbf7ef;
+    --c-fallback-text: #241a12;
+    --c-fallback-muted: #7a6a58;
+    --c-fallback-border: #e3d7c3;
+    --c-fallback-canvas: #f4ecdd;
+    --gold: #b08d57;
+    --gold-soft: #d8c3a0;
+    --espresso: #211710;
+    --radius: 0px;
+    --font-heading: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Jost', system-ui, sans-serif;
 }
 
 @layer base {
@@ -43,6 +47,7 @@
 
     body {
         @apply bg-surface font-body text-ink antialiased;
+        font-feature-settings: 'kern' 1;
     }
 
     h1,
@@ -50,14 +55,20 @@
     h3,
     h4 {
         @apply font-heading font-normal tracking-tight;
+        letter-spacing: 0.005em;
     }
 
     :focus-visible {
-        @apply outline-none ring-2 ring-offset-2 ring-primary ring-offset-surface;
+        @apply outline-none ring-2 ring-offset-2 ring-accent ring-offset-surface;
     }
 
     [dir='rtl'] body {
         font-family: var(--font-body), 'Cairo', 'Segoe UI', sans-serif;
+    }
+
+    ::selection {
+        background: var(--gold);
+        color: #fff;
     }
 }
 
@@ -67,7 +78,7 @@
     }
 
     .eyebrow {
-        @apply text-[0.7rem] font-semibold uppercase tracking-[0.24em] text-muted;
+        @apply text-[0.66rem] font-semibold uppercase tracking-[0.34em] text-accent;
     }
 
     .link-underline {
@@ -75,23 +86,23 @@
     }
 
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-brand px-6 py-3 text-sm font-medium tracking-wide transition duration-200 disabled:cursor-not-allowed disabled:opacity-40;
+        @apply inline-flex items-center justify-center gap-2 rounded-brand px-7 py-3.5 text-[0.72rem] font-medium uppercase tracking-[0.22em] transition duration-300 disabled:cursor-not-allowed disabled:opacity-40;
     }
 
     .btn-primary {
-        @apply btn bg-primary text-primary-fg hover:opacity-90;
+        @apply btn bg-primary text-primary-fg hover:bg-accent hover:text-accent-fg;
     }
 
     .btn-outline {
-        @apply btn border border-line bg-transparent text-ink hover:border-primary hover:bg-primary hover:text-primary-fg;
+        @apply btn border border-accent bg-transparent text-ink hover:bg-accent hover:text-accent-fg;
     }
 
     .btn-ghost {
-        @apply btn text-ink hover:bg-canvas;
+        @apply btn text-ink hover:bg-canvas hover:text-accent;
     }
 
     .btn-sm {
-        @apply px-4 py-2 text-xs;
+        @apply px-4 py-2 text-[0.66rem] tracking-[0.18em];
     }
 
     .field-label {
@@ -99,7 +110,7 @@
     }
 
     .field-input {
-        @apply block w-full rounded-brand border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary;
+        @apply block w-full rounded-brand border border-line bg-surface px-3 py-2.5 text-sm text-ink transition placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent;
     }
 
     .field-hint {
@@ -107,7 +118,7 @@
     }
 
     .field-error {
-        @apply mt-1 text-xs font-medium text-red-600;
+        @apply mt-1 text-xs font-medium text-red-700;
     }
 
     .card {
@@ -115,11 +126,28 @@
     }
 
     .chip {
-        @apply inline-flex items-center rounded-full border border-line px-3 py-1 text-xs text-muted;
+        @apply inline-flex items-center rounded-full border border-line px-3.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-muted transition hover:border-accent hover:text-ink;
     }
 
     .pill {
-        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[0.7rem] font-semibold uppercase tracking-wide;
+        @apply inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.18em];
+    }
+
+    /* Brass ornaments used across the storefront. */
+    .rule-gold {
+        @apply relative h-px w-full bg-gradient-to-r from-transparent via-accent to-transparent;
+    }
+
+    .frame-gold {
+        @apply border border-accent p-2;
+    }
+
+    .frame-gold > * {
+        @apply border border-accent;
+    }
+
+    .title-serif {
+        @apply font-heading text-4xl font-normal leading-[1.05] md:text-5xl;
     }
 
     .table-base {
@@ -199,7 +227,7 @@
     }
 
     .prose-editorial a {
-        @apply underline decoration-line underline-offset-4 hover:decoration-primary;
+        @apply underline decoration-line underline-offset-4 hover:decoration-accent;
     }
 
     .prose-editorial img {
@@ -207,7 +235,7 @@
     }
 
     .prose-editorial blockquote {
-        @apply my-6 border-s-2 border-line ps-4 italic text-muted;
+        @apply my-6 border-s-2 border-accent ps-4 italic text-muted;
     }
 }
 
@@ -231,6 +259,27 @@
 
     .aspect-editorial {
         aspect-ratio: 4 / 5;
+    }
+
+    .bg-marble {
+        background-color: var(--c-bg);
+        background-image:
+            radial-gradient(120% 80% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 55%),
+            radial-gradient(90% 60% at 50% 100%, rgba(176, 141, 87, 0.10) 0%, rgba(176, 141, 87, 0) 60%);
+    }
+
+    .bg-espresso {
+        background-color: var(--espresso);
+        background-image:
+            radial-gradient(80% 60% at 50% 0%, rgba(176, 141, 87, 0.22) 0%, rgba(176, 141, 87, 0) 70%);
+    }
+
+    .text-gold {
+        color: var(--gold);
+    }
+
+    .tracking-brand {
+        letter-spacing: 0.26em;
     }
 
     [x-cloak] {

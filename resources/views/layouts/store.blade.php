@@ -104,47 +104,50 @@
 </a>
 
 @if(setting('site.announcement_enabled', true) && setting('site.announcement_text'))
-    <div class="bg-primary text-primary-fg">
-        <div class="container-page flex items-center justify-center gap-2 py-2.5 text-center text-[0.72rem] font-medium uppercase tracking-[0.16em]">
+    <div class="bg-espresso text-[#e9dcc4]">
+        <div class="container-page flex items-center justify-center gap-3 py-2.5 text-center text-[0.6rem] uppercase tracking-[0.28em]">
+            <span class="hidden h-px w-8 bg-accent sm:block"></span>
             @if(setting('site.announcement_link'))
-                <a href="{{ setting('site.announcement_link') }}" class="link-underline">{{ setting('site.announcement_text') }}</a>
+                <a href="{{ setting('site.announcement_link') }}" class="transition hover:text-accent">{{ setting('site.announcement_text') }}</a>
             @else
                 <span>{{ setting('site.announcement_text') }}</span>
             @endif
+            <span class="hidden h-px w-8 bg-accent sm:block"></span>
         </div>
     </div>
 @endif
 
-<header class="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+<header class="sticky top-0 z-40 bg-surface backdrop-blur">
+    <div class="h-px w-full bg-gradient-to-r from-transparent via-accent to-transparent"></div>
     <div class="container-page">
-        <div class="flex h-16 items-center justify-between gap-4 lg:h-20">
+        <div class="flex h-[4.5rem] items-center justify-between gap-4 lg:h-24">
             <div class="flex items-center gap-3 lg:hidden">
                 <button type="button" @click="mobileMenu = true" class="btn-ghost -ms-2 p-2" aria-label="{{ __('shop.menu') }}">
                     <x-icon name="menu" :size="22" />
                 </button>
             </div>
 
-            <div class="flex flex-1 items-center gap-8 {{ setting('branding.header_layout') === 'center' ? 'justify-center lg:flex-none' : '' }}">
-                <a href="{{ route('home') }}" class="flex items-center gap-2">
+            <div class="flex flex-1 items-center gap-10 {{ setting('branding.header_layout') === 'center' ? 'justify-center lg:flex-1' : '' }}">
+                <a href="{{ route('home') }}" class="flex items-center" aria-label="{{ setting('site.name') }}">
                     @if(setting('site.logo'))
-                        <img src="{{ media_url(setting('site.logo')) }}" alt="{{ setting('site.name') }}" class="h-8 w-auto lg:h-9">
+                        <img src="{{ media_url(setting('site.logo')) }}" alt="{{ setting('site.name') }}" class="h-9 w-auto lg:h-11">
                     @else
-                        <span class="font-heading text-2xl tracking-[0.18em] uppercase lg:text-[1.7rem]">{{ setting('site.name', 'Brada') }}</span>
+                        <x-store.logo />
                     @endif
                 </a>
 
-                <nav class="hidden items-center gap-7 lg:flex" aria-label="{{ __('shop.menu') }}">
+                <nav class="hidden items-center gap-8 lg:flex" aria-label="{{ __('shop.menu') }}">
                     @if($headerMenu)
                         @foreach($headerMenu->items as $item)
                             <div class="group relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                                <a href="{{ $item->url }}" class="link-underline py-2 text-[0.82rem] font-medium uppercase tracking-[0.12em]">
+                                <a href="{{ $item->url }}" class="link-underline py-2 text-[0.68rem] font-medium uppercase tracking-[0.22em] text-ink transition hover:text-accent">
                                     {{ $item->label }}
                                 </a>
                                 @if($item->children->isNotEmpty())
                                     <div x-show="open" x-cloak x-transition.opacity.duration.150ms
-                                         class="absolute start-0 top-full z-50 w-56 border border-line bg-surface p-3 shadow-soft">
+                                         class="absolute start-0 top-full z-50 w-60 border border-accent bg-surface p-3 shadow-soft">
                                         @foreach($item->children as $child)
-                                            <a href="{{ $child->url }}" class="block rounded px-3 py-2 text-sm text-muted transition hover:bg-canvas hover:text-ink">
+                                            <a href="{{ $child->url }}" class="block px-3 py-2 text-[0.8rem] uppercase tracking-[0.1em] text-muted transition hover:bg-canvas hover:text-accent">
                                                 {{ $child->label }}
                                             </a>
                                         @endforeach
@@ -156,7 +159,7 @@
                 </nav>
             </div>
 
-            <div class="flex items-center gap-1 sm:gap-2">
+            <div class="flex items-center gap-1 text-ink sm:gap-2">
                 <button type="button" @click="searchOpen = !searchOpen" class="btn-ghost p-2.5" aria-label="{{ __('shop.search') }}">
                     <x-icon name="search" :size="20" />
                 </button>
@@ -193,7 +196,7 @@
                 <button type="button" @click="cartOpen = true; fetch('{{ route('cart.mini') }}').then(r => r.json()).then(d => { document.getElementById('mini-cart').innerHTML = d.html; })"
                         class="btn-ghost relative p-2.5" aria-label="{{ __('cart.title') }}">
                     <x-icon name="bag" :size="20" />
-                    <span id="cart-count" class="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6rem] font-semibold text-primary-fg">
+                    <span id="cart-count" class="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[0.6rem] font-semibold text-accent-fg">
                         {{ $cartCount ?? 0 }}
                     </span>
                 </button>
@@ -212,33 +215,33 @@
 </header>
 
 {{-- Mobile navigation --}}
-<div x-show="mobileMenu" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
-    <div class="absolute inset-0 bg-black/40" @click="mobileMenu = false"></div>
-    <div class="absolute inset-y-0 start-0 flex w-[86%] max-w-sm flex-col bg-surface p-6 shadow-soft"
+        <div x-show="mobileMenu" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-black/50" @click="mobileMenu = false"></div>
+    <div class="absolute inset-y-0 start-0 flex w-[88%] max-w-sm flex-col bg-surface p-6 shadow-soft"
          x-show="mobileMenu" x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="-translate-x-full rtl:translate-x-full" x-transition:enter-end="translate-x-0"
          @keydown.escape.window="mobileMenu = false">
-        <div class="flex items-center justify-between border-b border-line pb-4">
-            <span class="font-heading text-xl">{{ setting('site.name') }}</span>
+        <div class="flex items-center justify-between border-b border-line pb-5">
+            <x-store.logo class="scale-95 origin-left" />
             <button type="button" @click="mobileMenu = false" class="btn-ghost p-2" aria-label="{{ __('shop.close') }}">
                 <x-icon name="close" />
             </button>
         </div>
-        <nav class="mt-6 flex-1 space-y-1 overflow-y-auto">
+        <nav class="mt-6 flex-1 overflow-y-auto">
             @foreach($navCategories as $category)
-                <a href="{{ $category->url }}" class="block py-2.5 font-heading text-lg">{{ $category->t('name') }}</a>
+                <a href="{{ $category->url }}" class="block border-b border-line py-3 font-heading text-[1.35rem] tracking-wide transition hover:text-accent">{{ $category->t('name') }}</a>
                 @foreach($category->children as $child)
-                    <a href="{{ $child->url }}" class="block py-1.5 ps-4 text-sm text-muted">{{ $child->t('name') }}</a>
+                    <a href="{{ $child->url }}" class="block py-2 ps-4 text-[0.72rem] uppercase tracking-[0.16em] text-muted transition hover:text-accent">{{ $child->t('name') }}</a>
                 @endforeach
             @endforeach
         </nav>
-        <div class="mt-6 space-y-3 border-t border-line pt-4 text-sm">
-            <a href="{{ route('store.search') }}" class="block">{{ __('shop.search') }}</a>
-            <a href="{{ route('wishlist.index') }}" class="block">{{ __('account.wishlist') }}</a>
+        <div class="mt-6 space-y-3 border-t border-line pt-5 text-[0.72rem] uppercase tracking-[0.18em] text-muted">
+            <a href="{{ route('store.search') }}" class="block hover:text-accent">{{ __('shop.search') }}</a>
+            <a href="{{ route('wishlist.index') }}" class="block hover:text-accent">{{ __('account.wishlist') }}</a>
             @auth
-                <a href="{{ route('account.dashboard') }}" class="block">{{ __('account.dashboard') }}</a>
+                <a href="{{ route('account.dashboard') }}" class="block hover:text-accent">{{ __('account.dashboard') }}</a>
             @else
-                <a href="{{ route('login') }}" class="block">{{ __('auth.sign_in') }}</a>
+                <a href="{{ route('login') }}" class="block hover:text-accent">{{ __('auth.sign_in') }}</a>
             @endauth
             @if(count((array) setting('site.locales', ['en'])) > 1)
                 <div class="flex gap-3 pt-2 text-xs uppercase tracking-wider text-muted">
@@ -254,7 +257,7 @@
 {{-- Cart drawer --}}
 <div x-show="cartOpen" x-cloak class="fixed inset-0 z-50" role="dialog" aria-modal="true">
     <div class="absolute inset-0 bg-black/40" @click="cartOpen = false"></div>
-    <div class="absolute inset-y-0 end-0 flex w-full max-w-md flex-col bg-surface shadow-soft"
+    <div class="absolute inset-y-0 end-0 flex w-full max-w-md flex-col border-s border-accent bg-surface shadow-soft"
          x-show="cartOpen" x-transition:enter="transition ease-out duration-300"
          x-transition:enter-start="translate-x-full rtl:-translate-x-full" x-transition:enter-end="translate-x-0"
          @keydown.escape.window="cartOpen = false">
@@ -280,16 +283,18 @@
     @yield('content')
 </main>
 
-<footer class="mt-20 border-t border-line bg-canvas">
-    <div class="container-page grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-4">
+<footer class="mt-24 bg-espresso text-[#d9cbb3]">
+    <div class="h-px w-full bg-gradient-to-r from-transparent via-accent to-transparent"></div>
+
+    <div class="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div>
-            <p class="font-heading text-2xl tracking-[0.14em] uppercase">{{ setting('site.name') }}</p>
-            <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">{{ setting('site.tagline') }}</p>
-            <div class="mt-5 flex gap-3">
+            <x-store.logo />
+            <p class="mt-6 max-w-xs text-sm leading-relaxed text-[#a8947a]">{{ setting('site.tagline') }}</p>
+            <div class="mt-6 flex gap-3">
                 @foreach((array) setting('site.socials', []) as $network => $link)
                     @if($link)
                         <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" aria-label="{{ ucfirst($network) }}"
-                           class="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition hover:border-primary hover:text-ink">
+                           class="flex h-10 w-10 items-center justify-center rounded-full border border-[#4c3b2b] text-[#c8b596] transition hover:border-accent hover:text-accent">
                             <x-icon :name="$network === 'instagram' ? 'instagram' : ($network === 'facebook' ? 'facebook' : 'external')" :size="16" />
                         </a>
                     @endif
@@ -299,10 +304,10 @@
 
         @if($footerMenu)
             <div>
-                <p class="eyebrow mb-4">{{ __('shop.shop') }}</p>
-                <ul class="space-y-2 text-sm text-muted">
+                <p class="eyebrow mb-5">{{ __('shop.shop') }}</p>
+                <ul class="space-y-2.5 text-sm text-[#c8b596]">
                     @foreach($footerMenu->items as $item)
-                        <li><a href="{{ $item->url }}" class="hover:text-ink">{{ $item->label }}</a></li>
+                        <li><a href="{{ $item->url }}" class="transition hover:text-accent">{{ $item->label }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -310,37 +315,41 @@
 
         @if($footerMenuTwo)
             <div>
-                <p class="eyebrow mb-4">{{ __('pages.contact_title') }}</p>
-                <ul class="space-y-2 text-sm text-muted">
+                <p class="eyebrow mb-5">{{ __('pages.contact_title') }}</p>
+                <ul class="space-y-2.5 text-sm text-[#c8b596]">
                     @foreach($footerMenuTwo->items as $item)
-                        <li><a href="{{ $item->url }}" class="hover:text-ink">{{ $item->label }}</a></li>
+                        <li><a href="{{ $item->url }}" class="transition hover:text-accent">{{ $item->label }}</a></li>
                     @endforeach
                     @if(setting('site.email'))
-                        <li><a href="mailto:{{ setting('site.email') }}" class="hover:text-ink">{{ setting('site.email') }}</a></li>
+                        <li><a href="mailto:{{ setting('site.email') }}" class="transition hover:text-accent">{{ setting('site.email') }}</a></li>
+                    @endif
+                    @if(setting('site.phone'))
+                        <li><a href="tel:{{ preg_replace('/\s+/', '', setting('site.phone')) }}" dir="ltr" class="transition hover:text-accent">{{ setting('site.phone') }}</a></li>
                     @endif
                 </ul>
             </div>
         @endif
 
         <div>
-            <p class="eyebrow mb-4">{{ __('shop.newsletter_title') }}</p>
-            <p class="text-sm text-muted">{{ __('shop.newsletter_text') }}</p>
-            <form method="POST" action="{{ route('store.newsletter') }}" class="mt-4 flex gap-2">
+            <p class="eyebrow mb-5">{{ __('shop.newsletter_title') }}</p>
+            <p class="text-sm leading-relaxed text-[#a8947a]">{{ __('shop.newsletter_text') }}</p>
+            <form method="POST" action="{{ route('store.newsletter') }}" class="mt-5 flex gap-2">
                 @csrf
                 <input type="email" name="email" required placeholder="{{ __('shop.email_placeholder') }}"
-                       class="field-input flex-1" aria-label="{{ __('shop.email_placeholder') }}">
-                <button type="submit" class="btn-primary btn-sm">{{ __('shop.subscribe') }}</button>
+                       aria-label="{{ __('shop.email_placeholder') }}"
+                       class="min-w-0 flex-1 border border-[#4c3b2b] bg-[#180f09] px-3 py-2.5 text-sm text-[#efe4d1] placeholder:text-[#8a7a63] focus:border-accent focus:ring-1 focus:ring-accent">
+                <button type="submit" class="shrink-0 bg-accent px-4 py-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-accent-fg transition hover:bg-[#c9a26a]">{{ __('shop.subscribe') }}</button>
             </form>
         </div>
     </div>
 
-    <div class="border-t border-line">
-        <div class="container-page flex flex-col items-center justify-between gap-4 py-6 text-xs text-muted sm:flex-row">
+    <div class="border-t border-[#3a2c20]">
+        <div class="container-page flex flex-col items-center justify-between gap-4 py-6 text-[0.68rem] uppercase tracking-[0.14em] text-[#8d7c65] sm:flex-row">
             <p>&copy; {{ now()->year }} {{ setting('site.name') }}. {{ setting('site.copyright') }}</p>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-5">
                 @if(count((array) setting('site.locales', ['en'])) > 1)
                     @foreach(config('store.locales') as $code => $locale)
-                        <a href="{{ route('locale.switch', $code) }}" class="{{ app()->getLocale() === $code ? 'font-semibold text-ink' : 'hover:text-ink' }}">{{ $locale['label'] }}</a>
+                        <a href="{{ route('locale.switch', $code) }}" class="{{ app()->getLocale() === $code ? 'text-accent' : 'hover:text-accent' }}">{{ $locale['label'] }}</a>
                     @endforeach
                 @endif
                 <span class="hidden sm:inline">{{ __('pages.trust_secure') }}</span>

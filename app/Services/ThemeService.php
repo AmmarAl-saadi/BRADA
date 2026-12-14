@@ -27,9 +27,21 @@ class ThemeService
         'Manrope' => 'Manrope (modern sans)',
         'Work Sans' => 'Work Sans (clean sans)',
         'Karla' => 'Karla (friendly sans)',
+        'Jost' => 'Jost (geometric sans)',
+        'Marcellus' => 'Marcellus (classic capitals)',
     ];
 
     public const PRESETS = [
+        'brass' => [
+            'label' => 'Brada brass & marble (brand)',
+            'values' => [
+                'primary' => '#241a12', 'primary_fg' => '#f7edda',
+                'secondary' => '#6f5c45', 'secondary_fg' => '#ffffff',
+                'accent' => '#b08d57', 'accent_fg' => '#241a12',
+                'bg' => '#fbf7ef', 'text' => '#241a12', 'muted' => '#7a6a58',
+                'border' => '#e3d7c3', 'canvas' => '#f4ecdd',
+            ],
+        ],
         'stone' => [
             'label' => 'Warm stone (default)',
             'values' => [
