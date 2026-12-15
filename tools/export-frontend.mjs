@@ -14,12 +14,20 @@ const OUT = path.resolve('docs');
 
 const routes = ['/', '/shop', '/cart', '/checkout', '/search', '/contact', '/login', '/register', '/forgot-password', '/wishlist'];
 
-function fileFor(urlPath) {
+function fileFor(urlPath, locale = 'en') {
   const clean = urlPath.split('?')[0].split('#')[0];
-  if (clean === '/' || clean === '') return path.join(OUT, 'index.html');
+  const root = locale === 'ar' ? path.join(OUT, 'ar') : OUT;
+  if (clean === '/' || clean === '') return path.join(root, 'index.html');
   const trimmed = clean.replace(/^\/+|\/+$/g, '');
-  if (path.extname(trimmed)) return path.join(OUT, trimmed);
-  return path.join(OUT, trimmed, 'index.html');
+  if (path.extname(trimmed)) return path.join(root, trimmed);
+  return path.join(root, trimmed, 'index.html');
+}
+
+/** Public URL of a page in the given locale, relative to the site root. */
+function localUrl(route, locale) {
+  const clean = route === '/' ? '/' : route.replace(/\/+$/, '');
+  if (locale === 'ar') return `${BASE}/ar${clean}`;
+  return `${BASE}${clean}`;
 }
 
 // The app may render links against whatever APP_URL the server booted with
@@ -112,7 +120,21 @@ function prefixRootRelative(html) {
   return out;
 }
 
-function rewrite(html) {
+// Paths under the site root that stay the same in every language.
+const SHARED_PREFIXES = ['/build/', '/storage/', '/demo-preview.js', '/favicon.ico', '/robots.txt', '/language/', '/ar/'];
+
+/** Arabic pages live under /ar/, so their internal links must point there too. */
+function localizeArabicLinks(html) {
+  return html.replace(/(href|action)="([^"]*)"/g, (match, attr, value) => {
+    if (!value.startsWith(BASE + '/') && value !== BASE) return match;
+    if (value === BASE || value.startsWith(BASE + '/ar/') || value === BASE + '/ar') return match;
+    const tail = value.slice(BASE.length);
+    if (SHARED_PREFIXES.some((prefix) => tail.startsWith(prefix))) return match;
+    return `${attr}="${BASE}/ar${tail}"`;
+  });
+}
+
+function rewrite(html, { locale = 'en', route = '/' } = {}) {
   let out = html;
 
   const drive = driveRoot(html);
@@ -122,18 +144,34 @@ function rewrite(html) {
 
   out = prefixRootRelative(out);
 
-  // The static preview is English only; the language switch has no backend.
-  for (const locale of ['en', 'ar']) {
-    out = out.split(`href="${BASE}/language/${locale}"`).join(`href="${BASE}/"`);
+  // Translate internal links before the language switcher is rewritten, so the
+  // switcher links keep pointing at the other language's copy of this page.
+  if (locale === 'ar') {
+    out = localizeArabicLinks(out);
   }
+
+  // Point the language switcher at the same page in the other language.
+  for (const code of ['en', 'ar']) {
+    out = out.split(`href="${BASE}/language/${code}"`).join(`href="${localUrl(route, code)}"`);
+  }
+
+  out = out.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${localUrl(route, locale)}"`);
+  out = out.replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${localUrl(route, locale)}"`);
 
   return out.replace('</body>', `<script src="${BASE}/demo-preview.js" defer></script>\n</body>`);
 }
 
-async function get(urlPath) {
-  const res = await fetch(ORIGIN + urlPath, { redirect: 'follow' });
+async function get(urlPath, cookie = '') {
+  const res = await fetch(ORIGIN + urlPath, { redirect: 'follow', headers: cookie ? { Cookie: cookie } : {} });
   if (!res.ok) return null;
   return { html: await res.text(), finalUrl: res.url };
+}
+
+// Ask the local app for an Arabic session, then reuse that cookie for every page.
+async function arabicCookie() {
+  const res = await fetch(ORIGIN + '/language/ar', { redirect: 'manual' });
+  const raw = res.headers.getSetCookie ? res.headers.getSetCookie() : [res.headers.get('set-cookie') ?? ''];
+  return raw.map((line) => line.split(';')[0]).filter((part) => part.includes('=')).join('; ');
 }
 
 await mkdir(OUT, { recursive: true });
@@ -148,13 +186,22 @@ const all = [...new Set([...routes, ...sitemapPaths])];
 const written = [];
 const failed = [];
 
+const arCookie = await arabicCookie();
+
 for (const route of all) {
   const page = await get(route);
   if (!page) { failed.push(route); continue; }
   const target = fileFor(route);
   await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, rewrite(page.html));
+  await writeFile(target, rewrite(page.html, { locale: 'en', route }));
   written.push(route);
+
+  const arabic = await get(route, arCookie);
+  if (!arabic) { failed.push('/ar' + route); continue; }
+  const arTarget = fileFor(route, 'ar');
+  await mkdir(path.dirname(arTarget), { recursive: true });
+  await writeFile(arTarget, rewrite(arabic.html, { locale: 'ar', route }));
+  written.push('/ar' + (route === '/' ? '/' : route));
 }
 
 await writeFile(path.join(OUT, 'sitemap.xml'), sitemap.replaceAll(ORIGIN, `${BASE}`));

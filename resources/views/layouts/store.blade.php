@@ -136,14 +136,14 @@
                         @foreach($headerMenu->items as $item)
                             <div class="group relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
                                 <a href="{{ $item->url }}" class="link-underline whitespace-nowrap py-2 text-[0.6rem] font-medium uppercase tracking-[0.16em] text-ink transition hover:text-accent xl:text-[0.66rem] xl:tracking-[0.2em]">
-                                    {{ $item->label }}
+                                    {{ $item->display_label }}
                                 </a>
                                 @if($item->children->isNotEmpty())
                                     <div x-show="open" x-cloak x-transition.opacity.duration.150ms
                                          class="absolute start-0 top-full z-50 w-60 border border-accent bg-surface p-3 shadow-soft">
                                         @foreach($item->children as $child)
                                             <a href="{{ $child->url }}" class="block px-3 py-2 text-[0.8rem] uppercase tracking-[0.1em] text-muted transition hover:bg-canvas hover:text-accent">
-                                                {{ $child->label }}
+                                                {{ $child->display_label }}
                                             </a>
                                         @endforeach
                                     </div>
@@ -302,7 +302,7 @@
                 <p class="eyebrow mb-5">{{ __('shop.shop') }}</p>
                 <ul class="space-y-2.5 text-sm text-[#c8b596]">
                     @foreach($footerMenu->items as $item)
-                        <li><a href="{{ $item->url }}" class="transition hover:text-accent">{{ $item->label }}</a></li>
+                        <li><a href="{{ $item->url }}" class="transition hover:text-accent">{{ $item->display_label }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -313,7 +313,7 @@
                 <p class="eyebrow mb-5">{{ __('pages.contact_title') }}</p>
                 <ul class="space-y-2.5 text-sm text-[#c8b596]">
                     @foreach($footerMenuTwo->items as $item)
-                        <li><a href="{{ $item->url }}" class="transition hover:text-accent">{{ $item->label }}</a></li>
+                        <li><a href="{{ $item->url }}" class="transition hover:text-accent">{{ $item->display_label }}</a></li>
                     @endforeach
                     @if(setting('site.email'))
                         <li><a href="mailto:{{ setting('site.email') }}" class="transition hover:text-accent">{{ setting('site.email') }}</a></li>

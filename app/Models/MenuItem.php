@@ -25,6 +25,20 @@ class MenuItem extends Model
         return $this->hasMany(self::class, 'parent_id')->orderBy('position');
     }
 
+    /** Menu label in the active language; category links use the category name. */
+    public function getDisplayLabelAttribute(): string
+    {
+        if ($this->type === 'category' && app()->getLocale() !== config('app.fallback_locale')) {
+            $category = Category::where('slug', $this->target)->first();
+
+            if ($category) {
+                return $category->t('name');
+            }
+        }
+
+        return $this->label;
+    }
+
     public function getUrlAttribute(): string
     {
         return match ($this->type) {
