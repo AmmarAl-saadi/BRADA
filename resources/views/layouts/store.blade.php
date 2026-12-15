@@ -296,7 +296,7 @@
     <div class="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div>
             <x-store.logo class="h-20 w-auto" />
-            <p class="mt-6 max-w-xs text-[0.95rem] leading-relaxed text-[#a8947a]">{{ setting('site.tagline') }}</p>
+            <p class="mt-6 max-w-xs text-[0.95rem] leading-relaxed text-[#a8947a]">{{ setting_localized('site.tagline') }}</p>
             <div class="mt-6 flex gap-3">
                 @foreach((array) setting('site.socials', []) as $network => $link)
                     @if($link)

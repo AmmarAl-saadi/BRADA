@@ -34,7 +34,7 @@
                 <span class="pill bg-accent text-accent-fg">-{{ $product->discount_percent }}%</span>
             @endif
             @if($product->badge && ! $product->is_sold_out)
-                <span class="pill bg-surface text-ink ring-1 ring-accent">{{ $product->badge }}</span>
+                <span class="pill bg-surface text-ink ring-1 ring-accent">{{ $product->t('badge') ?: $product->badge }}</span>
             @endif
         </div>
 

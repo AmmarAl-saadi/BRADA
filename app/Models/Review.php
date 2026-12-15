@@ -3,18 +3,21 @@
 namespace App\Models;
 
 use App\Enums\ReviewStatus;
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Review extends Model
 {
+    use HasTranslations;
+
     protected $fillable = [
-        'product_id', 'user_id', 'author_name', 'rating', 'title', 'body', 'status', 'reply',
+        'product_id', 'user_id', 'author_name', 'rating', 'title', 'translations', 'body', 'status', 'reply',
     ];
 
     protected function casts(): array
     {
-        return ['rating' => 'integer'];
+        return ['translations' => 'array', 'rating' => 'integer'];
     }
 
     public function product(): BelongsTo

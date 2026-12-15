@@ -14,6 +14,7 @@ class SettingSeeder extends Seeder
         $settings->setMany([
             'site.name' => 'Brada',
             'site.tagline' => 'Considered clothing, made to last.',
+            'site.tagline_ar' => 'ملابس مدروسة، مصنوعة لتدوم.',
             'site.email' => 'hello@brada.store',
             'site.phone' => '+962 7 9000 0000',
             'site.whatsapp' => '+962 7 9000 0000',

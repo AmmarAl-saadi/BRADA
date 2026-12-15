@@ -22,6 +22,7 @@ class SettingService
             'site.name' => 'BRADA',
             'site.city' => 'AMMAN',
             'site.tagline' => 'Menswear made in Amman, made to last.',
+            'site.tagline_ar' => 'أزياء رجالية صُنعت في عمّان لتدوم.',
             'site.description' => 'A menswear house in Amman. Tailoring, knitwear and quiet essentials for the modern man.',
             'site.logo' => 'brand/brada-logo.png',
             'site.logo_dark' => null,

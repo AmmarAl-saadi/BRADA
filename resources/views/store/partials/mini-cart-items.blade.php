@@ -10,7 +10,7 @@
             <li class="flex gap-3 py-4">
                 <a href="{{ $item->product->url }}" class="h-24 w-20 shrink-0 overflow-hidden rounded bg-canvas">
                     @if($image = $item->product->main_image)
-                        <img src="{{ media_url($image) }}" alt="{{ $item->product->name }}" class="h-full w-full object-cover">
+                        <img src="{{ media_url($image) }}" alt="{{ $item->product->t('name') }}" class="h-full w-full object-cover">
                     @endif
                 </a>
                 <div class="flex flex-1 flex-col justify-between">

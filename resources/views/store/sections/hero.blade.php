@@ -44,7 +44,7 @@
                     <div class="col-start-1 row-start-1" x-show="active === {{ $index }}">
                         <p class="flex items-center justify-center gap-3 text-[0.72rem] font-medium uppercase tracking-[0.28em] text-accent">
                             <span class="hidden h-px w-10 bg-accent sm:block"></span>
-                            {{ $section->t('subtitle') ?: setting('site.tagline') }}
+                            {{ $section->t('subtitle') ?: setting_localized('site.tagline') }}
                             <span class="hidden h-px w-10 bg-accent sm:block"></span>
                         </p>
                         <h1 class="mx-auto mt-4 max-w-3xl font-heading text-[2.35rem] font-light leading-[1.04] tracking-tight md:text-[3.9rem]">

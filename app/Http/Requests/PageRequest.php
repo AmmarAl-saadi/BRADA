@@ -28,6 +28,10 @@ class PageRequest extends FormRequest
 
         return [
             'title' => ['required', 'string', 'max:180'],
+            'translations.ar.title' => ['nullable', 'string', 'max:180'],
+            'translations.ar.content' => ['nullable', 'string'],
+            'translations.ar.meta_title' => ['nullable', 'string', 'max:180'],
+            'translations.ar.meta_description' => ['nullable', 'string', 'max:300'],
             'slug' => ['required', 'string', 'max:200', 'regex:/^[a-z0-9-]+$/', Rule::unique('pages', 'slug')->ignore($page?->id)],
             'content' => ['nullable', 'string'],
             'status' => ['required', 'in:published,draft'],

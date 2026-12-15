@@ -81,8 +81,8 @@
                     </a>
                 @endif
 
-                @if($product->short_description)
-                    <p class="mt-4 text-[0.95rem] leading-relaxed text-muted" dir="auto">{{ $product->short_description }}</p>
+                @if($product->t('short_description'))
+                    <p class="mt-4 text-[0.95rem] leading-relaxed text-muted" dir="auto">{{ $product->t('short_description') }}</p>
                 @endif
 
                 <form method="POST" action="{{ route('cart.add') }}" class="mt-7 space-y-6">
@@ -201,10 +201,10 @@
                     {!! $product->t('description') ?: '<p>'.e($product->short_description).'</p>' !!}
                 </div>
                 <div x-show="tab === 'material'" x-cloak class="prose-editorial max-w-prose">
-                    {!! $product->material_care ? nl2br(e($product->material_care)) : '<p>'.e(__('product.material')).'</p>' !!}
+                    {!! $product->t('material_care') ? nl2br(e($product->t('material_care'))) : '<p>'.e(__('product.material')).'</p>' !!}
                 </div>
                 <div x-show="tab === 'shipping'" x-cloak class="prose-editorial max-w-prose">
-                    {!! $product->shipping_returns ? nl2br(e($product->shipping_returns)) : '<p>'.e(__('pages.trust_returns')).'</p>' !!}
+                    {!! $product->t('shipping_returns') ? nl2br(e($product->t('shipping_returns'))) : '<p>'.e(__('pages.trust_returns')).'</p>' !!}
                 </div>
                 <div x-show="tab === 'reviews'" x-cloak id="reviews" class="max-w-3xl">
                     @if($product->approvedReviews->isEmpty())
@@ -222,8 +222,8 @@
                                         <span class="text-sm font-medium">{{ $review->author_name }}</span>
                                         <span class="text-xs text-muted">{{ $review->created_at->format('M Y') }}</span>
                                     </div>
-                                    @if($review->title)<p class="mt-2 font-medium">{{ $review->title }}</p>@endif
-                                    <p class="mt-1 text-sm leading-relaxed text-muted">{{ $review->body }}</p>
+                                    @if($review->t('title'))<p class="mt-2 font-medium">{{ $review->t('title') }}</p>@endif
+                                    <p class="mt-1 text-sm leading-relaxed text-muted">{{ $review->t('body') }}</p>
                                     @if($review->reply)
                                         <p class="mt-3 border-s-2 border-line ps-3 text-sm text-muted"><strong>{{ setting('site.name') }}:</strong> {{ $review->reply }}</p>
                                     @endif

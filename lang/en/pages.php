@@ -23,4 +23,8 @@ return [
     'trust_returns' => '14-day easy returns',
     'trust_support' => 'Real people, ready to help',
     'trust_secure' => 'Secure checkout',
+    'size' => 'Size',
+    'bust_cm' => 'Bust (cm)',
+    'waist_cm' => 'Waist (cm)',
+    'hip_cm' => 'Hip (cm)',
 ];

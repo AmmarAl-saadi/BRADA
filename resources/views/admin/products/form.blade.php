@@ -117,6 +117,22 @@
                             <label class="admin-label" for="ar_short">{{ __('admin.short_description') }}</label>
                             <textarea id="ar_short" name="translations[ar][short_description]" dir="rtl" rows="2" class="admin-input">{{ old('translations.ar.short_description', $arabic['short_description'] ?? '') }}</textarea>
                         </div>
+                        <div>
+                            <label class="admin-label" for="ar_description">{{ __('admin.description') }}</label>
+                            <textarea id="ar_description" name="translations[ar][description]" dir="rtl" rows="5" class="admin-input">{{ old('translations.ar.description', $arabic['description'] ?? '') }}</textarea>
+                        </div>
+                        <div>
+                            <label class="admin-label" for="ar_material_care">{{ __('admin.material_care') }}</label>
+                            <textarea id="ar_material_care" name="translations[ar][material_care]" dir="rtl" rows="3" class="admin-input">{{ old('translations.ar.material_care', $arabic['material_care'] ?? '') }}</textarea>
+                        </div>
+                        <div>
+                            <label class="admin-label" for="ar_shipping_returns">{{ __('admin.shipping_returns') }}</label>
+                            <textarea id="ar_shipping_returns" name="translations[ar][shipping_returns]" dir="rtl" rows="3" class="admin-input">{{ old('translations.ar.shipping_returns', $arabic['shipping_returns'] ?? '') }}</textarea>
+                        </div>
+                        <div>
+                            <label class="admin-label" for="ar_badge">{{ __('admin.badge') }}</label>
+                            <input id="ar_badge" name="translations[ar][badge]" dir="rtl" class="admin-input" value="{{ old('translations.ar.badge', $arabic['badge'] ?? '') }}">
+                        </div>
                     </div>
                 </div>
             </div>

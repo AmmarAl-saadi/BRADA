@@ -36,6 +36,7 @@ class MenuController
     {
         $data = $request->validate([
             'label' => ['required', 'string', 'max:60'],
+            'translations.ar.label' => ['nullable', 'string', 'max:60'],
             'type' => ['required', 'in:url,category,page,collection'],
             'target' => ['required', 'string', 'max:255'],
             'parent_id' => ['nullable', 'integer', Rule::exists('menu_items', 'id')->where('menu_id', $menu->id)],
@@ -53,6 +54,7 @@ class MenuController
     {
         $data = $request->validate([
             'label' => ['required', 'string', 'max:60'],
+            'translations.ar.label' => ['nullable', 'string', 'max:60'],
             'type' => ['required', 'in:url,category,page,collection'],
             'target' => ['required', 'string', 'max:255'],
         ]);

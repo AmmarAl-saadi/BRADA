@@ -64,7 +64,7 @@ class ProductController
 
         $meta = [
             'title' => $product->meta_title ?: $product->t('name').' — '.setting('site.name'),
-            'description' => $product->meta_description ?: strip_tags((string) $product->short_description),
+            'description' => $product->meta_description ?: strip_tags((string) $product->t('short_description')),
             'image' => $product->main_image ? media_url($product->main_image) : null,
             'type' => 'product',
             'product' => $product,

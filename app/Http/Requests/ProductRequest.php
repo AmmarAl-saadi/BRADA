@@ -59,6 +59,10 @@ class ProductRequest extends FormRequest
             'tags' => ['nullable', 'string', 'max:300'],
             'translations.ar.name' => ['nullable', 'string', 'max:180'],
             'translations.ar.short_description' => ['nullable', 'string', 'max:300'],
+            'translations.ar.description' => ['nullable', 'string'],
+            'translations.ar.material_care' => ['nullable', 'string', 'max:2000'],
+            'translations.ar.shipping_returns' => ['nullable', 'string', 'max:2000'],
+            'translations.ar.badge' => ['nullable', 'string', 'max:30'],
             'images.*' => ['nullable', 'image', 'max:8192'],
         ];
     }

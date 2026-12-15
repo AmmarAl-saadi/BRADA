@@ -57,6 +57,14 @@
                                 <input name="subtitle" class="admin-input" value="{{ $section->subtitle }}">
                             </div>
                             <div>
+                                <label class="admin-label">{{ __('settings.fields.arabic_title') }}</label>
+                                <input name="translations[ar][title]" dir="rtl" class="admin-input" value="{{ $section->translation('ar', 'title') }}">
+                            </div>
+                            <div>
+                                <label class="admin-label">{{ __('settings.fields.arabic_subtitle') }}</label>
+                                <input name="translations[ar][subtitle]" dir="rtl" class="admin-input" value="{{ $section->translation('ar', 'subtitle') }}">
+                            </div>
+                            <div>
                                 <label class="admin-label">{{ __('admin.limit') }}</label>
                                 <input type="number" name="config[limit]" min="1" max="24" class="admin-input" value="{{ $section->getValue('limit', 8) }}">
                             </div>

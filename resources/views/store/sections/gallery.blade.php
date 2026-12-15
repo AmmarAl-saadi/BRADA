@@ -4,8 +4,8 @@
     <section class="container-page py-16 md:py-20">
         <div class="flex flex-col items-center gap-4 text-center">
             <div>
-                <p class="text-[0.72rem] font-semibold uppercase tracking-[0.26em] text-accent">{{ $section->subtitle ?: __('homepage.gallery_text') }}</p>
-                <h2 class="mt-3 font-heading text-4xl font-light md:text-[3rem]">{{ $section->title ?: __('homepage.gallery_title') }}</h2>
+                <p class="text-[0.72rem] font-semibold uppercase tracking-[0.26em] text-accent">{{ $section->t('subtitle') ?: __('homepage.gallery_text') }}</p>
+                <h2 class="mt-3 font-heading text-4xl font-light md:text-[3rem]">{{ $section->t('title') ?: __('homepage.gallery_title') }}</h2>
                 <span class="mt-6 block h-px w-16 bg-accent"></span>
             </div>
             @if(setting('site.socials.instagram'))

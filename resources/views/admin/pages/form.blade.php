@@ -36,6 +36,14 @@
                     </div>
                     <input type="hidden" name="content" id="content" value="{{ old('content', $page->content) }}">
                 </div>
+                <div class="border-t border-stone-200 pt-4">
+                    <label class="admin-label" for="ar_title">{{ __('settings.fields.arabic_title') }}</label>
+                    <input id="ar_title" name="translations[ar][title]" dir="rtl" class="admin-input" value="{{ old('translations.ar.title', $page->translation('ar', 'title')) }}">
+                </div>
+                <div>
+                    <label class="admin-label" for="ar_content">{{ __('admin.content') }} ({{ __('settings.groups.general') }} — العربية)</label>
+                    <textarea id="ar_content" name="translations[ar][content]" dir="rtl" rows="8" class="admin-input">{{ old('translations.ar.content', $page->translation('ar', 'content')) }}</textarea>
+                </div>
             </div>
         </div>
 

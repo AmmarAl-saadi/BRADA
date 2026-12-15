@@ -18,7 +18,7 @@ class Collection extends Model
 
     protected function casts(): array
     {
-        return ['rules' => 'array', 'is_active' => 'boolean'];
+        return ['translations' => 'array', 'rules' => 'array', 'is_active' => 'boolean'];
     }
 
     public function products(): BelongsToMany

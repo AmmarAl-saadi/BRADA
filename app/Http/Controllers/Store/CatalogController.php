@@ -65,7 +65,7 @@ class CatalogController
             'collection' => $collection,
             'filters' => $this->filterOptions(),
             'title' => $collection->t('name'),
-            'description' => $collection->description,
+            'description' => $collection->t('description'),
             'meta' => ['title' => $collection->t('name').' — '.setting('site.name')],
         ]);
     }

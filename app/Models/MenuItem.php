@@ -2,13 +2,21 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MenuItem extends Model
 {
-    protected $fillable = ['menu_id', 'parent_id', 'label', 'type', 'target', 'position'];
+    use HasTranslations;
+
+    protected $fillable = ['menu_id', 'parent_id', 'label', 'translations', 'type', 'target', 'position'];
+
+    protected function casts(): array
+    {
+        return ['translations' => 'array'];
+    }
 
     public function menu(): BelongsTo
     {
@@ -36,7 +44,7 @@ class MenuItem extends Model
             }
         }
 
-        return $this->label;
+        return $this->t('label') ?? $this->label;
     }
 
     public function getUrlAttribute(): string

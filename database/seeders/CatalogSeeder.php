@@ -170,6 +170,68 @@ class CatalogSeeder extends Seeder
         ['Merino Half-Zip', 'sweaters'],
     ];
 
+    /** Arabic product name and short description, keyed by the English name. */
+    protected array $arabicProducts = [
+        'Heavy Cotton Tee' => ['تيشيرت قطن ثقيل', 'تيشيرت من قطن ثقيل بنسجة ناعمة وقصّة مريحة، مناسب للاستخدام اليومي.'],
+        'Fine Gauge Polo' => ['بولو ناعم الحياكة', 'بولو بحياكة ناعمة ولمسة أنيقة، يجمع بين الراحة والأناقة في قطعة واحدة.'],
+        'Merino Polo Shirt' => ['قميص بولو ميرينو', 'قميص بولو من صوف ميرينو الناعم بقصّة مرتبة وملمس فاخر.'],
+        'Poplin Oversized Shirt' => ['قميص بوبلين واسع', 'قميص بوبلين بقصّة واسعة وأنيقة، خفيف ومريح لكل يوم.'],
+        'Relaxed Poplin Shirt' => ['قميص بوبلين مريح', 'قميص بوبلين بقصّة مريحة وتفاصيل نظيفة، مناسب للعمل والخروج.'],
+        'Oxford Shirt' => ['قميص أوكسفورد', 'قميص أوكسفورد كلاسيكي من قماش متين، قطعة أساسية في الخزانة.'],
+        'Cashmere Crewneck' => ['كنزة كشمير برقبة دائرية', 'كنزة كشمير ناعمة ودافئة برقبة دائرية وقصّة خالدة.'],
+        'Cotton Turtleneck' => ['كنزة قطن برقبة عالية', 'كنزة قطن برقبة عالية تمنحك الدفء والأناقة في الطقس البارد.'],
+        'Ribbed Knit Vest' => ['سديري صوف مضلع', 'سديري محبوك بنسجة مضلعة، قطعة عملية تُنسّق فوق القميص.'],
+        'Alpaca Blend Sweater' => ['كنزة مزيج ألبكة', 'كنزة فاخرة من مزيج الألبكة بملمس ناعم ودفء خفيف.'],
+        'Cable Knit Sweater' => ['كنزة بحياكة مجدولة', 'كنزة صوف بحياكة مجدولة كلاسيكية وتفاصيل بارزة.'],
+        'Merino Cardigan' => ['كارديجان ميرينو', 'كارديجان من صوف ميرينو بأزرار أنيقة، مناسب للطبقات.'],
+        'Mohair Throw Cardigan' => ['كارديجان موهير', 'كارديجان ناعم من الموهير بقصّة مريحة ولمسة دافئة.'],
+        'Heavyweight Hoodie' => ['هودي ثقيل', 'هودي من قطن ثقيل بقصّة مريحة وكابوشن، مثالي للاستخدام اليومي.'],
+        'Tapered Chinos' => ['بنطال شينو ضيق', 'بنطال شينو بقصّة ضيقة تدريجياً، أنيق ومريح للعمل والمناسبات.'],
+        'Drawstring Linen Trousers' => ['بنطال كتان برباط', 'بنطال كتان خفيف برباط عند الخصر، مثالي للأجواء الدافئة.'],
+        'Wide Leg Jeans' => ['جينز واسع', 'جينز بقصّة واسعة مريحة ومظهر عصري.'],
+        'Pleated Wide Trousers' => ['بنطال واسع بكسرات', 'بنطال رسمي واسع بكسرات أنيقة وقصّة مريحة.'],
+        'Tailored Wool Trousers' => ['بنطال صوف رسمي', 'بنطال رسمي من الصوف بقصّة مدروسة وتفاصيل راقية.'],
+        'Wool Wrap Coat' => ['معطف صوف باللف', 'معطف صوف فاخر بقصّة ملفوفة وأنيقة للشتاء.'],
+        'Short Trench Coat' => ['معطف ترنش قصير', 'معطف ترنش قصير بتفاصيل كلاسيكية، مناسب للأيام الباردة.'],
+        'Shearling Collar Coat' => ['معطف بياقة فرو', 'معطف دافئ بياقة فرو ناعمة ومظهر فاخر.'],
+        'Cropped Denim Jacket' => ['جاكيت جينز قصير', 'جاكيت جينز قصير بقصّة كلاسيكية، مناسب للطبقات.'],
+        'Quilted Liner Jacket' => ['جاكيت مبطن', 'جاكيت مبطن خفيف يمنحك الدفء دون ثقل.'],
+        'Boxy Cropped Jacket' => ['جاكيت قصير واسع', 'جاكيت بقصّة قصيرة وواسعة ومظهر عصري.'],
+        'Linen Blazer' => ['بليزر كتان', 'بليزر كتان خفيف بقصّة أنيقة، مناسب للصيف والمناسبات.'],
+        'Charcoal Two-Piece Suit' => ['بدلة رسمية بلون فحمي', 'بدلة رسمية من قطعتين بقصّة مدروسة ولمسة راقية.'],
+        'Suede Loafers' => ['حذاء لوفر جلد شمواه', 'حذاء لوفر من الجلد الشمواه بملمس ناعم وخطوط نظيفة.'],
+        'Structured Tote' => ['حقيبة يد متينة', 'حقيبة يد متينة التصميم بقاعدة واسعة وتفاصيل أنيقة.'],
+        'Canvas Weekender' => ['حقيبة سفر قماشية', 'حقيبة سفر قماشية واسعة، مثالية لعطلات نهاية الأسبوع.'],
+        'Leather Crossbody' => ['حقيبة كتف جلدية', 'حقيبة كتف جلدية صغيرة وعملية بتصميم بسيط.'],
+        'Leather Belt' => ['حزام جلدي', 'حزام جلدي كلاسيكي بإبزيم أنيق، يكمل الإطلالة.'],
+        'Wool Scarf' => ['وشاح صوف', 'وشاح صوف دافئ وناعم بتفاصيل أنيقة.'],
+        'Silk Neck Scarf' => ['وشاح رقبة حريري', 'وشاح رقبة من الحرير بملمس فاخر ولمسة لونية أنيقة.'],
+        'Silk Knit Polo' => ['بولو حريري محبوك', 'بولو محبوك بملمس حريري ناعم وقصّة أنيقة.'],
+        'Cotton Jersey Henley' => ['قميص هنلي قطن جيرسيه', 'قميص هنلي من قطن جيرسيه ناعم بأزرار عند الرقبة.'],
+        'Cotton Poplin Overshirt' => ['قميص بوبلين خارجي', 'قميص خارجي من البوبلين بقصّة عملية ومظهر أنيق.'],
+        'Corduroy Straight Trousers' => ['بنطال كوردروي مستقيم', 'بنطال كوردروي بقصّة مستقيمة وملمس دافئ.'],
+        'Pleated Cotton Shorts' => ['شورت قطني بكسرات', 'شورت قطني بكسرات أنيقة، مريح للأجواء الحارة.'],
+        'Ribbed Cotton Crewneck' => ['كنزة قطن مضلعة', 'كنزة قطن بنسجة مضلعة وملمس ناعم، قطعة أساسية.'],
+        'Merino Half-Zip' => ['كنزة ميرينو نصف سحاب', 'كنزة ميرينو برقبة نصف سحاب، عملية وأنيقة.'],
+    ];
+
+    /** @return array<string, mixed> */
+    protected function productTranslations(string $name): array
+    {
+        $arabic = $this->arabicProducts[$name] ?? [$name, null];
+
+        return ['ar' => [
+            'name' => $arabic[0],
+            'short_description' => $arabic[1],
+            'description' => '<p>مصنوع من قماش طبيعي متين بملمس جاف وأنيق. القصّة واسعة لكن مدروسة، بأكتاف منسدلة وتشطيب نظيف من الداخل والخارج.</p><p>يُصنع بكميات صغيرة في ورشة عائلية. العارض بطول 184 سم ويرتدي مقاس M.</p>',
+            'material_care' => 'تنظيف جاف أو غسل يدوي بماء بارد. تُجفف مسطحة بعيداً عن أشعة الشمس المباشرة. كيّ دافئ عند الحاجة.',
+            'shipping_returns' => 'يُرسل خلال يوم عمل واحد. إرجاع مجاني خلال 14 يوماً، غير مستخدم وبالعلامات الأصلية.',
+            'meta_title' => $arabic[0].' — Brada',
+            'meta_description' => 'تسوّق '.$arabic[0].' من برادا. توصيل مجاني للطلبات فوق 50 ديناراً.',
+            'badge' => 'آخر القطع',
+        ]];
+    }
+
     /** Root category photo used by the home page category tiles. */
     protected array $categoryImages = [
         'T-Shirts & Polos' => 'demo/tee.jpg',
@@ -294,6 +356,7 @@ class CatalogSeeder extends Seeder
 
             $product->update([
                 'name' => $name,
+                'translations' => $this->productTranslations($name),
                 'slug' => Str::slug($name),
                 'category_id' => $leaves[$categorySlug]->id,
                 'meta_title' => $name.' — Brada',
@@ -321,10 +384,13 @@ class CatalogSeeder extends Seeder
             $onSale = $index % 5 === 0;
             $image = $this->imageByCategory[$categorySlug] ?? 'demo/shirt.jpg';
 
+            $translations = $this->productTranslations($name);
+
             $product = Product::firstOrCreate(
                 ['slug' => Str::slug($name)],
                 [
                     'name' => $name,
+                    'translations' => $translations,
                     'short_description' => 'A quietly considered piece in a soft, substantial fabric — cut to wear often and keep for years.',
                     'description' => '<p>Cut from a heavyweight natural fabric with a dry, tactile hand. The silhouette is generous but precise, with dropped shoulders and a clean finish inside and out.</p><p>Made in small batches in a family-run workshop. Model is 184cm and wears a size M.</p>',
                     'category_id' => $leaves[$categorySlug]->id,
@@ -349,6 +415,10 @@ class CatalogSeeder extends Seeder
                 'category_id' => $leaves[$categorySlug]->id,
                 'status' => 'published',
             ])->save();
+
+            if (! $product->translation('ar', 'name')) {
+                $product->update(['translations' => $translations]);
+            }
 
             $this->syncProductImage($product, $image, $name, $colors[$index % $colors->count()]->id);
 

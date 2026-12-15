@@ -41,6 +41,10 @@ class HomepageController
         $data = $request->validate([
             'title' => ['nullable', 'string', 'max:120'],
             'subtitle' => ['nullable', 'string', 'max:200'],
+            'translations.ar.title' => ['nullable', 'string', 'max:120'],
+            'translations.ar.subtitle' => ['nullable', 'string', 'max:200'],
+            'translations.ar.body' => ['nullable', 'string', 'max:3000'],
+            'translations.ar.cta_label' => ['nullable', 'string', 'max:60'],
             'config.limit' => ['nullable', 'integer', 'min:1', 'max:24'],
             'config.collection_id' => ['nullable', 'integer', 'exists:collections,id'],
             'config.cta_label' => ['nullable', 'string', 'max:60'],
@@ -54,10 +58,12 @@ class HomepageController
         ]);
 
         $config = array_filter($data['config'] ?? [], fn ($value) => $value !== null && $value !== '');
+        $translations = array_replace_recursive($section->translations ?? [], $data['translations'] ?? []);
 
         $section->update([
             'title' => $data['title'] ?? null,
             'subtitle' => $data['subtitle'] ?? null,
+            'translations' => $translations ?: null,
             'config' => $config,
             'starts_at' => $data['starts_at'] ?? null,
             'ends_at' => $data['ends_at'] ?? null,

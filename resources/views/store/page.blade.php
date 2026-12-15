@@ -19,7 +19,7 @@
                 <div class="mt-10 overflow-hidden rounded-brand border border-line">
                     <table class="table-base">
                         <thead>
-                            <tr><th>Size</th><th>Bust (cm)</th><th>Waist (cm)</th><th>Hip (cm)</th></tr>
+                            <tr><th>{{ __('pages.size') }}</th><th>{{ __('pages.bust_cm') }}</th><th>{{ __('pages.waist_cm') }}</th><th>{{ __('pages.hip_cm') }}</th></tr>
                         </thead>
                         <tbody>
                             @foreach([['XS', 80, 62, 88], ['S', 84, 66, 92], ['M', 88, 70, 96], ['L', 94, 76, 102], ['XL', 100, 82, 108]] as $row)

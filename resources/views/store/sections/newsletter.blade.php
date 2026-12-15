@@ -1,1 +1,1 @@
-<x-store.newsletter :title="$section->title" :text="$section->subtitle" />
+<x-store.newsletter :title="$section->t('title')" :text="$section->t('subtitle')" />

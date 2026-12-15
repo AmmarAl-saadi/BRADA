@@ -17,6 +17,7 @@ return [
     'fields' => [
         'site_name' => 'اسم الموقع',
         'tagline' => 'الشعار النصي',
+        'tagline_ar' => 'الشعار النصي (بالعربية)',
         'store_email' => 'بريد المتجر',
         'phone' => 'الهاتف',
         'whatsapp' => 'واتساب',
@@ -30,6 +31,7 @@ return [
         'arabic_title' => 'العنوان (بالعربية)',
         'arabic_subtitle' => 'العنوان الفرعي (بالعربية)',
         'arabic_button_label' => 'نص الزر (بالعربية)',
+        'arabic_label' => 'العنوان (بالعربية)',
         'maintenance' => 'وضع الصيانة',
         'maintenance_message' => 'رسالة الصيانة',
         'guest_checkout' => 'السماح بالشراء بدون حساب',

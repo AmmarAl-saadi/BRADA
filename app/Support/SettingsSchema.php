@@ -17,6 +17,7 @@ class SettingsSchema
                 'fields' => [
                     ['key' => 'site.name', 'label' => __('settings.fields.site_name'), 'type' => 'text', 'required' => true],
                     ['key' => 'site.tagline', 'label' => __('settings.fields.tagline'), 'type' => 'text'],
+                    ['key' => 'site.tagline_ar', 'label' => __('settings.fields.tagline_ar'), 'type' => 'text'],
                     ['key' => 'site.email', 'label' => __('settings.fields.store_email'), 'type' => 'email'],
                     ['key' => 'site.phone', 'label' => __('settings.fields.phone'), 'type' => 'text'],
                     ['key' => 'site.whatsapp', 'label' => __('settings.fields.whatsapp'), 'type' => 'text'],

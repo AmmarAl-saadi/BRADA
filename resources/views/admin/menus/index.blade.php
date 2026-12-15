@@ -30,6 +30,7 @@
                             <form method="POST" action="{{ route('admin.menus.items.update', $item) }}" x-show="edit" x-cloak class="mt-2 space-y-2">
                                 @csrf @method('PUT')
                                 <input name="label" value="{{ $item->label }}" class="admin-input text-xs">
+                                <input name="translations[ar][label]" value="{{ $item->translation('ar', 'label') }}" dir="rtl" placeholder="{{ __('settings.fields.arabic_label') }}" class="admin-input text-xs">
                                 <select name="type" class="admin-input text-xs">
                                     @foreach(['url', 'category', 'page', 'collection'] as $type)
                                         <option value="{{ $type }}" @selected($item->type === $type)>{{ $type }}</option>
@@ -51,6 +52,7 @@
                 <form method="POST" action="{{ route('admin.menus.items.store', $menu) }}" class="mt-4 space-y-2 border-t border-stone-200 pt-4">
                     @csrf
                     <input name="label" required placeholder="{{ __('admin.label') }}" class="admin-input text-sm">
+                    <input name="translations[ar][label]" placeholder="{{ __('settings.fields.arabic_label') }}" dir="rtl" class="admin-input text-sm">
                     <select name="type" class="admin-input text-sm">
                         <option value="url">url</option>
                         <option value="category">category</option>
