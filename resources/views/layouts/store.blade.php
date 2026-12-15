@@ -104,7 +104,7 @@
 
 @if(setting('site.announcement_enabled', true) && setting_localized('site.announcement_text'))
     <div class="bg-espresso text-[#e9dcc4]">
-        <div class="container-page flex items-center justify-center gap-3 py-2.5 text-center text-[0.56rem] uppercase leading-relaxed tracking-[0.18em] sm:text-[0.6rem] sm:tracking-[0.28em]">
+        <div class="container-page flex items-center justify-center gap-3 py-2.5 text-center text-[0.68rem] uppercase leading-relaxed tracking-[0.12em] sm:text-[0.74rem] sm:tracking-[0.18em]">
             <span class="hidden h-px w-8 bg-accent sm:block"></span>
             @if(setting('site.announcement_link'))
                 <a href="{{ setting('site.announcement_link') }}" class="transition hover:text-accent">{{ setting_localized('site.announcement_text') }}</a>
@@ -131,11 +131,11 @@
                     <x-store.logo />
                 </a>
 
-                <nav class="hidden items-center gap-4 lg:flex xl:gap-7" aria-label="{{ __('shop.menu') }}">
+                <nav class="hidden items-center gap-4 lg:flex xl:gap-6" aria-label="{{ __('shop.menu') }}">
                     @if($headerMenu)
                         @foreach($headerMenu->items as $item)
                             <div class="group relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                                <a href="{{ $item->url }}" class="link-underline whitespace-nowrap py-2 text-[0.6rem] font-medium uppercase tracking-[0.16em] text-ink transition hover:text-accent xl:text-[0.66rem] xl:tracking-[0.2em]">
+                                <a href="{{ $item->url }}" class="link-underline whitespace-nowrap py-2 text-[0.7rem] font-medium uppercase tracking-[0.1em] text-ink transition hover:text-accent xl:text-[0.76rem] xl:tracking-[0.12em]">
                                     {{ $item->display_label }}
                                 </a>
                                 @if($item->children->isNotEmpty())
@@ -159,7 +159,7 @@
                     @foreach(config('store.locales') as $code => $locale)
                         @continue($code === app()->getLocale())
                         <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}" dir="{{ $locale['rtl'] ? 'rtl' : 'ltr' }}"
-                           class="btn-ghost whitespace-nowrap px-1.5 py-2.5 text-[0.62rem] font-medium uppercase tracking-[0.12em] sm:px-2.5 sm:text-[0.66rem] sm:tracking-[0.16em]"
+                           class="btn-ghost whitespace-nowrap px-1.5 py-2.5 text-[0.72rem] font-medium uppercase tracking-[0.08em] sm:px-2.5 sm:text-[0.76rem] sm:tracking-[0.1em]"
                            aria-label="{{ $locale['label'] }}">{{ $locale['label'] }}</a>
                     @endforeach
                 @endif
@@ -199,7 +199,7 @@
                 <button type="button" @click="cartOpen = true; fetch('{{ route('cart.mini') }}').then(r => r.json()).then(d => { document.getElementById('mini-cart').innerHTML = d.html; })"
                         class="btn-ghost relative p-2.5" aria-label="{{ __('cart.title') }}">
                     <x-icon name="bag" :size="20" />
-                    <span id="cart-count" class="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[0.6rem] font-semibold text-accent-fg">
+                    <span id="cart-count" class="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[0.68rem] font-semibold text-accent-fg">
                         {{ $cartCount ?? 0 }}
                     </span>
                 </button>
@@ -234,11 +234,11 @@
             @foreach($navCategories as $category)
                 <a href="{{ $category->url }}" class="block border-b border-line py-3 font-heading text-[1.35rem] tracking-wide transition hover:text-accent">{{ $category->t('name') }}</a>
                 @foreach($category->children as $child)
-                    <a href="{{ $child->url }}" class="block py-2 ps-4 text-[0.72rem] uppercase tracking-[0.16em] text-muted transition hover:text-accent">{{ $child->t('name') }}</a>
+                    <a href="{{ $child->url }}" class="block py-2 ps-4 text-[0.82rem] uppercase tracking-[0.1em] text-muted transition hover:text-accent">{{ $child->t('name') }}</a>
                 @endforeach
             @endforeach
         </nav>
-        <div class="mt-6 space-y-3 border-t border-line pt-5 text-[0.72rem] uppercase tracking-[0.18em] text-muted">
+        <div class="mt-6 space-y-3 border-t border-line pt-5 text-[0.82rem] uppercase tracking-[0.1em] text-muted">
             <a href="{{ route('store.search') }}" class="block hover:text-accent">{{ __('shop.search') }}</a>
             <a href="{{ route('wishlist.index') }}" class="block hover:text-accent">{{ __('account.wishlist') }}</a>
             @auth
@@ -292,7 +292,7 @@
     <div class="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div>
             <x-store.logo class="h-20 w-auto" />
-            <p class="mt-6 max-w-xs text-sm leading-relaxed text-[#a8947a]">{{ setting('site.tagline') }}</p>
+            <p class="mt-6 max-w-xs text-[0.95rem] leading-relaxed text-[#a8947a]">{{ setting('site.tagline') }}</p>
             <div class="mt-6 flex gap-3">
                 @foreach((array) setting('site.socials', []) as $network => $link)
                     @if($link)
@@ -341,13 +341,13 @@
                 <input type="email" name="email" required placeholder="{{ __('shop.email_placeholder') }}"
                        aria-label="{{ __('shop.email_placeholder') }}"
                        class="min-w-0 flex-1 border border-[#4c3b2b] bg-[#180f09] px-3 py-2.5 text-sm text-[#efe4d1] placeholder:text-[#8a7a63] focus:border-accent focus:ring-1 focus:ring-accent">
-                <button type="submit" class="shrink-0 bg-accent px-4 py-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-accent-fg transition hover:bg-[#c9a26a]">{{ __('shop.subscribe') }}</button>
+                <button type="submit" class="shrink-0 bg-accent px-4 py-2.5 text-[0.76rem] font-semibold uppercase tracking-[0.12em] text-accent-fg transition hover:bg-[#c9a26a]">{{ __('shop.subscribe') }}</button>
             </form>
         </div>
     </div>
 
     <div class="border-t border-[#3a2c20]">
-        <div class="container-page flex flex-col items-center justify-between gap-4 py-6 text-[0.68rem] uppercase tracking-[0.14em] text-[#8d7c65] sm:flex-row">
+        <div class="container-page flex flex-col items-center justify-between gap-4 py-6 text-[0.76rem] uppercase tracking-[0.1em] text-[#8d7c65] sm:flex-row">
             <p>&copy; {{ now()->year }} {{ setting('site.name') }}. {{ setting('site.copyright') }}</p>
             <div class="flex items-center gap-5">
                 @if(count((array) setting('site.locales', ['en'])) > 1)

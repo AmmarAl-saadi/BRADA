@@ -3,7 +3,7 @@
 @section('content')
     <div class="bg-marble border-b border-line">
         <div class="container-page py-12 md:py-16">
-            <nav class="flex flex-wrap items-center gap-2 text-[0.6rem] uppercase tracking-[0.22em] text-muted" aria-label="breadcrumb">
+            <nav class="flex flex-wrap items-center gap-2 text-[0.72rem] uppercase tracking-[0.14em] text-muted" aria-label="breadcrumb">
                 <a href="{{ route('home') }}" class="transition hover:text-accent">{{ __('shop.home') }}</a>
                 <span class="text-accent">/</span>
                 @if($category)
@@ -20,7 +20,7 @@
             </nav>
             <h1 class="mt-5 font-heading text-[2.6rem] font-light leading-none md:text-[3.6rem]">{{ $title }}</h1>
             @if($description)
-                <p class="mt-4 max-w-2xl text-sm leading-relaxed text-muted" dir="auto">{{ $description }}</p>
+                <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted" dir="auto">{{ $description }}</p>
             @endif
             <span class="mt-7 block h-px w-20 bg-accent"></span>
         </div>
@@ -51,7 +51,7 @@
             {{-- Filters --}}
             <aside class="lg:w-64 lg:shrink-0">
                 <button type="button" @click="filtersOpen = !filtersOpen"
-                        class="flex w-full items-center justify-between border border-line px-4 py-3 text-[0.7rem] uppercase tracking-[0.2em] lg:hidden">
+                        class="flex w-full items-center justify-between border border-line px-4 py-3 text-[0.8rem] uppercase tracking-[0.12em] lg:hidden">
                     <span class="flex items-center gap-2"><x-icon name="sliders" :size="16" /> {{ __('shop.filters') }}</span>
                     <x-icon name="chevron-down" :size="16" />
                 </button>
@@ -139,7 +139,7 @@
             {{-- Grid --}}
             <div class="flex-1">
                 <div class="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                    <p class="text-[0.68rem] uppercase tracking-[0.2em] text-muted">{{ trans_choice('shop.products_count', $products->total(), ['count' => $products->total()]) }}</p>
+                    <p class="text-[0.78rem] uppercase tracking-[0.12em] text-muted">{{ trans_choice('shop.products_count', $products->total(), ['count' => $products->total()]) }}</p>
                     <form method="GET" class="flex items-center gap-2 text-sm">
                         @foreach(request()->except('sort') as $key => $value)
                             @if(is_array($value))
@@ -150,7 +150,7 @@
                                 <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                             @endif
                         @endforeach
-                        <label for="sort" class="whitespace-nowrap text-[0.68rem] uppercase tracking-[0.2em] text-muted">{{ __('shop.sort') }}</label>
+                        <label for="sort" class="whitespace-nowrap text-[0.78rem] uppercase tracking-[0.12em] text-muted">{{ __('shop.sort') }}</label>
                         <select id="sort" name="sort" onchange="this.form.submit()" class="field-input py-2">
                             <option value="newest" @selected(request('sort') === 'newest')>{{ __('shop.sort_newest') }}</option>
                             <option value="price_asc" @selected(request('sort') === 'price_asc')>{{ __('shop.sort_price_low') }}</option>

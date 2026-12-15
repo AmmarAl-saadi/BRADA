@@ -3,7 +3,7 @@
 @if($categories->isNotEmpty())
     <section class="container-page py-20 md:py-24">
         <div class="flex flex-col items-center text-center">
-            <p class="text-[0.62rem] font-semibold uppercase tracking-[0.36em] text-accent">{{ $section->subtitle ?: __('shop.shop') }}</p>
+            <p class="text-[0.72rem] font-semibold uppercase tracking-[0.26em] text-accent">{{ $section->subtitle ?: __('shop.shop') }}</p>
             <h2 class="mt-3 font-heading text-4xl font-light md:text-[3rem]">{{ $section->title ?: __('homepage.shop_by_category') }}</h2>
             <span class="mt-6 h-px w-16 bg-accent"></span>
         </div>
@@ -22,8 +22,8 @@
                         @endif
                     </div>
                     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#120b06]/95 via-[#120b06]/45 to-transparent p-5 pt-24">
-                        <p class="font-heading text-[1.6rem] leading-none text-white">{{ $category->t('name') }}</p>
-                        <p class="mt-2 flex items-center gap-2 text-[0.58rem] uppercase tracking-[0.26em] text-[#f5e8d2]">
+                        <p class="font-heading text-[1.75rem] leading-none text-white">{{ $category->t('name') }}</p>
+                        <p class="mt-2 flex items-center gap-2 text-[0.7rem] uppercase tracking-[0.14em] text-[#f5e8d2]">
                             <span class="h-px w-5 bg-accent"></span>
                             {{ $category->activeProductCount() }} {{ __('cart.items') }}
                         </p>

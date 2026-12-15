@@ -78,7 +78,7 @@
     }
 
     .eyebrow {
-        @apply text-[0.66rem] font-semibold uppercase tracking-[0.34em] text-accent;
+        @apply text-[0.76rem] font-semibold uppercase tracking-[0.24em] text-accent;
     }
 
     .link-underline {
@@ -86,7 +86,7 @@
     }
 
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-brand px-7 py-3.5 text-[0.72rem] font-medium uppercase tracking-[0.22em] transition duration-300 disabled:cursor-not-allowed disabled:opacity-40;
+        @apply inline-flex items-center justify-center gap-2 rounded-brand px-7 py-3.5 text-[0.8rem] font-medium uppercase tracking-[0.16em] transition duration-300 disabled:cursor-not-allowed disabled:opacity-40;
     }
 
     .btn-primary {
@@ -102,7 +102,7 @@
     }
 
     .btn-sm {
-        @apply px-4 py-2 text-[0.66rem] tracking-[0.18em];
+        @apply px-4 py-2 text-[0.76rem] tracking-[0.14em];
     }
 
     .field-label {
@@ -126,15 +126,25 @@
     }
 
     .chip {
-        @apply inline-flex items-center rounded-full border border-line px-3.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-muted transition hover:border-accent hover:text-ink;
+        @apply inline-flex items-center rounded-full border border-line px-4 py-1.5 text-[0.78rem] uppercase tracking-[0.1em] text-muted transition hover:border-accent hover:text-ink;
     }
 
     .chip-active {
-        @apply inline-flex items-center rounded-full border border-accent bg-primary px-3.5 py-1 text-[0.68rem] uppercase tracking-[0.14em] text-primary-fg;
+        @apply inline-flex items-center rounded-full border border-accent bg-primary px-4 py-1.5 text-[0.78rem] uppercase tracking-[0.1em] text-primary-fg;
     }
 
     .pill {
-        @apply inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.18em];
+        @apply inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em];
+    }
+
+    /* Arabic script must not be letter-spaced; spacing breaks the joined letters. */
+    [dir='rtl'] .eyebrow,
+    [dir='rtl'] .chip,
+    [dir='rtl'] .chip-active,
+    [dir='rtl'] .pill,
+    [dir='rtl'] .btn,
+    [dir='rtl'] .link-underline {
+        letter-spacing: 0;
     }
 
     /* Brass ornaments used across the storefront. */
@@ -159,7 +169,7 @@
     }
 
     .table-base thead th {
-        @apply sticky top-0 z-10 border-b border-line bg-canvas px-4 py-3 text-start text-[0.7rem] font-semibold uppercase tracking-wider text-muted;
+        @apply sticky top-0 z-10 border-b border-line bg-canvas px-4 py-3 text-start text-[0.78rem] font-semibold uppercase tracking-wider text-muted;
     }
 
     .table-base tbody td {
@@ -207,7 +217,7 @@
     }
 
     .prose-editorial {
-        @apply text-[0.95rem] leading-7 text-ink;
+        @apply text-base leading-7 text-ink;
     }
 
     .prose-editorial h2 {

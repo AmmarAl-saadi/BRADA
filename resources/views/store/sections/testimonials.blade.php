@@ -3,7 +3,7 @@
 @if($reviews->isNotEmpty())
     <section class="container-page py-16 md:py-20">
         <div class="flex flex-col items-center text-center">
-            <p class="text-[0.62rem] font-semibold uppercase tracking-[0.36em] text-accent">{{ $section->subtitle }}</p>
+            <p class="text-[0.72rem] font-semibold uppercase tracking-[0.26em] text-accent">{{ $section->subtitle }}</p>
             <h2 class="mt-3 font-heading text-4xl font-light md:text-[3rem]">{{ $section->title ?: __('homepage.testimonials_title') }}</h2>
             <span class="mt-6 h-px w-16 bg-accent"></span>
         </div>
@@ -20,7 +20,7 @@
                         <p class="mt-4 font-heading text-2xl">{{ $review->title }}</p>
                     @endif
                     <blockquote class="mt-2 text-sm leading-relaxed text-muted">{{ $review->body }}</blockquote>
-                    <figcaption class="mt-4 text-xs uppercase tracking-widest text-muted">
+                    <figcaption class="mt-4 text-[0.78rem] uppercase tracking-[0.1em] text-muted">
                         {{ $review->author_name }}
                         @if($review->product)
                             <span class="normal-case tracking-normal"> — {{ $review->product->t('name') }}</span>

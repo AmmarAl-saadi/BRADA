@@ -3,7 +3,7 @@
 @section('content')
     <div class="bg-marble border-b border-line">
         <div class="container-page py-6">
-            <nav class="flex flex-wrap items-center gap-2 text-[0.6rem] uppercase tracking-[0.22em] text-muted" aria-label="breadcrumb">
+            <nav class="flex flex-wrap items-center gap-2 text-[0.72rem] uppercase tracking-[0.14em] text-muted" aria-label="breadcrumb">
                 <a href="{{ route('home') }}" class="transition hover:text-accent">{{ __('shop.home') }}</a>
                 <span class="text-accent">/</span>
                 @if($product->category)
@@ -82,7 +82,7 @@
                 @endif
 
                 @if($product->short_description)
-                    <p class="mt-4 text-sm leading-relaxed text-muted" dir="auto">{{ $product->short_description }}</p>
+                    <p class="mt-4 text-[0.95rem] leading-relaxed text-muted" dir="auto">{{ $product->short_description }}</p>
                 @endif
 
                 <form method="POST" action="{{ route('cart.add') }}" class="mt-7 space-y-6">
@@ -176,7 +176,7 @@
                     </form>
                 @endauth
 
-                <dl class="mt-8 space-y-2.5 border-t border-accent pt-6 text-xs text-muted">
+                <dl class="mt-8 space-y-2.5 border-t border-accent pt-6 text-[0.82rem] text-muted">
                     <div class="flex gap-2"><x-icon name="truck" :size="15" /><span>{{ __('pages.trust_shipping') }} · <bdi>{{ setting('shipping.delivery_time') }}</bdi></span></div>
                     <div class="flex gap-2"><x-icon name="refresh" :size="15" /><span>{{ __('pages.trust_returns') }}</span></div>
                     <div class="flex gap-2"><x-icon name="shield" :size="15" /><span>{{ __('pages.trust_secure') }}</span></div>

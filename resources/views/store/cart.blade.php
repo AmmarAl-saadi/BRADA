@@ -136,7 +136,7 @@
                         </div>
 
                         <a href="{{ route('checkout.index') }}" class="btn-primary mt-6 w-full">{{ __('cart.checkout') }}</a>
-                        <p class="mt-3 flex items-center justify-center gap-1.5 text-[0.7rem] text-muted">
+                        <p class="mt-3 flex items-center justify-center gap-1.5 text-[0.8rem] text-muted">
                             <x-icon name="shield" :size="13" /> {{ __('checkout.secure_note') }}
                         </p>
                     </div>

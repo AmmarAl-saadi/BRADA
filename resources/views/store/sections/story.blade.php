@@ -19,7 +19,7 @@
         </div>
 
         <div class="max-w-md">
-            <p class="flex items-center gap-3 text-[0.62rem] font-semibold uppercase tracking-[0.36em] text-accent">
+            <p class="flex items-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.26em] text-accent">
                 <span class="h-px w-8 bg-accent"></span>
                 {{ __('homepage.our_story') }}
             </p>

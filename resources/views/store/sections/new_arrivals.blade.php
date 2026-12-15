@@ -3,7 +3,7 @@
 @if($products->isNotEmpty())
     <section class="container-page py-20 md:py-24">
         <div class="flex flex-col items-center text-center">
-            <p class="text-[0.62rem] font-semibold uppercase tracking-[0.36em] text-accent">{{ $section->subtitle ?: __('shop.new_in') }}</p>
+            <p class="text-[0.72rem] font-semibold uppercase tracking-[0.26em] text-accent">{{ $section->subtitle ?: __('shop.new_in') }}</p>
             <h2 class="mt-3 font-heading text-4xl font-light md:text-[3rem]">{{ $section->title ?: __('homepage.sections.new_arrivals') }}</h2>
             <span class="mt-6 h-px w-16 bg-accent"></span>
         </div>

@@ -53,17 +53,17 @@
         </div>
     </div>
 
-    <div class="mt-4 space-y-1.5 text-center">
+    <div class="mt-4 space-y-2 text-center">
         @if($product->category)
-            <p class="text-[0.58rem] uppercase tracking-[0.24em] text-muted">{{ $product->category->t('name') }}</p>
+            <p class="text-[0.7rem] uppercase tracking-[0.16em] text-muted">{{ $product->category->t('name') }}</p>
         @endif
-        <h3 class="font-heading text-[1.05rem] leading-snug">
+        <h3 class="font-heading text-[1.15rem] leading-snug md:text-[1.25rem]">
             <a href="{{ $url }}" class="transition hover:text-accent">{{ $product->t('name') }}</a>
         </h3>
         <div class="flex items-baseline justify-center gap-2">
-            <span class="text-[0.8rem] tracking-wide">{{ money($product->base_price) }}</span>
+            <span class="text-[0.95rem] tracking-wide">{{ money($product->base_price) }}</span>
             @if($product->is_on_sale)
-                <span class="text-[0.72rem] text-muted line-through">{{ money($product->compare_at_price) }}</span>
+                <span class="text-[0.85rem] text-muted line-through">{{ money($product->compare_at_price) }}</span>
             @endif
         </div>
     </div>
