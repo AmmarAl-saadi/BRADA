@@ -126,7 +126,7 @@
                 </button>
             </div>
 
-            <div class="flex flex-1 items-center gap-10 {{ setting('branding.header_layout') === 'center' ? 'justify-center lg:flex-1' : '' }}">
+            <div class="flex flex-1 items-center justify-center gap-10 {{ setting('branding.header_layout') === 'center' ? 'lg:justify-center' : 'lg:justify-start' }}">
                 <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="{{ setting('site.name') }} — {{ __('shop.home') }}">
                     <x-store.logo />
                 </a>
