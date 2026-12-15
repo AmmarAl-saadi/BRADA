@@ -124,6 +124,11 @@ class ContentSeeder extends Seeder
 
         Banner::firstOrCreate(['title' => 'The winter collection'], [
             'subtitle' => 'Heavyweight wool, soft cashmere and pieces made to be worn for years.',
+            'translations' => ['ar' => [
+                'title' => 'تشكيلة الشتاء',
+                'subtitle' => 'صوف ثقيل وكشمير ناعم وقطع مصممة لتُلبس لسنوات.',
+                'button_text' => 'تسوّق التشكيلة',
+            ]],
             'image_desktop' => 'brand/plaque-banner.webp',
             'image_mobile' => 'brand/plaque-mobile.webp',
             'link' => '/shop?sort=newest',
@@ -135,6 +140,11 @@ class ContentSeeder extends Seeder
 
         Banner::firstOrCreate(['title' => 'Mid-season sale'], [
             'subtitle' => 'Up to 30% off selected pieces. While stocks last.',
+            'translations' => ['ar' => [
+                'title' => 'تخفيضات منتصف الموسم',
+                'subtitle' => 'خصم يصل إلى 30% على قطع مختارة. حتى نفاد الكمية.',
+                'button_text' => 'تسوّق التخفيضات',
+            ]],
             'image_desktop' => 'demo/promo.jpg',
             'link' => '/collections/mid-season-sale',
             'button_text' => 'Shop the sale',
@@ -152,10 +162,10 @@ class ContentSeeder extends Seeder
         ]);
 
         $sections = [
-            ['hero', null, 'Stories in fabric', ['limit' => 3]],
+            ['hero', null, 'Stories in fabric', ['limit' => 3], ['ar' => ['subtitle' => 'قصص من القماش']]],
             ['new_arrivals', 'New in', 'The latest pieces to arrive in the studio', ['limit' => 8]],
             ['category_tiles', 'Shop by category', 'T-shirts, shirts, pants, suits and more', ['limit' => 8]],
-            ['featured_collection', 'Mid-season sale', 'Up to 30% off selected styles', ['collection_id' => $collection->id, 'limit' => 8]],
+            ['featured_collection', 'Mid-season sale', 'Up to 30% off selected styles', ['collection_id' => $collection->id, 'limit' => 8], ['ar' => ['title' => 'تخفيضات منتصف الموسم', 'subtitle' => 'خصم يصل إلى 30% على تصاميم مختارة']]],
             ['story', 'Our story', null, ['body' => 'We work with small mills and family-run workshops. Natural fibres, generous cuts, and a palette that lives together.', 'image' => 'demo/story.jpg', 'cta_label' => 'Read more', 'cta_url' => '/page/about']],
             ['best_sellers', 'Best sellers', 'The pieces you keep coming back to', ['limit' => 8]],
             ['testimonials', 'In their words', 'Notes from people who wear Brada', []],
@@ -163,10 +173,14 @@ class ContentSeeder extends Seeder
             ['newsletter', 'Join the list', 'Early access, styling notes and private sales', []],
         ];
 
-        foreach ($sections as $position => [$type, $title, $subtitle, $config]) {
+        foreach ($sections as $position => $section) {
+            [$type, $title, $subtitle, $config] = $section;
+            $translations = $section[4] ?? null;
+
             HomepageSection::create([
                 'type' => $type,
                 'title' => $title,
+                'translations' => $translations,
                 'subtitle' => $subtitle,
                 'config' => $config,
                 'position' => $position,

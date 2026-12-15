@@ -2,19 +2,23 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Banner extends Model
 {
+    use HasTranslations;
+
     protected $fillable = [
-        'title', 'subtitle', 'image_desktop', 'image_mobile', 'link', 'button_text',
+        'title', 'translations', 'subtitle', 'image_desktop', 'image_mobile', 'link', 'button_text',
         'placement', 'position', 'starts_at', 'ends_at', 'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'translations' => 'array',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'is_active' => 'boolean',

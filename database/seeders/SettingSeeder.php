@@ -21,6 +21,7 @@ class SettingSeeder extends Seeder
             'site.installed' => true,
             'site.announcement_enabled' => true,
             'site.announcement_text' => 'Free delivery on orders over JOD 50 — use code WELCOME10 for 10% off',
+            'site.announcement_text_ar' => 'توصيل مجاني للطلبات فوق 50 ديناراً — استخدم الكود WELCOME10 لخصم 10%',
             'site.announcement_link' => '/shop',
             'theme.published_at' => now()->toDateTimeString(),
             'orders.number_prefix' => 'BRD',

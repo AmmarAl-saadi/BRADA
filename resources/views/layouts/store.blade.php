@@ -102,14 +102,14 @@
     {{ __('shop.skip_to_content') }}
 </a>
 
-@if(setting('site.announcement_enabled', true) && setting('site.announcement_text'))
+@if(setting('site.announcement_enabled', true) && setting_localized('site.announcement_text'))
     <div class="bg-espresso text-[#e9dcc4]">
         <div class="container-page flex items-center justify-center gap-3 py-2.5 text-center text-[0.56rem] uppercase leading-relaxed tracking-[0.18em] sm:text-[0.6rem] sm:tracking-[0.28em]">
             <span class="hidden h-px w-8 bg-accent sm:block"></span>
             @if(setting('site.announcement_link'))
-                <a href="{{ setting('site.announcement_link') }}" class="transition hover:text-accent">{{ setting('site.announcement_text') }}</a>
+                <a href="{{ setting('site.announcement_link') }}" class="transition hover:text-accent">{{ setting_localized('site.announcement_text') }}</a>
             @else
-                <span>{{ setting('site.announcement_text') }}</span>
+                <span>{{ setting_localized('site.announcement_text') }}</span>
             @endif
             <span class="hidden h-px w-8 bg-accent sm:block"></span>
         </div>

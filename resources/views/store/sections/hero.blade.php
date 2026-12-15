@@ -24,7 +24,7 @@
                             @endif
                                 <picture>
                                     <source media="(max-width: 767px)" srcset="{{ media_url($banner->image_mobile ?: $image) }}">
-                                    <img src="{{ media_url($image) }}" alt="{{ $banner->title }}"
+                                    <img src="{{ media_url($image) }}" alt="{{ $banner->t('title') }}"
                                          class="h-full w-full object-cover" loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
                                 </picture>
                             @if($banner->link)
@@ -44,19 +44,19 @@
                     <div class="col-start-1 row-start-1" x-show="active === {{ $index }}">
                         <p class="flex items-center justify-center gap-3 text-[0.6rem] font-medium uppercase tracking-[0.42em] text-accent">
                             <span class="hidden h-px w-10 bg-accent sm:block"></span>
-                            {{ $section->subtitle ?: setting('site.tagline') }}
+                            {{ $section->t('subtitle') ?: setting('site.tagline') }}
                             <span class="hidden h-px w-10 bg-accent sm:block"></span>
                         </p>
                         <h1 class="mx-auto mt-4 max-w-3xl font-heading text-[2.35rem] font-light leading-[1.04] tracking-tight md:text-[3.9rem]">
-                            {{ $banner->title }}
+                            {{ $banner->t('title') }}
                         </h1>
-                        @if($banner->subtitle)
-                            <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted md:text-[0.95rem]">{{ $banner->subtitle }}</p>
+                        @if($banner->t('subtitle'))
+                            <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted md:text-[0.95rem]">{{ $banner->t('subtitle') }}</p>
                         @endif
                         <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                             @if($banner->link)
                                 <a href="{{ $banner->link }}" class="btn-primary w-full px-10 sm:w-auto">
-                                    {{ $banner->button_text ?: __('shop.view_all') }}
+                                    {{ $banner->t('button_text') ?: __('shop.view_all') }}
                                 </a>
                             @endif
                             <a href="{{ route('store.shop') }}" class="btn-ghost group gap-3 px-6 text-[0.68rem] uppercase tracking-[0.24em]">

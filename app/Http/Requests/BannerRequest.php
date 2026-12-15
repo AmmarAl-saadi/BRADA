@@ -20,6 +20,9 @@ class BannerRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:120'],
+            'translations.ar.title' => ['nullable', 'string', 'max:120'],
+            'translations.ar.subtitle' => ['nullable', 'string', 'max:200'],
+            'translations.ar.button_text' => ['nullable', 'string', 'max:40'],
             'subtitle' => ['nullable', 'string', 'max:200'],
             'link' => ['nullable', 'string', 'max:255'],
             'button_text' => ['nullable', 'string', 'max:40'],

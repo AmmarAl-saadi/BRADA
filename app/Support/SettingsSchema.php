@@ -32,6 +32,7 @@ class SettingsSchema
                 ],
                 'textareas' => [
                     ['key' => 'site.announcement_text', 'label' => __('settings.fields.announcement_text'), 'rows' => 2],
+                    ['key' => 'site.announcement_text_ar', 'label' => __('settings.fields.announcement_text_ar'), 'rows' => 2],
                     ['key' => 'site.announcement_link', 'label' => __('settings.fields.announcement_link'), 'rows' => 1],
                     ['key' => 'maintenance.message', 'label' => __('settings.fields.maintenance_message'), 'rows' => 2],
                 ],

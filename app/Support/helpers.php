@@ -13,6 +13,27 @@ if (! function_exists('setting')) {
     }
 }
 
+if (! function_exists('setting_localized')) {
+    /**
+     * Read a setting in the active locale. It checks <key>_<locale> first
+     * (for example site.announcement_text_ar) and falls back to the base key.
+     */
+    function setting_localized(string $key, mixed $default = null): mixed
+    {
+        $locale = app()->getLocale();
+
+        if ($locale !== config('app.fallback_locale')) {
+            $localized = setting($key.'_'.$locale);
+
+            if (filled($localized)) {
+                return $localized;
+            }
+        }
+
+        return setting($key, $default);
+    }
+}
+
 if (! function_exists('money')) {
     /**
      * Format an amount with the configured currency, e.g. "JOD 24.500".

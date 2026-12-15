@@ -35,8 +35,11 @@
                             @csrf @method('PUT')
                             <div><label class="admin-label">{{ __('admin.title') }}</label><input name="title" required class="admin-input" value="{{ $banner->title }}"></div>
                             <div><label class="admin-label">{{ __('admin.subtitle') }}</label><input name="subtitle" class="admin-input" value="{{ $banner->subtitle }}"></div>
+                            <div><label class="admin-label">{{ __('settings.fields.arabic_title') }}</label><input name="translations[ar][title]" dir="rtl" class="admin-input" value="{{ $banner->translation('ar', 'title') }}"></div>
+                            <div><label class="admin-label">{{ __('settings.fields.arabic_subtitle') }}</label><input name="translations[ar][subtitle]" dir="rtl" class="admin-input" value="{{ $banner->translation('ar', 'subtitle') }}"></div>
                             <div><label class="admin-label">{{ __('admin.link') }}</label><input name="link" class="admin-input" value="{{ $banner->link }}"></div>
                             <div><label class="admin-label">{{ __('admin.button_label') }}</label><input name="button_text" class="admin-input" value="{{ $banner->button_text }}"></div>
+                            <div><label class="admin-label">{{ __('settings.fields.arabic_button_label') }}</label><input name="translations[ar][button_text]" dir="rtl" class="admin-input" value="{{ $banner->translation('ar', 'button_text') }}"></div>
                             <div>
                                 <label class="admin-label">{{ __('admin.placement') }}</label>
                                 <select name="placement" class="admin-input">
@@ -81,6 +84,8 @@
                 @csrf
                 <div><label class="admin-label" for="title">{{ __('admin.title') }}</label><input id="title" name="title" required class="admin-input" value="{{ old('title') }}"></div>
                 <div><label class="admin-label" for="subtitle">{{ __('admin.subtitle') }}</label><input id="subtitle" name="subtitle" class="admin-input" value="{{ old('subtitle') }}"></div>
+                <div><label class="admin-label" for="title_ar">{{ __('settings.fields.arabic_title') }}</label><input id="title_ar" name="translations[ar][title]" dir="rtl" class="admin-input" value="{{ old('translations.ar.title') }}"></div>
+                <div><label class="admin-label" for="subtitle_ar">{{ __('settings.fields.arabic_subtitle') }}</label><input id="subtitle_ar" name="translations[ar][subtitle]" dir="rtl" class="admin-input" value="{{ old('translations.ar.subtitle') }}"></div>
                 <div>
                     <label class="admin-label" for="placement">{{ __('admin.placement') }}</label>
                     <select id="placement" name="placement" class="admin-input">
@@ -91,6 +96,7 @@
                 </div>
                 <div><label class="admin-label" for="link">{{ __('admin.link') }}</label><input id="link" name="link" class="admin-input" value="{{ old('link') }}"></div>
                 <div><label class="admin-label" for="button_text">{{ __('admin.button_label') }}</label><input id="button_text" name="button_text" class="admin-input" value="{{ old('button_text') }}"></div>
+                <div><label class="admin-label" for="button_text_ar">{{ __('settings.fields.arabic_button_label') }}</label><input id="button_text_ar" name="translations[ar][button_text]" dir="rtl" class="admin-input" value="{{ old('translations.ar.button_text') }}"></div>
                 <div><label class="admin-label" for="image_desktop">{{ __('admin.desktop_image') }}</label><input id="image_desktop" type="file" name="image_desktop" accept="image/*" class="admin-input"></div>
                 <div><label class="admin-label" for="image_mobile">{{ __('admin.mobile_image') }}</label><input id="image_mobile" type="file" name="image_mobile" accept="image/*" class="admin-input"></div>
                 <p class="text-xs text-stone-500">{{ __('admin.banner_size_hint') }}</p>

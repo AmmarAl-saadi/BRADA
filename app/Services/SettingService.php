@@ -36,6 +36,7 @@ class SettingService
             'site.default_locale' => 'en',
             'site.announcement_enabled' => true,
             'site.announcement_text' => 'Complimentary delivery on orders over JOD 50',
+            'site.announcement_text_ar' => 'توصيل مجاني للطلبات فوق 50 ديناراً',
             'site.announcement_link' => '/category/new-arrivals',
             'site.copyright' => null,
             'site.socials' => [

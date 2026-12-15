@@ -3,18 +3,22 @@
 namespace App\Models;
 
 use App\Enums\SectionType;
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class HomepageSection extends Model
 {
+    use HasTranslations;
+
     protected $fillable = [
-        'type', 'title', 'subtitle', 'config', 'position', 'is_active', 'starts_at', 'ends_at',
+        'type', 'title', 'translations', 'subtitle', 'config', 'position', 'is_active', 'starts_at', 'ends_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'translations' => 'array',
             'config' => 'array',
             'is_active' => 'boolean',
             'starts_at' => 'datetime',
