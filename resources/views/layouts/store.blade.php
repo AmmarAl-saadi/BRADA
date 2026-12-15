@@ -119,14 +119,18 @@
 <header class="sticky top-0 z-40 bg-surface backdrop-blur">
     <div class="h-px w-full bg-gradient-to-r from-transparent via-accent to-transparent"></div>
     <div class="container-page">
-        <div class="flex h-[4.5rem] items-center justify-between gap-4 lg:h-24">
-            <div class="flex items-center gap-3 lg:hidden">
+        <div class="grid h-[4.5rem] grid-cols-[1fr_auto_1fr] items-center gap-2 lg:flex lg:h-24 lg:justify-between lg:gap-4">
+            <div class="flex items-center lg:hidden">
                 <button type="button" @click="mobileMenu = true" class="btn-ghost -ms-2 p-2" aria-label="{{ __('shop.menu') }}">
                     <x-icon name="menu" :size="22" />
                 </button>
             </div>
 
-            <div class="flex flex-1 items-center justify-center gap-10 {{ setting('branding.header_layout') === 'center' ? 'lg:justify-center' : 'lg:justify-start' }}">
+            <a href="{{ route('home') }}" class="flex items-center justify-center lg:hidden" aria-label="{{ setting('site.name') }} — {{ __('shop.home') }}">
+                <x-store.logo />
+            </a>
+
+            <div class="hidden flex-1 items-center gap-10 lg:flex {{ setting('branding.header_layout') === 'center' ? 'lg:justify-center' : 'lg:justify-start' }}">
                 <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="{{ setting('site.name') }} — {{ __('shop.home') }}">
                     <x-store.logo />
                 </a>
@@ -154,25 +158,25 @@
                 </nav>
             </div>
 
-            <div class="flex items-center gap-1 text-ink sm:gap-2">
+            <div class="flex items-center justify-end gap-0.5 text-ink sm:gap-2 lg:flex-none">
                 @if(count((array) setting('site.locales', ['en'])) > 1)
                     @foreach(config('store.locales') as $code => $locale)
                         @continue($code === app()->getLocale())
                         <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}" dir="{{ $locale['rtl'] ? 'rtl' : 'ltr' }}"
-                           class="btn-ghost whitespace-nowrap px-1.5 py-2.5 text-[0.72rem] font-medium uppercase tracking-[0.08em] sm:px-2.5 sm:text-[0.76rem] sm:tracking-[0.1em]"
-                           aria-label="{{ $locale['label'] }}">{{ $locale['label'] }}</a>
+                           class="btn-ghost whitespace-nowrap px-2 py-2.5 text-[0.72rem] font-medium uppercase tracking-[0.08em] sm:px-2.5 sm:text-[0.76rem] sm:tracking-[0.1em]"
+                           aria-label="{{ $locale['label'] }}"><span class="sm:hidden">{{ strtoupper($code) }}</span><span class="hidden sm:inline">{{ $locale['label'] }}</span></a>
                     @endforeach
                 @endif
                 <button type="button" @click="searchOpen = !searchOpen" class="btn-ghost p-2.5" aria-label="{{ __('shop.search') }}">
                     <x-icon name="search" :size="20" />
                 </button>
 
-                <a href="{{ route('wishlist.index') }}" class="hidden btn-ghost p-2.5 sm:inline-flex" aria-label="{{ __('account.wishlist') }}">
+                <a href="{{ route('wishlist.index') }}" class="hidden btn-ghost p-2.5 lg:inline-flex" aria-label="{{ __('account.wishlist') }}">
                     <x-icon name="heart" :size="20" />
                 </a>
 
                 @auth
-                    <div class="relative" x-data="{ open: false }">
+                    <div class="relative hidden lg:block" x-data="{ open: false }">
                         <button type="button" @click="open = !open" class="btn-ghost p-2.5" aria-label="{{ __('account.dashboard') }}">
                             <x-icon name="user" :size="20" />
                         </button>
@@ -191,7 +195,7 @@
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="btn-ghost p-2.5" aria-label="{{ __('auth.sign_in') }}">
+                    <a href="{{ route('login') }}" class="btn-ghost hidden p-2.5 lg:inline-flex" aria-label="{{ __('auth.sign_in') }}">
                         <x-icon name="user" :size="20" />
                     </a>
                 @endauth
