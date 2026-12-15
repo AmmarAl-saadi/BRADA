@@ -81,8 +81,9 @@
         </div>
     </section>
 
+    {{-- Desktop already shows these categories in the header; keep the quick scroller for mobile only. --}}
     @if($categories->isNotEmpty())
-        <div class="border-b border-line bg-surface">
+        <div class="border-b border-line bg-surface lg:hidden">
             <div class="container-page flex items-center gap-2 overflow-x-auto py-3.5 no-scrollbar">
                 <span class="whitespace-nowrap pe-1 text-[0.56rem] uppercase tracking-[0.28em] text-muted">{{ __('shop.shop') }}</span>
                 <span class="me-1 h-px w-5 shrink-0 bg-accent"></span>

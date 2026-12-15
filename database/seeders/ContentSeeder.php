@@ -118,12 +118,12 @@ class ContentSeeder extends Seeder
             return;
         }
 
-        Banner::firstOrCreate(['title' => 'The winter edit'], [
+        Banner::firstOrCreate(['title' => 'The winter collection'], [
             'subtitle' => 'Heavyweight wool, soft cashmere and pieces made to be worn for years.',
             'image_desktop' => 'brand/plaque-banner.webp',
             'image_mobile' => 'brand/plaque-mobile.webp',
             'link' => '/shop?sort=newest',
-            'button_text' => 'Shop the edit',
+            'button_text' => 'Shop the collection',
             'placement' => 'home_hero',
             'position' => 0,
             'is_active' => true,

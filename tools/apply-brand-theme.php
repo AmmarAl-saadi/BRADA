@@ -17,7 +17,8 @@ $settings->setMany([
     'site.city' => 'AMMAN',
     'site.tagline' => 'Menswear made in Amman, made to last.',
     'site.description' => 'A menswear house in Amman. Tailoring, knitwear and quiet essentials for the modern man.',
-    'site.logo' => null,
+    'site.logo' => 'brand/brada-logo.png',
+    'site.favicon' => 'brand/brada-favicon.png',
     'site.announcement_text' => 'Complimentary delivery on orders over JOD 50',
     'site.socials' => [
         'instagram' => 'https://www.instagram.com/brada.mens/',

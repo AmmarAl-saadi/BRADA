@@ -23,9 +23,8 @@
     @endif
     <meta name="twitter:card" content="summary_large_image">
 
-    @if(setting('site.favicon'))
-        <link rel="icon" href="{{ media_url(setting('site.favicon')) }}">
-    @endif
+    <link rel="icon" href="{{ media_url(setting('site.favicon') ?: 'brand/brada-favicon.png') }}" type="image/png">
+    <link rel="apple-touch-icon" href="{{ media_url('brand/brada-apple-icon.png') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,12 +127,8 @@
             </div>
 
             <div class="flex flex-1 items-center gap-10 {{ setting('branding.header_layout') === 'center' ? 'justify-center lg:flex-1' : '' }}">
-                <a href="{{ route('home') }}" class="flex items-center" aria-label="{{ setting('site.name') }}">
-                    @if(setting('site.logo'))
-                        <img src="{{ media_url(setting('site.logo')) }}" alt="{{ setting('site.name') }}" class="h-9 w-auto lg:h-11">
-                    @else
-                        <x-store.logo />
-                    @endif
+                <a href="{{ route('home') }}" class="flex shrink-0 items-center" aria-label="{{ setting('site.name') }} — {{ __('shop.home') }}">
+                    <x-store.logo />
                 </a>
 
                 <nav class="hidden items-center gap-8 lg:flex" aria-label="{{ __('shop.menu') }}">
@@ -222,7 +217,7 @@
          x-transition:enter-start="-translate-x-full rtl:translate-x-full" x-transition:enter-end="translate-x-0"
          @keydown.escape.window="mobileMenu = false">
         <div class="flex items-center justify-between border-b border-line pb-5">
-            <x-store.logo class="scale-95 origin-left" />
+            <x-store.logo class="h-12 w-auto origin-left" />
             <button type="button" @click="mobileMenu = false" class="btn-ghost p-2" aria-label="{{ __('shop.close') }}">
                 <x-icon name="close" />
             </button>
@@ -288,7 +283,7 @@
 
     <div class="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-4">
         <div>
-            <x-store.logo />
+            <x-store.logo class="h-20 w-auto" />
             <p class="mt-6 max-w-xs text-sm leading-relaxed text-[#a8947a]">{{ setting('site.tagline') }}</p>
             <div class="mt-6 flex gap-3">
                 @foreach((array) setting('site.socials', []) as $network => $link)

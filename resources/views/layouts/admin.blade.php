@@ -8,9 +8,7 @@
     <meta name="robots" content="noindex, nofollow">
     <link href="{{ app(\App\Services\ThemeService::class)->googleFontsUrl() }}" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @if(setting('site.favicon'))
-        <link rel="icon" href="{{ media_url(setting('site.favicon')) }}">
-    @endif
+    <link rel="icon" href="{{ media_url(setting('site.favicon') ?: 'brand/brada-favicon.png') }}" type="image/png">
     <style>
         body { font-family: 'Inter', system-ui, sans-serif; }
         [x-cloak] { display: none !important; }
