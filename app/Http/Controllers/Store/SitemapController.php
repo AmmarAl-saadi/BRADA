@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Store;
 
 use App\Models\Category;
+use App\Models\Collection;
 use App\Models\Page;
 use App\Models\Product;
 
@@ -22,6 +23,11 @@ class SitemapController
                 'loc' => route('store.product', $p->slug),
                 'lastmod' => $p->updated_at?->toAtomString(),
                 'priority' => '0.7',
+            ]))
+            ->merge(Collection::where('is_active', true)->get()->map(fn ($c) => [
+                'loc' => route('store.collection', $c->slug),
+                'lastmod' => $c->updated_at?->toAtomString(),
+                'priority' => '0.6',
             ]))
             ->merge(Page::published()->get()->map(fn ($p) => [
                 'loc' => route('store.page', $p->slug),

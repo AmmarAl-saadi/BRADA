@@ -16,9 +16,14 @@ class SettingController
 
         abort_unless(array_key_exists($group, $groups), 404);
 
-        $values = collect($this->settings->all())
-            ->filter(fn ($value, $key) => str_starts_with($key, $group.'.') || $this->belongsToGroup($key, $group))
-            ->all();
+        $all = $this->settings->all();
+        $values = [];
+
+        foreach (SettingsSchema::keysFor($group) as $key) {
+            if (array_key_exists($key, $all)) {
+                $values[$key] = $all[$key];
+            }
+        }
 
         return view('admin.settings.edit', [
             'group' => $group,
@@ -38,13 +43,16 @@ class SettingController
         $updates = [];
 
         foreach ($keys as $key) {
+            // PHP turns dots in form field names into underscores.
+            $field = str_replace('.', '_', $key);
+
             if (in_array($key, $switches, true)) {
-                $updates[$key] = $request->boolean($key);
+                $updates[$key] = $request->boolean($field);
                 continue;
             }
 
-            if ($request->has($key)) {
-                $updates[$key] = $request->input($key);
+            if ($request->has($field)) {
+                $updates[$key] = $request->input($field);
             }
         }
 
@@ -53,11 +61,5 @@ class SettingController
         \App\Models\ActivityLog::record('settings.updated', __('admin.settings_saved'), null, ['group' => $group]);
 
         return back()->with('success', __('admin.settings_saved'));
-    }
-
-    protected function belongsToGroup(string $key, string $group): bool
-    {
-        // Social links live under the `site` group but have their own screen.
-        return $group === 'social' && str_starts_with($key, 'site.socials.');
     }
 }

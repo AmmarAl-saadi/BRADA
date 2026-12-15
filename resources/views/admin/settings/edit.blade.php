@@ -23,10 +23,11 @@
 
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
                 @foreach($definition['fields'] ?? [] as $field)
+                    @php($name = str_replace('.', '_', $field['key']))
                     <div class="{{ in_array($field['type'], ['textarea']) ? 'sm:col-span-2' : '' }}">
                         <label class="admin-label" for="{{ $field['key'] }}">{{ $field['label'] }}</label>
                         @if($field['type'] === 'select')
-                            <select id="{{ $field['key'] }}" name="{{ $field['key'] }}" class="admin-input">
+                            <select id="{{ $field['key'] }}" name="{{ $name }}" class="admin-input">
                                 @foreach($field['options'] as $value => $label)
                                     <option value="{{ $value }}" @selected(($values[$field['key']] ?? null) == $value)>{{ $label }}</option>
                                 @endforeach
@@ -34,11 +35,11 @@
                         @elseif($field['type'] === 'number')
                             <input id="{{ $field['key'] }}" type="number" step="{{ $field['step'] ?? '1' }}"
                                    min="{{ $field['min'] ?? 0 }}" max="{{ $field['max'] ?? 999999 }}"
-                                   name="{{ $field['key'] }}" class="admin-input"
-                                   value="{{ old($field['key'], $values[$field['key']] ?? '') }}">
+                                   name="{{ $name }}" class="admin-input"
+                                   value="{{ old($name, $values[$field['key']] ?? '') }}">
                         @else
-                            <input id="{{ $field['key'] }}" type="{{ $field['type'] ?? 'text' }}" name="{{ $field['key'] }}"
-                                   class="admin-input" value="{{ old($field['key'], $values[$field['key']] ?? '') }}"
+                            <input id="{{ $field['key'] }}" type="{{ $field['type'] ?? 'text' }}" name="{{ $name }}"
+                                   class="admin-input" value="{{ old($name, $values[$field['key']] ?? '') }}"
                                    @if(!empty($field['required'])) required @endif>
                         @endif
                         @if(!empty($field['hint']))
@@ -48,10 +49,11 @@
                 @endforeach
 
                 @foreach($definition['textareas'] ?? [] as $field)
+                    @php($name = str_replace('.', '_', $field['key']))
                     <div class="sm:col-span-2">
                         <label class="admin-label" for="{{ $field['key'] }}">{{ $field['label'] }}</label>
-                        <textarea id="{{ $field['key'] }}" name="{{ $field['key'] }}" rows="{{ $field['rows'] ?? 3 }}"
-                                  class="admin-input">{{ old($field['key'], $values[$field['key']] ?? '') }}</textarea>
+                        <textarea id="{{ $field['key'] }}" name="{{ $name }}" rows="{{ $field['rows'] ?? 3 }}"
+                                  class="admin-input">{{ old($name, $values[$field['key']] ?? '') }}</textarea>
                         @if(!empty($field['hint']))
                             <p class="mt-1 text-xs text-stone-500">{{ $field['hint'] }}</p>
                         @endif
@@ -62,9 +64,10 @@
             @if(!empty($definition['switches']))
                 <div class="mt-6 space-y-3 border-t border-stone-200 pt-5">
                     @foreach($definition['switches'] as $switch)
+                        @php($switchName = str_replace('.', '_', $switch['key']))
                         <label class="flex items-start gap-3 text-sm">
-                            <input type="hidden" name="{{ $switch['key'] }}" value="0">
-                            <input type="checkbox" name="{{ $switch['key'] }}" value="1"
+                            <input type="hidden" name="{{ $switchName }}" value="0">
+                            <input type="checkbox" name="{{ $switchName }}" value="1"
                                    @checked((bool) ($values[$switch['key']] ?? false))
                                    class="mt-0.5 rounded border-stone-300 text-stone-900 focus:ring-stone-900">
                             <span>

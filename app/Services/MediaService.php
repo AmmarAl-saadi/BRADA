@@ -123,7 +123,11 @@ class MediaService
 
     protected function read(string $path): \GdImage
     {
-        $image = match (exif_imagetype($path)) {
+        // getimagesize ships with GD, while exif_imagetype needs the exif
+        // extension, which many PHP builds leave out.
+        $type = @getimagesize($path)[2] ?? null;
+
+        $image = match ($type) {
             IMAGETYPE_JPEG => imagecreatefromjpeg($path),
             IMAGETYPE_PNG => imagecreatefrompng($path),
             IMAGETYPE_WEBP => imagecreatefromwebp($path),
@@ -135,7 +139,7 @@ class MediaService
             throw new RuntimeException(__('forms.image_type'));
         }
 
-        if (exif_imagetype($path) === IMAGETYPE_PNG || exif_imagetype($path) === IMAGETYPE_WEBP) {
+        if ($type === IMAGETYPE_PNG || $type === IMAGETYPE_WEBP) {
             imagepalettetotruecolor($image);
             imagealphablending($image, true);
             imagesavealpha($image, true);

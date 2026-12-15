@@ -30,7 +30,7 @@ class MenuItem extends Model
         return match ($this->type) {
             'category' => route('store.category', $this->target),
             'collection' => route('store.collection', $this->target),
-            'page' => url($this->target),
+            'page' => route('store.page', $this->target),
             default => $this->target ?: '#',
         };
     }

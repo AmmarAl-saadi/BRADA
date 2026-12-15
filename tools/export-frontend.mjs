@@ -12,7 +12,7 @@ const BASE = '/' + folderPart;
 console.log('base path:', BASE);
 const OUT = path.resolve('docs');
 
-const routes = ['/', '/shop', '/cart', '/search', '/contact', '/login', '/register'];
+const routes = ['/', '/shop', '/cart', '/checkout', '/search', '/contact', '/login', '/register', '/forgot-password', '/wishlist'];
 
 function fileFor(urlPath) {
   const clean = urlPath.split('?')[0].split('#')[0];
@@ -121,6 +121,11 @@ function rewrite(html) {
   for (const prefix of ABSOLUTE_PREFIXES) out = rebase(out, prefix);
 
   out = prefixRootRelative(out);
+
+  // The static preview is English only; the language switch has no backend.
+  for (const locale of ['en', 'ar']) {
+    out = out.split(`href="${BASE}/language/${locale}"`).join(`href="${BASE}/"`);
+  }
 
   return out.replace('</body>', `<script src="${BASE}/demo-preview.js" defer></script>\n</body>`);
 }
