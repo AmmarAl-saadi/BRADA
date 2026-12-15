@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="RQHGIxJvU7nVvsCZ3w5TLpqHiqocsgPRjRKsGM5q">
+    <meta name="csrf-token" content="iFDk3UG6qo4B7ilpTjJNLJlUb9PARYl5NINMNmLy">
     <meta name="theme-color" content="#241a12">
 
     <title>إنشاء حساب — BRADA</title>
@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&amp;family=Jost:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 
-    <link rel="preload" as="style" href="/BRADA/build/assets/app-CApJ8Yfn.css" /><link rel="modulepreload" as="script" href="/BRADA/build/assets/app-D9Xqb8Pp.js" /><link rel="stylesheet" href="/BRADA/build/assets/app-CApJ8Yfn.css" /><script type="module" src="/BRADA/build/assets/app-D9Xqb8Pp.js"></script>    <style>:root{--c-primary: #241a12;--c-primary-fg: #f7edda;--c-secondary: #6f5c45;--c-secondary-fg: #ffffff;--c-accent: #b08d57;--c-accent-fg: #241a12;--c-bg: #fbf7ef;--c-text: #241a12;--c-muted: #7a6a58;--c-border: #e3d7c3;--c-canvas: #f4ecdd;--radius: 0px;--font-heading: "Cormorant Garamond", Georgia, serif;--font-body: "Jost", system-ui, sans-serif;}</style>
+    <link rel="preload" as="style" href="/BRADA/build/assets/app-sxbnGjgP.css" /><link rel="modulepreload" as="script" href="/BRADA/build/assets/app-D9Xqb8Pp.js" /><link rel="stylesheet" href="/BRADA/build/assets/app-sxbnGjgP.css" /><script type="module" src="/BRADA/build/assets/app-D9Xqb8Pp.js"></script>    <style>:root{--c-primary: #241a12;--c-primary-fg: #f7edda;--c-secondary: #6f5c45;--c-secondary-fg: #ffffff;--c-accent: #b08d57;--c-accent-fg: #241a12;--c-bg: #fbf7ef;--c-text: #241a12;--c-muted: #7a6a58;--c-border: #e3d7c3;--c-canvas: #f4ecdd;--radius: 0px;--font-heading: "Cormorant Garamond", Georgia, serif;--font-body: "Jost", system-ui, sans-serif;}</style>
     
     
     
@@ -115,7 +115,10 @@
             </div>
 
             <div class="flex items-center gap-1 text-ink sm:gap-2">
-                <button type="button" @click="searchOpen = !searchOpen" class="btn-ghost p-2.5" aria-label="بحث">
+                                                                                    <a href="/BRADA/register" lang="en" dir="ltr"
+                           class="btn-ghost whitespace-nowrap px-1.5 py-2.5 text-[0.62rem] font-medium uppercase tracking-[0.12em] sm:px-2.5 sm:text-[0.66rem] sm:tracking-[0.16em]"
+                           aria-label="English">English</a>
+                                                                            <button type="button" @click="searchOpen = !searchOpen" class="btn-ghost p-2.5" aria-label="بحث">
                     <svg class="shrink-0" width="20" height="20"
      viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -292,7 +295,7 @@
     <p class="mt-2 text-sm text-muted">أنشئ حساباً لإتمام الطلب بسرعة ومتابعة طلباتك.</p>
 
     <form method="POST" action="/BRADA/ar/register" class="mt-8 space-y-4">
-        <input type="hidden" name="_token" value="RQHGIxJvU7nVvsCZ3w5TLpqHiqocsgPRjRKsGM5q" autocomplete="off">        <div>
+        <input type="hidden" name="_token" value="iFDk3UG6qo4B7ilpTjJNLJlUb9PARYl5NINMNmLy" autocomplete="off">        <div>
             <label class="field-label" for="name">الاسم الكامل</label>
             <input id="name" name="name" required autofocus autocomplete="name" class="field-input" value="">
                     </div>
@@ -383,7 +386,7 @@
             <p class="eyebrow mb-5">انضم إلى القائمة</p>
             <p class="text-sm leading-relaxed text-[#a8947a]">وصول مبكر للقطع الجديدة ونصائح التنسيق والعروض الخاصة.</p>
             <form method="POST" action="/BRADA/ar/newsletter" class="mt-5 flex gap-2">
-                <input type="hidden" name="_token" value="RQHGIxJvU7nVvsCZ3w5TLpqHiqocsgPRjRKsGM5q" autocomplete="off">                <input type="email" name="email" required placeholder="بريدك الإلكتروني"
+                <input type="hidden" name="_token" value="iFDk3UG6qo4B7ilpTjJNLJlUb9PARYl5NINMNmLy" autocomplete="off">                <input type="email" name="email" required placeholder="بريدك الإلكتروني"
                        aria-label="بريدك الإلكتروني"
                        class="min-w-0 flex-1 border border-[#4c3b2b] bg-[#180f09] px-3 py-2.5 text-sm text-[#efe4d1] placeholder:text-[#8a7a63] focus:border-accent focus:ring-1 focus:ring-accent">
                 <button type="submit" class="shrink-0 bg-accent px-4 py-2.5 text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-accent-fg transition hover:bg-[#c9a26a]">اشترك</button>

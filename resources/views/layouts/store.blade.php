@@ -155,6 +155,14 @@
             </div>
 
             <div class="flex items-center gap-1 text-ink sm:gap-2">
+                @if(count((array) setting('site.locales', ['en'])) > 1)
+                    @foreach(config('store.locales') as $code => $locale)
+                        @continue($code === app()->getLocale())
+                        <a href="{{ route('locale.switch', $code) }}" lang="{{ $code }}" dir="{{ $locale['rtl'] ? 'rtl' : 'ltr' }}"
+                           class="btn-ghost whitespace-nowrap px-1.5 py-2.5 text-[0.62rem] font-medium uppercase tracking-[0.12em] sm:px-2.5 sm:text-[0.66rem] sm:tracking-[0.16em]"
+                           aria-label="{{ $locale['label'] }}">{{ $locale['label'] }}</a>
+                    @endforeach
+                @endif
                 <button type="button" @click="searchOpen = !searchOpen" class="btn-ghost p-2.5" aria-label="{{ __('shop.search') }}">
                     <x-icon name="search" :size="20" />
                 </button>
