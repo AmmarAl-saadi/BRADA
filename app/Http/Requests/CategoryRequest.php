@@ -28,6 +28,7 @@ class CategoryRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:120'],
+            'translations.ar.name' => ['nullable', 'string', 'max:120'],
             'slug' => ['required', 'string', 'max:140', 'regex:/^[a-z0-9-]+$/', Rule::unique('categories', 'slug')->ignore($category?->id)],
             'parent_id' => ['nullable', 'integer', 'exists:categories,id', Rule::notIn([$category?->id])],
             'description' => ['nullable', 'string', 'max:2000'],

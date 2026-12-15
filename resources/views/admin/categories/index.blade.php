@@ -79,6 +79,10 @@
                             <input name="name" required class="admin-input" value="{{ $category->name }}">
                         </div>
                         <div>
+                            <label class="admin-label">{{ __('admin.name') }} (العربية)</label>
+                            <input name="translations[ar][name]" dir="rtl" class="admin-input" value="{{ $category->translations['ar']['name'] ?? '' }}">
+                        </div>
+                        <div>
                             <label class="admin-label">{{ __('admin.slug') }}</label>
                             <input name="slug" required class="admin-input" value="{{ $category->slug }}">
                         </div>
@@ -141,6 +145,10 @@
                 <div>
                     <label class="admin-label" for="name">{{ __('admin.name') }}</label>
                     <input id="name" name="name" required class="admin-input" value="{{ old('name') }}">
+                </div>
+                <div>
+                    <label class="admin-label" for="ar_name">{{ __('admin.name') }} (العربية)</label>
+                    <input id="ar_name" name="translations[ar][name]" dir="rtl" class="admin-input" value="{{ old('translations.ar.name') }}">
                 </div>
                 <div>
                     <label class="admin-label" for="parent_id">{{ __('admin.parent') }}</label>

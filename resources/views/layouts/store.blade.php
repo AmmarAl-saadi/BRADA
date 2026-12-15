@@ -131,11 +131,11 @@
                     <x-store.logo />
                 </a>
 
-                <nav class="hidden items-center gap-8 lg:flex" aria-label="{{ __('shop.menu') }}">
+                <nav class="hidden items-center gap-4 lg:flex xl:gap-7" aria-label="{{ __('shop.menu') }}">
                     @if($headerMenu)
                         @foreach($headerMenu->items as $item)
                             <div class="group relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
-                                <a href="{{ $item->url }}" class="link-underline py-2 text-[0.68rem] font-medium uppercase tracking-[0.22em] text-ink transition hover:text-accent">
+                                <a href="{{ $item->url }}" class="link-underline whitespace-nowrap py-2 text-[0.6rem] font-medium uppercase tracking-[0.16em] text-ink transition hover:text-accent xl:text-[0.66rem] xl:tracking-[0.2em]">
                                     {{ $item->label }}
                                 </a>
                                 @if($item->children->isNotEmpty())

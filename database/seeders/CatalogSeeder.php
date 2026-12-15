@@ -20,13 +20,62 @@ use Illuminate\Support\Str;
  */
 class CatalogSeeder extends Seeder
 {
+    /** Department store tree: root name => [Arabic name, child categories => Arabic names]. */
     protected array $tree = [
-        'Shirts' => ['Casual Shirts', 'Formal Shirts'],
-        'Knitwear' => ['Sweaters', 'Cardigans', 'Polos'],
-        'Trousers' => ['Chinos & Jeans', 'Tailored Trousers', 'Shorts'],
-        'Outerwear' => ['Coats', 'Jackets', 'Blazers'],
-        'Tees & Sweats' => ['T-Shirts', 'Hoodies'],
-        'Accessories' => ['Bags', 'Belts', 'Scarves', 'Shoes'],
+        'T-Shirts & Polos' => [
+            'ar' => 'تيشيرتات وبولو',
+            'children' => [
+                'T-Shirts' => 'تيشيرتات',
+                'Polos' => 'بولو',
+            ],
+        ],
+        'Shirts' => [
+            'ar' => 'قمصان',
+            'children' => [
+                'Casual Shirts' => 'قمصان كاجوال',
+                'Formal Shirts' => 'قمصان رسمية',
+            ],
+        ],
+        'Sweaters & Hoodies' => [
+            'ar' => 'كنزات وهوديات',
+            'children' => [
+                'Sweaters' => 'كنزات',
+                'Cardigans' => 'كارديجان',
+                'Hoodies' => 'هوديات',
+            ],
+        ],
+        'Pants & Jeans' => [
+            'ar' => 'بناطيل وجينز',
+            'children' => [
+                'Jeans' => 'جينز',
+                'Chinos' => 'بناطيل شينو',
+                'Tailored Trousers' => 'بناطيل رسمية',
+                'Shorts' => 'شورتات',
+            ],
+        ],
+        'Suits & Jackets' => [
+            'ar' => 'بدلات وجاكيتات',
+            'children' => [
+                'Suits' => 'بدلات',
+                'Blazers' => 'بليزرات',
+                'Jackets' => 'جاكيتات',
+                'Coats' => 'معاطف',
+            ],
+        ],
+        'Shoes' => [
+            'ar' => 'أحذية',
+            'children' => [
+                'Loafers' => 'لوفرات',
+            ],
+        ],
+        'Accessories' => [
+            'ar' => 'إكسسوارات',
+            'children' => [
+                'Bags' => 'حقائب',
+                'Belts' => 'أحزمة',
+                'Scarves' => 'أوشحة',
+            ],
+        ],
     ];
 
     /** Category slug => menswear photo used for its products. */
@@ -34,6 +83,7 @@ class CatalogSeeder extends Seeder
         'coats' => 'demo/coat.jpg',
         'jackets' => 'demo/jacket.jpg',
         'blazers' => 'demo/blazer.jpg',
+        'suits' => 'demo/blazer.jpg',
         'sweaters' => 'demo/knit.jpg',
         'cardigans' => 'demo/knit.jpg',
         'polos' => 'demo/knit.jpg',
@@ -41,22 +91,26 @@ class CatalogSeeder extends Seeder
         'formal-shirts' => 'demo/shirt.jpg',
         't-shirts' => 'demo/tee.jpg',
         'hoodies' => 'demo/hoodie.jpg',
-        'chinos-jeans' => 'demo/trousers.jpg',
+        'jeans' => 'demo/trousers.jpg',
+        'chinos' => 'demo/trousers.jpg',
         'tailored-trousers' => 'demo/trousers.jpg',
         'shorts' => 'demo/shorts.jpg',
+        'loafers' => 'demo/shoes.jpg',
         'bags' => 'demo/bag.jpg',
         'belts' => 'demo/belt.jpg',
         'scarves' => 'demo/scarf.jpg',
-        'shoes' => 'demo/shoes.jpg',
     ];
 
-    /** Categories from the old unisex seed that no longer belong in the store (children first). */
-    protected array $legacySlugs = ['coats-jackets', 'shirts-blouses', 'dresses', 'women', 'men'];
+    /** Old seed categories that no longer belong in the store (children first). */
+    protected array $legacySlugs = [
+        'coats-jackets', 'shirts-blouses', 'dresses', 'women', 'men',
+        'chinos-jeans', 'knitwear', 'trousers', 'outerwear', 'tees-sweats',
+    ];
 
     /** Old womenswear pieces, rewritten as menswear pieces. old slug => [name, category]. */
     protected array $renames = [
         'silk-slip-dress' => ['Silk Knit Polo', 'polos'],
-        'midi-wrap-skirt' => ['Corduroy Straight Trousers', 'chinos-jeans'],
+        'midi-wrap-skirt' => ['Corduroy Straight Trousers', 'chinos'],
         'pleated-midi-dress' => ['Pleated Cotton Shorts', 'shorts'],
         'silk-camisole' => ['Cotton Jersey Henley', 'casual-shirts'],
         'cotton-poplin-dress' => ['Cotton Poplin Overshirt', 'casual-shirts'],
@@ -65,11 +119,15 @@ class CatalogSeeder extends Seeder
     ];
 
     protected array $products = [
+        // T-shirts and polos
+        ['Heavy Cotton Tee', 't-shirts'],
+        ['Fine Gauge Polo', 'polos'],
+        ['Merino Polo Shirt', 'polos'],
         // Shirts
         ['Poplin Oversized Shirt', 'casual-shirts'],
         ['Relaxed Poplin Shirt', 'casual-shirts'],
         ['Oxford Shirt', 'formal-shirts'],
-        // Knitwear
+        // Sweaters and hoodies
         ['Cashmere Crewneck', 'sweaters'],
         ['Cotton Turtleneck', 'sweaters'],
         ['Ribbed Knit Vest', 'sweaters'],
@@ -77,15 +135,14 @@ class CatalogSeeder extends Seeder
         ['Cable Knit Sweater', 'sweaters'],
         ['Merino Cardigan', 'cardigans'],
         ['Mohair Throw Cardigan', 'cardigans'],
-        ['Fine Gauge Polo', 'polos'],
-        ['Merino Polo Shirt', 'polos'],
-        // Trousers
+        ['Heavyweight Hoodie', 'hoodies'],
+        // Pants and jeans
+        ['Tapered Chinos', 'chinos'],
+        ['Drawstring Linen Trousers', 'chinos'],
+        ['Wide Leg Jeans', 'jeans'],
         ['Pleated Wide Trousers', 'tailored-trousers'],
         ['Tailored Wool Trousers', 'tailored-trousers'],
-        ['Tapered Chinos', 'chinos-jeans'],
-        ['Drawstring Linen Trousers', 'chinos-jeans'],
-        ['Wide Leg Jeans', 'chinos-jeans'],
-        // Outerwear
+        // Suits and jackets
         ['Wool Wrap Coat', 'coats'],
         ['Short Trench Coat', 'coats'],
         ['Shearling Collar Coat', 'coats'],
@@ -93,9 +150,9 @@ class CatalogSeeder extends Seeder
         ['Quilted Liner Jacket', 'jackets'],
         ['Boxy Cropped Jacket', 'jackets'],
         ['Linen Blazer', 'blazers'],
-        // T-shirts and sweats
-        ['Heavy Cotton Tee', 't-shirts'],
-        ['Heavyweight Hoodie', 'hoodies'],
+        ['Charcoal Two-Piece Suit', 'suits'],
+        // Shoes
+        ['Suede Loafers', 'loafers'],
         // Accessories
         ['Structured Tote', 'bags'],
         ['Canvas Weekender', 'bags'],
@@ -103,12 +160,11 @@ class CatalogSeeder extends Seeder
         ['Leather Belt', 'belts'],
         ['Wool Scarf', 'scarves'],
         ['Silk Neck Scarf', 'scarves'],
-        ['Suede Loafers', 'shoes'],
         // Pieces carried over from the original seed (renamed from womenswear below).
         ['Silk Knit Polo', 'polos'],
         ['Cotton Jersey Henley', 'casual-shirts'],
         ['Cotton Poplin Overshirt', 'casual-shirts'],
-        ['Corduroy Straight Trousers', 'chinos-jeans'],
+        ['Corduroy Straight Trousers', 'chinos'],
         ['Pleated Cotton Shorts', 'shorts'],
         ['Ribbed Cotton Crewneck', 'sweaters'],
         ['Merino Half-Zip', 'sweaters'],
@@ -116,11 +172,12 @@ class CatalogSeeder extends Seeder
 
     /** Root category photo used by the home page category tiles. */
     protected array $categoryImages = [
+        'T-Shirts & Polos' => 'demo/tee.jpg',
         'Shirts' => 'demo/shirt.jpg',
-        'Knitwear' => 'demo/knit.jpg',
-        'Trousers' => 'demo/trousers.jpg',
-        'Outerwear' => 'demo/coat.jpg',
-        'Tees & Sweats' => 'demo/hoodie.jpg',
+        'Sweaters & Hoodies' => 'demo/knit.jpg',
+        'Pants & Jeans' => 'demo/trousers.jpg',
+        'Suits & Jackets' => 'demo/coat.jpg',
+        'Shoes' => 'demo/shoes.jpg',
         'Accessories' => 'demo/bag.jpg',
     ];
 
@@ -191,20 +248,32 @@ class CatalogSeeder extends Seeder
         $leaves = [];
         $position = 0;
 
-        foreach ($this->tree as $rootName => $children) {
+        foreach ($this->tree as $rootName => $config) {
             $root = Category::updateOrCreate(
                 ['slug' => Str::slug($rootName)],
-                ['name' => $rootName, 'parent_id' => null, 'position' => $position++, 'is_active' => true],
+                [
+                    'name' => $rootName,
+                    'translations' => ['ar' => ['name' => $config['ar']]],
+                    'parent_id' => null,
+                    'position' => $position++,
+                    'is_active' => true,
+                ],
             );
 
             if ($photo = ($this->categoryImages[$rootName] ?? null)) {
                 $root->update(['image' => $photo]);
             }
 
-            foreach ($children as $childName) {
+            foreach ($config['children'] as $childName => $childAr) {
                 $leaf = Category::updateOrCreate(
                     ['slug' => Str::slug($childName)],
-                    ['name' => $childName, 'parent_id' => $root->id, 'position' => $position++, 'is_active' => true],
+                    [
+                        'name' => $childName,
+                        'translations' => ['ar' => ['name' => $childAr]],
+                        'parent_id' => $root->id,
+                        'position' => $position++,
+                        'is_active' => true,
+                    ],
                 );
 
                 $leaves[$leaf->slug] = $leaf;

@@ -57,27 +57,31 @@ class ContentSeeder extends Seeder
         $footerOne = Menu::firstOrCreate(['location' => 'footer_1'], ['name' => 'Footer — shop']);
         $footerTwo = Menu::firstOrCreate(['location' => 'footer_2'], ['name' => 'Footer — help']);
 
-        // Menswear only: the old Women/Men links are dropped and the menswear
-        // categories take their place in the header and shop footer.
+        // Menswear departments in the order a Jordanian menswear shop uses.
+        // Header labels are short so every department fits on one line.
+        $oldLabels = ['Journal', 'Shirts', 'Knitwear', 'Trousers', 'Outerwear', 'Tees & Sweats', 'Accessories'];
+
         $this->syncMenu($header, [
             ['New in', 'url', '/shop?sort=newest'],
+            ['T-Shirts', 'category', 't-shirts-polos'],
             ['Shirts', 'category', 'shirts'],
-            ['Knitwear', 'category', 'knitwear'],
-            ['Trousers', 'category', 'trousers'],
-            ['Outerwear', 'category', 'outerwear'],
-            ['Tees & Sweats', 'category', 'tees-sweats'],
+            ['Sweaters', 'category', 'sweaters-hoodies'],
+            ['Pants', 'category', 'pants-jeans'],
+            ['Suits', 'category', 'suits-jackets'],
+            ['Shoes', 'category', 'shoes'],
             ['Accessories', 'category', 'accessories'],
-        ], ['Journal']);
+        ], $oldLabels);
 
         $this->syncMenu($footerOne, [
             ['New in', 'url', '/shop?sort=newest'],
+            ['T-Shirts & Polos', 'category', 't-shirts-polos'],
             ['Shirts', 'category', 'shirts'],
-            ['Knitwear', 'category', 'knitwear'],
-            ['Trousers', 'category', 'trousers'],
-            ['Outerwear', 'category', 'outerwear'],
-            ['Tees & Sweats', 'category', 'tees-sweats'],
+            ['Sweaters & Hoodies', 'category', 'sweaters-hoodies'],
+            ['Pants & Jeans', 'category', 'pants-jeans'],
+            ['Suits & Jackets', 'category', 'suits-jackets'],
+            ['Shoes', 'category', 'shoes'],
             ['Accessories', 'category', 'accessories'],
-        ]);
+        ], $oldLabels);
 
         $this->syncMenu($footerTwo, [
             ['About', 'page', 'about'],
@@ -150,7 +154,7 @@ class ContentSeeder extends Seeder
         $sections = [
             ['hero', null, 'Stories in fabric', ['limit' => 3]],
             ['new_arrivals', 'New in', 'The latest pieces to arrive in the studio', ['limit' => 8]],
-            ['category_tiles', 'Shop by category', 'Find your everyday pieces', ['limit' => 4]],
+            ['category_tiles', 'Shop by category', 'T-shirts, shirts, pants, suits and more', ['limit' => 8]],
             ['featured_collection', 'Mid-season sale', 'Up to 30% off selected styles', ['collection_id' => $collection->id, 'limit' => 8]],
             ['story', 'Our story', null, ['body' => 'We work with small mills and family-run workshops. Natural fibres, generous cuts, and a palette that lives together.', 'image' => 'demo/story.jpg', 'cta_label' => 'Read more', 'cta_url' => '/page/about']],
             ['best_sellers', 'Best sellers', 'The pieces you keep coming back to', ['limit' => 8]],
