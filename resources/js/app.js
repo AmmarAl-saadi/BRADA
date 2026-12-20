@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import rackRack from './rack';
 
 window.Alpine = Alpine;
 
@@ -36,6 +37,8 @@ Alpine.data('productOptions', (variants, initial = {}) => ({
         return found ? Number(found.stock) : 0;
     },
 }));
+
+Alpine.data('rackRack', rackRack);
 
 Alpine.data('miniCart', (count = 0) => ({
     open: false,

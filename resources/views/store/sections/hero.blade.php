@@ -7,38 +7,12 @@
              @if($banners->count() > 1) x-init="setInterval(() => active = (active + 1) % count, 8000)" @endif>
         <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent"></div>
 
-        <div class="container-page pt-7 md:pt-12">
-            <div class="mx-auto w-full max-w-5xl">
-                <div class="border border-[#cbb287] bg-surface p-1.5 shadow-[0_36px_70px_-45px_rgba(36,26,18,0.55)] md:p-2">
-                    <div class="relative aspect-[470/353] overflow-hidden border border-[#e2d3b6] md:aspect-[960/353]">
-                        @foreach($banners as $index => $banner)
-                            @php($image = $banner->image_desktop)
-                            @if($banner->link)
-                                <a href="{{ $banner->link }}" x-show="active === {{ $index }}"
-                                   @if($index > 0) x-transition.opacity.duration.700ms @endif
-                                   class="absolute inset-0 block">
-                            @else
-                                <div x-show="active === {{ $index }}"
-                                     @if($index > 0) x-transition.opacity.duration.700ms @endif
-                                     class="absolute inset-0">
-                            @endif
-                                <picture>
-                                    <source media="(max-width: 767px)" srcset="{{ media_url($banner->image_mobile ?: $image) }}">
-                                    <img src="{{ media_url($image) }}" alt="{{ $banner->t('title') }}"
-                                         class="h-full w-full object-cover" loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
-                                </picture>
-                            @if($banner->link)
-                                </a>
-                            @else
-                                </div>
-                            @endif
-                        @endforeach
-                    </div>
-                </div>
-            </div>
+        {{-- The hero visual is the 3D rack: spotlight the clothes right at the top of the page. --}}
+        <div class="container-page pt-4 md:pt-8">
+            @include('store.partials.rack-stage', ['products' => $data['products'] ?? collect()])
         </div>
 
-        <div class="container-page pb-11 pt-8 text-center md:pb-16 md:pt-12">
+        <div class="container-page pb-11 pt-4 text-center md:pb-16 md:pt-6">
             <div class="grid">
                 @foreach($banners as $index => $banner)
                     <div class="col-start-1 row-start-1" x-show="active === {{ $index }}">

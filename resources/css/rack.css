@@ -1,0 +1,213 @@
+/* ------------------------------------------------------------------
+ | 3D clothing rack (homepage rack section)
+ | Without JavaScript the stage is a horizontal scroll strip. When Alpine
+ | mounts (rack.js adds .is-ready) it becomes a perspective rack.
+ * ------------------------------------------------------------------ */
+.rack-stage {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 2.25rem 1rem 1.5rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.rack-stage::-webkit-scrollbar {
+    display: none;
+}
+
+.rack-item {
+    position: relative;
+    flex: 0 0 auto;
+    width: min(68vw, 300px);
+    scroll-snap-align: center;
+    pointer-events: none;
+}
+
+.rack-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    text-align: center;
+    cursor: pointer;
+    transform-origin: top center;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Hanger hook: a brass stem and ring above each garment. */
+.rack-card::before,
+.rack-card::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.rack-card::before {
+    top: -20px;
+    width: 1px;
+    height: 20px;
+    margin-left: -0.5px;
+    background: linear-gradient(to bottom, var(--c-accent, #b08d57), rgba(176, 141, 87, 0.35));
+}
+
+.rack-card::after {
+    top: -26px;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    border: 1px solid var(--c-accent, #b08d57);
+    border-radius: 9999px;
+}
+
+.rack-stage.is-ready {
+    --rack-top: 3.4rem;
+    position: relative;
+    display: block;
+    height: clamp(32rem, 52vw, 36rem);
+    overflow: hidden;
+    padding: 0;
+    scroll-snap-type: none;
+    perspective: 1500px;
+    perspective-origin: 50% 30%;
+    touch-action: pan-y;
+    cursor: grab;
+}
+
+.rack-stage.is-ready.is-dragging {
+    cursor: grabbing;
+}
+
+/* Brass rail behind the hangers. */
+.rack-stage.is-ready::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--rack-top) - 1.3rem);
+    left: 6%;
+    right: 6%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--c-accent, #b08d57), transparent);
+    opacity: 0.6;
+}
+
+.rack-stage.is-ready .rack-item {
+    position: absolute;
+    top: var(--rack-top);
+    left: 50%;
+    width: min(68vw, 300px);
+    margin-left: calc(min(68vw, 300px) / -2);
+    transform-style: preserve-3d;
+}
+
+.rack-stage.is-ready .rack-card {
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+    touch-action: pan-y;
+}
+
+.rack-stage.is-ready .rack-card::before,
+.rack-stage.is-ready .rack-card::after {
+    opacity: 1;
+}
+
+/* Garment images crossfade in place when the colour changes. */
+.rack-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.06);
+    pointer-events: none;
+    transition: opacity 0.55s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.rack-img.is-active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.rack-control,
+.rack-spot-nav,
+.rack-spot-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--c-border, #e3d7c3);
+    border-radius: 9999px;
+    background: var(--c-bg, #fbf7ef);
+    color: inherit;
+    transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+}
+
+.rack-control {
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+.rack-spot-nav {
+    position: absolute;
+    top: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    transform: translateY(-50%);
+    box-shadow: 0 6px 18px rgba(33, 23, 16, 0.18);
+}
+
+.rack-spot-close {
+    position: absolute;
+    width: 2.5rem;
+    height: 2.5rem;
+}
+
+.rack-control:hover:not(:disabled),
+.rack-spot-nav:hover:not(:disabled),
+.rack-spot-close:hover {
+    border-color: var(--c-accent, #b08d57);
+    color: var(--c-accent, #b08d57);
+}
+
+.rack-control:disabled,
+.rack-spot-nav:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.rack-spot-frame {
+    animation: rack-frame-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+body.rack-lock {
+    overflow: hidden;
+}
+
+@keyframes rack-frame-in {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rack-img,
+    .rack-control,
+    .rack-spot-nav,
+    .rack-spot-close {
+        transition: none;
+    }
+
+    .rack-spot-frame {
+        animation: none;
+    }
+}

@@ -39,6 +39,12 @@ class HomeController
             SectionType::Hero => [
                 'banners' => Banner::visible()->where('placement', 'home_hero')->get(),
                 'categories' => Category::active()->roots()->orderBy('position')->limit(8)->get(),
+                'products' => Product::published()
+                    ->with(['images', 'category', 'variants.color'])
+                    ->latest('published_at')
+                    ->latest('id')
+                    ->limit(8)
+                    ->get(),
             ],
             SectionType::CategoryTiles => [
                 'categories' => Category::active()
@@ -50,6 +56,14 @@ class HomeController
             ],
             SectionType::NewArrivals => [
                 'products' => Product::published()->with('images')->latest('published_at')->latest('id')->limit($limit)->get(),
+            ],
+            SectionType::Rack => [
+                'products' => Product::published()
+                    ->with(['images', 'category', 'variants.color'])
+                    ->latest('published_at')
+                    ->latest('id')
+                    ->limit($limit ?: 8)
+                    ->get(),
             ],
             SectionType::BestSellers => [
                 'products' => Product::published()

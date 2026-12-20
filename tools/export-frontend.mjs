@@ -4,7 +4,8 @@ import { mkdir, writeFile, cp, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-const ORIGIN = 'http://127.0.0.1:8000';
+// The local app server. Override with EXPORT_ORIGIN when port 8000 is busy.
+const ORIGIN = (process.env.EXPORT_ORIGIN || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 // GitHub project pages live under /<repo>. Pass the folder name without a
 // leading slash (Git Bash rewrites path-like arguments/env values): BASE_PATH=BRADA
 const folderPart = (process.env.BASE_PATH ?? '').replace(/^\/+|\/+$/g, '') || 'BRADA';
@@ -38,6 +39,8 @@ const ABSOLUTE_PREFIXES = [
   ORIGIN,
   'http://localhost:8000',
   'http://127.0.0.1:8000',
+  'http://localhost:8001',
+  'http://127.0.0.1:8001',
   `file:///${projectRoot}`,
   projectRoot,
 ];
@@ -64,10 +67,16 @@ function driveRoot(html) {
 }
 
 const escaped = (value) => value.split('/').join('\\/');
+// URLs inside JSON.parse('...') payloads (Alpine x-data) carry extra backslashes:
+// http:\/\/127.0.0.1:8000 or http:\\\/\\\/127.0.0.1:8000
+const doubleEscaped = (value) => value.split('/').join('\\\\' + '/');
+const tripleEscaped = (value) => value.split('/').join('\\\\\\' + '/');
 
 function rebase(html, from) {
   const variants = [
     [from, BASE],
+    [tripleEscaped(from), tripleEscaped(BASE)],
+    [doubleEscaped(from), doubleEscaped(BASE)],
     [escaped(from), escaped(BASE)], // inside Alpine/JS strings: http:\/\/127.0.0.1:8000
   ];
 

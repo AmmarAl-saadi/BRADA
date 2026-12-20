@@ -5,6 +5,7 @@ return [
         'hero' => 'سلايدر رئيسي',
         'category_tiles' => 'بلاطات الأقسام',
         'new_arrivals' => 'وصل حديثاً',
+        'rack' => 'رفّ الملابس ثلاثي الأبعاد',
         'best_sellers' => 'الأكثر مبيعاً',
         'promo' => 'بانر ترويجي',
         'featured_collection' => 'مجموعة مميزة',

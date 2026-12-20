@@ -5,6 +5,7 @@ return [
         'hero' => 'Hero slider',
         'category_tiles' => 'Category tiles',
         'new_arrivals' => 'New arrivals',
+        'rack' => '3D clothing rack',
         'best_sellers' => 'Best sellers',
         'promo' => 'Promo banner',
         'featured_collection' => 'Featured collection',

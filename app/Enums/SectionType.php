@@ -7,6 +7,7 @@ enum SectionType: string
     case Hero = 'hero';
     case CategoryTiles = 'category_tiles';
     case NewArrivals = 'new_arrivals';
+    case Rack = 'rack';
     case BestSellers = 'best_sellers';
     case Promo = 'promo';
     case FeaturedCollection = 'featured_collection';
