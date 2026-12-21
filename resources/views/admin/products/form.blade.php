@@ -179,6 +179,11 @@
                                                 <option value="{{ $color->id }}" @selected($image->color_id === $color->id)>{{ $color->name }}</option>
                                             @endforeach
                                         </select>
+                                        <select name="kind" class="admin-input text-xs" aria-label="{{ __('admin.image_kind') }}">
+                                            @foreach(['front' => __('admin.image_kind_front'), 'back' => __('admin.image_kind_back'), 'profile' => __('admin.image_kind_profile')] as $kindValue => $kindLabel)
+                                                <option value="{{ $kindValue }}" @selected(($image->kind ?? 'front') === $kindValue)>{{ $kindLabel }}</option>
+                                            @endforeach
+                                        </select>
                                         <div class="flex items-center justify-between">
                                             <label class="flex items-center gap-1.5 text-xs">
                                                 <input type="checkbox" name="is_main" value="1" @checked($image->is_main) class="rounded border-stone-300">

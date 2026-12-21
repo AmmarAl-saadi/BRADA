@@ -155,4 +155,8 @@ return [
         'inbox' => 'الرسائل',
         'subscribers' => 'المشتركون',
     ],
+    'image_kind' => 'زاوية الصورة',
+    'image_kind_front' => 'أمامية',
+    'image_kind_back' => 'خلفية',
+    'image_kind_profile' => 'جانبية',
 ];

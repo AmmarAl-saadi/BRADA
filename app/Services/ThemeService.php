@@ -111,6 +111,15 @@ class ThemeService
         $lines[] = '--font-heading: "'.e($this->settings->get('branding.font_heading', 'Playfair Display')).'", Georgia, serif;';
         $lines[] = '--font-body: "'.e($this->settings->get('branding.font_body', 'Inter')).'", system-ui, sans-serif;';
 
+        // Rack studio surfaces. Each falls back to the active theme or config default.
+        $rackAccent = $this->settings->get('branding.rack_accent') ?: ($this->settings->get('branding.accent') ?: config('store.rack.accent', '#b08d57'));
+        $rackMarquee = $this->settings->get('branding.rack_marquee') ?: ($this->settings->get('branding.text') ?: config('store.rack.marquee', '#241a12'));
+        $rackStudio = $this->settings->get('branding.rack_studio') ?: config('store.rack.studio', '#f5efe4');
+
+        $lines[] = '--rack-accent: '.e($rackAccent).';';
+        $lines[] = '--rack-marquee: '.e($rackMarquee).';';
+        $lines[] = '--rack-studio: '.e($rackStudio).';';
+
         return ':root{'.implode('', $lines).'}';
     }
 

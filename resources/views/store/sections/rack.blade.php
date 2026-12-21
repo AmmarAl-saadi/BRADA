@@ -9,9 +9,7 @@
                 <span class="mt-6 h-px w-16 bg-accent"></span>
             </div>
 
-            <div class="mt-8">
-                @include('store.partials.rack-stage', ['products' => $products])
-            </div>
+            @include('store.partials.rack-stage', ['products' => $products])
         </div>
     </section>
 @endif

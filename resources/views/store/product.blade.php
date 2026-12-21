@@ -15,7 +15,7 @@
         </div>
     </div>
 
-    <div class="container-page pb-16" x-data="productOptions(@js($variantPayload), { basePrice: {{ (float) $product->base_price }} })">
+    <div class="container-page pb-16" x-data="productOptions(@js($variantPayload), { basePrice: {{ (float) $product->base_price }}, colour: {{ $initialColor ?? 'null' }} })">
         <div class="grid gap-10 lg:grid-cols-2 lg:gap-14">
             {{-- Gallery --}}
             <div class="space-y-3" x-data="{ active: 0 }">

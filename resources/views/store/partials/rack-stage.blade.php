@@ -1,23 +1,62 @@
 @php
     $products = $products ?? collect();
     $rackItems = [];
+    $rackLabels = [
+        'counter' => __('rack.counter'),
+        'see' => __('rack.see_availability'),
+        'front' => __('rack.front'),
+        'back' => __('rack.back'),
+    ];
+    $marquee = __('rack.marquee');
+
+    // Pick readable ink for a colour tag paper.
+    $inkFor = function (?string $hex): string {
+        $hex = ltrim((string) $hex, '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+        }
+        if (strlen($hex) !== 6 || ! ctype_xdigit($hex)) {
+            return '#201811';
+        }
+        $r = hexdec(substr($hex, 0, 2)) / 255;
+        $g = hexdec(substr($hex, 2, 2)) / 255;
+        $b = hexdec(substr($hex, 4, 2)) / 255;
+        $luminance = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+
+        return $luminance > 0.6 ? '#201811' : '#fbf6ec';
+    };
 
     foreach ($products as $product) {
-        $main = $product->main_image;
-        $images = $main ? [['url' => media_url($main), 'color' => null]] : [];
-        $colors = [];
+        $main = $product->main_image ? media_url($product->main_image) : '';
+        $productImages = $product->images ?? collect();
+        $unassigned = $productImages->filter(fn ($img) => blank($img->color_id));
+        $productFront = optional($unassigned->firstWhere('kind', 'front'))->path;
+        $productBack = optional($unassigned->firstWhere('kind', 'back'))->path;
+        $productProfile = optional($unassigned->firstWhere('kind', 'profile'))->path;
 
         $activeVariants = $product->variants
             ->where('is_active', true)
             ->filter(fn ($variant) => $variant->color);
+        $groups = $activeVariants->groupBy('color_id');
+        $colors = [];
 
-        foreach ($activeVariants->groupBy('color_id') as $colorId => $variants) {
+        foreach ($groups as $colorId => $variants) {
             $variant = $variants->first();
-            $imageVariant = $variants->first(fn ($v) => $v->image);
-            $image = $imageVariant ? media_url($imageVariant->image) : null;
+            $images = $productImages->where('color_id', (int) $colorId)->values();
 
-            if ($image && ! in_array($image, array_column($images, 'url'), true)) {
-                $images[] = ['url' => $image, 'color' => (int) $colorId];
+            $front = optional($images->firstWhere('kind', 'front'))->path;
+            $back = optional($images->firstWhere('kind', 'back'))->path;
+            $profile = optional($images->firstWhere('kind', 'profile'))->path;
+
+            // Legacy rows have no kind on their first image: use it as the front.
+            if (! $front && $images->isNotEmpty()) {
+                $front = $images->first()->path;
+            }
+            // Single-colour products can use the unassigned product images.
+            if ($groups->count() === 1) {
+                $front = $front ?: $productFront;
+                $back = $back ?: $productBack;
+                $profile = $profile ?: $productProfile;
             }
 
             $colors[] = [
@@ -25,189 +64,290 @@
                 'name' => $variant->color->name,
                 'hex' => $variant->color->hex,
                 'price' => money($variant->effective_price),
-                'image' => $image,
-                'inStock' => $variants->contains(fn ($v) => $v->stock > 0),
+                'in_stock' => $variants->contains(fn ($v) => $v->stock > 0 && $v->is_active),
+                'front_image' => $front ? media_url($front) : $main,
+                'back_image' => $back ? media_url($back) : null,
+                'profile_image' => $profile ? media_url($profile) : null,
             ];
         }
 
         $rackItems[] = [
             'id' => $product->id,
-            'name' => $product->t('name'),
+            'title' => $product->t('name'),
             'category' => $product->category?->t('name'),
             'url' => $product->url,
-            'short' => $product->t('short_description'),
             'price' => money($product->base_price),
             'compare' => $product->is_on_sale ? money($product->compare_at_price) : null,
             'discount' => $product->discount_percent,
-            'soldOut' => $product->is_sold_out,
-            'isNew' => $product->is_new,
-            'badge' => $product->t('badge') ?: $product->badge,
-            'image' => $main ? media_url($main) : null,
-            'images' => $images,
+            'in_stock' => $product->variants->contains(fn ($v) => $v->stock > 0 && $v->is_active),
+            'sold_out' => $product->is_sold_out,
+            'front_image' => $main,
+            'back_image' => $productBack ? media_url($productBack) : null,
+            'profile_image' => $productProfile ? media_url($productProfile) : null,
             'colors' => $colors,
         ];
     }
 @endphp
 
 @if(count($rackItems))
-    <div class="rack"
-         x-data="rackRack(@js($rackItems), @js(['counter' => __('rack.counter')]))"
-         tabindex="0"
-         role="region"
-         aria-roledescription="carousel"
-         aria-label="{{ __('rack.region') }}"
-         @keydown="onKeydown($event)">
+    <div class="rack-belt">
+        <div class="rack"
+             x-data="rackRack(@js($rackItems), @js($rackLabels))"
+             @keydown="onKeydown($event)">
 
-        <div class="rack-stage" x-ref="stage"
-             @pointerdown="onPointerDown($event)"
-             @pointermove="onPointerMove($event)"
-             @pointerup="onPointerUp($event)"
-             @pointercancel="onPointerUp($event)"
-             @wheel="onWheel($event)">
-            @foreach($rackItems as $index => $item)
-                <article class="rack-item" data-rack-index="{{ $index }}">
-                    <button type="button" class="rack-card group" @click="onItemClick({{ $index }})">
-                        <span class="relative block aspect-editorial overflow-hidden border border-line bg-canvas transition duration-500 group-hover:border-accent">
-                            @forelse($item['images'] as $imgIndex => $img)
-                                <img src="{{ $img['url'] }}" alt="{{ $item['name'] }}"
-                                     loading="{{ $loop->parent->first && $imgIndex === 0 ? 'eager' : 'lazy' }}" decoding="async"
-                                     class="rack-img"
-                                     :class="visibleImage({{ $item['id'] }}, @js($img['url'])) ? 'is-active' : ''">
-                            @empty
-                                <span class="flex h-full items-center justify-center p-6 text-center text-xs uppercase tracking-[0.24em] text-muted">{{ $item['name'] }}</span>
-                            @endforelse
+            <div class="rack-stage" x-ref="stage"
+                 tabindex="0"
+                 role="region"
+                 aria-roledescription="carousel"
+                 aria-label="{{ __('rack.region') }}"
+                 @pointerdown="onPointerDown($event)"
+                 @pointermove="onPointerMove($event)"
+                 @pointerup="onPointerUp($event)"
+                 @pointercancel="onPointerUp($event)"
+                 @wheel="onWheel($event)">
 
-                            <span class="pointer-events-none absolute start-3 top-3 flex flex-col items-start gap-1.5">
-                                @if($item['soldOut'])
-                                    <span class="pill bg-ink text-primary-fg">{{ __('shop.sold_out') }}</span>
-                                @elseif($item['isNew'])
-                                    <span class="pill bg-surface text-ink ring-1 ring-accent">{{ __('shop.new') }}</span>
-                                @endif
-                                @if($item['discount'])
-                                    <span class="pill bg-accent text-accent-fg">-{{ $item['discount'] }}%</span>
-                                @endif
-                                @if($item['badge'] && ! $item['soldOut'])
-                                    <span class="pill bg-surface text-ink ring-1 ring-accent">{{ $item['badge'] }}</span>
-                                @endif
-                            </span>
-                        </span>
+                {{-- Top chrome rail with wall-mount end brackets. --}}
+                <div class="rack-rail" aria-hidden="true">
+                    <span class="rack-rail-pipe"></span>
+                    <span class="rack-rail-bracket rack-rail-bracket--start"></span>
+                    <span class="rack-rail-bracket rack-rail-bracket--end"></span>
+                </div>
 
-                        <span class="mt-4 block px-2 text-center">
-                            @if($item['category'])
-                                <span class="block text-[0.7rem] uppercase tracking-[0.16em] text-muted">{{ $item['category'] }}</span>
+                @foreach($rackItems as $index => $item)
+                    @php
+                        $firstColor = $item['colors'][0] ?? null;
+                        $firstFront = ($firstColor['front_image'] ?? '') ?: $item['front_image'];
+                        $firstBack = ($firstColor['back_image'] ?? '') ?: (count($item['colors']) <= 1 ? ($item['back_image'] ?? '') : '');
+                    @endphp
+                    <article class="rack-item" data-rack-index="{{ $index }}">
+                        <div class="rack-swing">
+                            <div class="rack-hanger" aria-hidden="true">
+                                <svg viewBox="0 -10 260 92" focusable="false" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="rack-wood-{{ $index }}" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0" stop-color="#d9b184"/>
+                                            <stop offset=".45" stop-color="#b98756"/>
+                                            <stop offset="1" stop-color="#8a5f37"/>
+                                        </linearGradient>
+                                        <linearGradient id="rack-chrome-{{ $index }}" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0" stop-color="#fbfbfa"/>
+                                            <stop offset=".35" stop-color="#9c9a96"/>
+                                            <stop offset=".65" stop-color="#eeedeb"/>
+                                            <stop offset="1" stop-color="#6f6d69"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M130 24 C130 10 130 6 130 -2 C130 -9 140 -9 141 -2" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="2.8" stroke-linecap="round"/>
+                                    <path d="M8 70 L130 22 L252 70" fill="none" stroke="url(#rack-wood-{{ $index }})" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <rect x="8" y="66" width="244" height="8" rx="4" fill="url(#rack-wood-{{ $index }})"/>
+                                    <circle cx="130" cy="30" r="4.2" fill="url(#rack-chrome-{{ $index }})"/>
+                                </svg>
+                            </div>
+
+                            <button type="button" class="rack-card"
+                                    @click="onItemClick({{ $index }})"
+                                    @pointerenter="onItemEnter({{ $index }}, $event)"
+                                    @pointerleave="onItemLeave({{ $index }}, $event)"
+                                    @focus="onItemFocus({{ $index }})"
+                                    aria-label="{{ $item['title'] }}">
+                                <span class="rack-shadow" aria-hidden="true"></span>
+                                <span class="rack-flip" data-flip>
+                                    <span class="rack-face rack-face--front" data-face="front">
+                                        <img class="rack-img" data-layer="base" src="{{ $firstFront }}" alt="{{ $item['title'] }}"
+                                             loading="{{ $index === 0 ? 'eager' : 'lazy' }}" decoding="async" draggable="false">
+                                        <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">
+                                    </span>
+                                    <span class="rack-face rack-face--back" data-face="back">
+                                        <img class="rack-img" data-layer="base" alt="" aria-hidden="true"
+                                             @if($firstBack) src="{{ $firstBack }}" @endif loading="lazy" decoding="async" draggable="false">
+                                        <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">
+                                    </span>
+                                </span>
+                            </button>
+
+                            @if(count($item['colors']))
+                                <div class="rack-tags" :class="activeIndex === {{ $index }} ? 'is-on' : ''" role="group" aria-label="{{ __('rack.colours') }}">
+                                    @foreach($item['colors'] as $cIndex => $color)
+                                        <button type="button"
+                                                class="rack-tag {{ $cIndex === 0 ? 'is-selected' : '' }}"
+                                                data-no-drag
+                                                style="--tag-color: {{ $color['hex'] ?: '#d9cfc0' }}; --tag-ink: {{ $inkFor($color['hex']) }}; --drop: {{ 10 + $cIndex * 16 }}px;"
+                                                @click.stop="selectColor({{ $item['id'] }}, {{ $color['id'] }})"
+                                                :class="String(selectedVariantByItemId[{{ $item['id'] }}]) === '{{ $color['id'] }}' ? 'is-selected' : ''"
+                                                :aria-pressed="String(selectedVariantByItemId[{{ $item['id'] }}]) === '{{ $color['id'] }}' ? 'true' : 'false'"
+                                                aria-label="{{ __('rack.color_tag', ['colour' => $color['name']]) }}">
+                                            <span class="rack-tag-string" aria-hidden="true"></span>
+                                            <span class="rack-tag-paper">
+                                                <span class="rack-tag-hole" aria-hidden="true"></span>
+                                                <span class="rack-tag-text">{{ mb_strtoupper($color['name']) }}</span>
+                                            </span>
+                                        </button>
+                                    @endforeach
+                                </div>
                             @endif
-                            <span class="mt-1 block font-heading text-[1.2rem] leading-snug md:text-[1.35rem]">{{ $item['name'] }}</span>
-                            <span class="mt-1.5 flex items-baseline justify-center gap-2">
-                                <span class="text-[0.95rem] tracking-wide" x-text="priceForId({{ $item['id'] }})">{{ $item['price'] }}</span>
-                                @if($item['compare'])
-                                    <span class="text-[0.85rem] text-muted line-through">{{ $item['compare'] }}</span>
-                                @endif
-                            </span>
-                        </span>
-                    </button>
-                </article>
-            @endforeach
-        </div>
+                        </div>
+                    </article>
+                @endforeach
 
-        <div class="mt-5 flex flex-wrap items-center justify-center gap-4">
-            <button type="button" class="rack-control" @click="step(-1)" :disabled="! canPrev" aria-label="{{ __('rack.prev') }}">
-                <x-icon name="chevron-left" :size="18" class="rtl:-scale-x-100" />
-            </button>
-            <p class="min-w-[5.5rem] text-center text-[0.8rem] tabular-nums tracking-[0.22em] text-muted" dir="ltr" aria-live="polite"
-               x-text="counterText">{{ sprintf('%02d / %02d', 1, count($rackItems)) }}</p>
-            <button type="button" class="rack-control" @click="step(1)" :disabled="! canNext" aria-label="{{ __('rack.next') }}">
-                <x-icon name="chevron-right" :size="18" class="rtl:-scale-x-100" />
-            </button>
-        </div>
-        <p class="mt-3 text-center text-[0.8rem] text-muted">{{ __('rack.hint') }}</p>
+                {{-- Side arrows: physically left / right; logical prev / next follow the page direction. --}}
+                <button type="button" class="rack-arrow rack-arrow--left" data-no-drag
+                        @click="onArrow(-1, $event)"
+                        :disabled="{{ is_rtl() ? '!canNext' : '!canPrev' }}"
+                        aria-label="{{ is_rtl() ? __('rack.next') : __('rack.prev') }}">
+                    <x-icon name="chevron-left" :size="20" />
+                </button>
+                <button type="button" class="rack-arrow rack-arrow--right" data-no-drag
+                        @click="onArrow(1, $event)"
+                        :disabled="{{ is_rtl() ? '!canPrev' : '!canNext' }}"
+                        aria-label="{{ is_rtl() ? __('rack.prev') : __('rack.next') }}">
+                    <x-icon name="chevron-right" :size="20" />
+                </button>
 
-        {{-- Spotlight: a centred hero frame for the focused garment. --}}
-        <template x-teleport="body">
-            <div x-show="spotlight" x-cloak
-                 class="rack-spotlight fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6"
-                 role="dialog" aria-modal="true" :aria-label="activeItem ? activeItem.name : ''"
-                 @keydown.escape.window="closeSpotlight()"
-                 @keydown="onDialogKeydown($event)"
-                 @keydown.left.stop="onArrow(-1, $event)"
-                 @keydown.right.stop="onArrow(1, $event)"
-                 x-transition:enter="transition ease-out duration-300"
-                 x-transition:enter-start="opacity-0"
-                 x-transition:enter-end="opacity-100"
-                 x-transition:leave="transition ease-in duration-200"
-                 x-transition:leave-start="opacity-100"
-                 x-transition:leave-end="opacity-0">
-                <div class="absolute inset-0 bg-espresso/80 backdrop-blur-sm" @click="closeSpotlight()" aria-hidden="true"></div>
+                {{-- Below-rail readout: crossfades with the active piece. --}}
+                <div class="rack-readout" aria-live="polite">
+                    <template x-for="item in [activeItem]" :key="item ? item.id : 'empty'">
+                        <div class="rack-readout-inner">
+                            <p class="rack-readout-title" x-text="item ? item.title : ''"></p>
+                            <p class="rack-readout-meta">
+                                <span x-show="item && colorFor(item)" x-text="item && colorFor(item) ? colorFor(item).name : ''"></span>
+                                <span class="rack-readout-dot" x-show="item && colorFor(item) && colorFor(item).name" aria-hidden="true"></span>
+                                <span x-text="item ? priceFor(item) : ''"></span>
+                            </p>
+                            <a class="rack-cta" data-no-drag :href="productUrl(activeItem)" @click.stop>
+                                <span x-text="labels.see"></span>
+                            </a>
+                        </div>
+                    </template>
+                </div>
 
-                <div :id="uid + '-spot'" tabindex="-1"
-                     class="rack-spot-frame relative z-10 grid max-h-[92vh] w-full max-w-5xl overflow-y-auto border border-accent bg-surface shadow-2xl outline-none md:grid-cols-[1.08fr_1fr] md:overflow-hidden">
-                    <button type="button" class="rack-spot-close end-3 top-3 hidden md:inline-flex" @click="closeSpotlight()" aria-label="{{ __('rack.close') }}">
-                        <x-icon name="close" :size="18" />
-                    </button>
+                <p class="rack-counter" dir="ltr" x-text="counterText">{{ sprintf('%02d / %02d', 1, count($rackItems)) }}</p>
+            </div>
 
-                    <div class="rack-spot-media relative aspect-editorial overflow-hidden bg-canvas md:aspect-auto md:min-h-[34rem]">
-                        <template x-for="item in [activeItem]" :key="item.id">
-                            <div class="absolute inset-0" x-transition.opacity.duration.400ms>
-                                <template x-for="img in item.images" :key="img.url">
-                                    <img :src="img.url" :alt="item.name" class="rack-img"
-                                         :class="visibleImage(item.id, img.url) ? 'is-active' : ''">
-                                </template>
+            {{-- Thin marquee ticker under the rail. --}}
+            <div class="rack-marquee" aria-hidden="true">
+                <div class="rack-marquee-track">
+                    <span>{{ $marquee }}</span>
+                    <span>{{ $marquee }}</span>
+                </div>
+            </div>
+
+            {{-- Quick-view spotlight over the live rail. --}}
+            <template x-teleport="body">
+                <div x-show="spotlight" x-cloak
+                     class="rack-spot"
+                     role="dialog" aria-modal="true"
+                     :aria-label="activeItem ? activeItem.title : ''"
+                     @keydown.escape.window="closeSpotlight()"
+                     @keydown="onDialogKeydown($event)"
+                     x-transition:enter="rack-spot-t"
+                     x-transition:enter-start="rack-spot-t--enter"
+                     x-transition:enter-end="rack-spot-t--in"
+                     x-transition:leave="rack-spot-t"
+                     x-transition:leave-start="rack-spot-t--in"
+                     x-transition:leave-end="rack-spot-t--leave">
+
+                    <div class="rack-spot-backdrop" @click="closeSpotlight()" aria-hidden="true"></div>
+
+                    <div :id="uid + '-spot'" tabindex="-1" class="rack-spot-ui">
+                        <button type="button" class="rack-spot-close" @click="closeSpotlight()" aria-label="{{ __('rack.close') }}">
+                            <span>{{ __('rack.close_short') }}</span>
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+
+                        <button type="button" class="rack-spot-arrow rack-spot-arrow--left"
+                                @click="onArrow(-1, $event)"
+                                :disabled="{{ is_rtl() ? '!canNext' : '!canPrev' }}"
+                                aria-label="{{ is_rtl() ? __('rack.next') : __('rack.prev') }}">
+                            <x-icon name="chevron-left" :size="22" />
+                        </button>
+                        <button type="button" class="rack-spot-arrow rack-spot-arrow--right"
+                                @click="onArrow(1, $event)"
+                                :disabled="{{ is_rtl() ? '!canPrev' : '!canNext' }}"
+                                aria-label="{{ is_rtl() ? __('rack.prev') : __('rack.next') }}">
+                            <x-icon name="chevron-right" :size="22" />
+                        </button>
+
+                        <div class="rack-spot-media">
+                            <div class="rack-spot-hanger" aria-hidden="true">
+                                <svg viewBox="0 -10 260 92" focusable="false" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="rack-wood-spot" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0" stop-color="#d9b184"/>
+                                            <stop offset=".45" stop-color="#b98756"/>
+                                            <stop offset="1" stop-color="#8a5f37"/>
+                                        </linearGradient>
+                                        <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0" stop-color="#fbfbfa"/>
+                                            <stop offset=".35" stop-color="#9c9a96"/>
+                                            <stop offset=".65" stop-color="#eeedeb"/>
+                                            <stop offset="1" stop-color="#6f6d69"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M130 24 C130 10 130 6 130 -2 C130 -9 140 -9 141 -2" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="2.8" stroke-linecap="round"/>
+                                    <path d="M8 70 L130 22 L252 70" fill="none" stroke="url(#rack-wood-spot)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <rect x="8" y="66" width="244" height="8" rx="4" fill="url(#rack-wood-spot)"/>
+                                </svg>
                             </div>
-                        </template>
 
-                        <span class="pointer-events-none absolute start-4 top-4 flex flex-col items-start gap-1.5">
-                            <span class="pill bg-ink text-primary-fg" x-show="activeItem && activeItem.soldOut">{{ __('shop.sold_out') }}</span>
-                            <span class="pill bg-accent text-accent-fg" x-show="activeItem && activeItem.discount" x-text="activeItem ? '-' + activeItem.discount + '%' : ''"></span>
-                        </span>
-
-                        <button type="button" class="rack-spot-nav start-3 sm:start-4" @click="step(-1)" :disabled="! canPrev" aria-label="{{ __('rack.prev') }}">
-                            <x-icon name="chevron-left" :size="20" class="rtl:-scale-x-100" />
-                        </button>
-                        <button type="button" class="rack-spot-nav end-3 sm:end-4" @click="step(1)" :disabled="! canNext" aria-label="{{ __('rack.next') }}">
-                            <x-icon name="chevron-right" :size="20" class="rtl:-scale-x-100" />
-                        </button>
-                        <button type="button" class="rack-spot-close start-3 top-14 md:hidden" @click="closeSpotlight()" aria-label="{{ __('rack.close') }}">
-                            <x-icon name="close" :size="18" />
-                        </button>
-                    </div>
-
-                    <div class="flex flex-col p-6 sm:p-8 md:p-10">
-                        <p class="eyebrow pe-12" x-show="activeItem && activeItem.category" x-text="activeItem ? activeItem.category : ''"></p>
-
-                        <h3 class="mt-2 pe-10 font-heading text-3xl leading-tight md:text-4xl" x-text="activeItem ? activeItem.name : ''"></h3>
-
-                        <div class="mt-3 flex flex-wrap items-baseline gap-3">
-                            <span class="text-lg font-medium" x-text="activeItem ? priceFor(activeItem) : ''"></span>
-                            <span class="text-sm text-muted line-through" x-show="activeItem && activeItem.compare" x-text="activeItem ? activeItem.compare : ''"></span>
-                            <span class="pill bg-accent text-accent-fg" x-show="activeItem && activeItem.discount" x-text="activeItem ? '-' + activeItem.discount + '%' : ''"></span>
+                            <div class="rack-spot-flip" data-flip>
+                                <span class="rack-face rack-face--front" data-face="front">
+                                    <img class="rack-img" data-layer="base" alt="" draggable="false">
+                                    <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">
+                                </span>
+                                <span class="rack-face rack-face--back" data-face="back">
+                                    <img class="rack-img" data-layer="base" alt="" aria-hidden="true" draggable="false">
+                                    <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">
+                                </span>
+                            </div>
                         </div>
 
-                        <p class="mt-4 text-[0.95rem] leading-relaxed text-muted" dir="auto"
-                           x-show="activeItem && activeItem.short" x-text="activeItem ? activeItem.short : ''"></p>
-
-                        <div class="mt-6" x-show="activeItem && activeItem.colors.length">
-                            <div class="flex items-center justify-between gap-3">
-                                <p class="eyebrow">{{ __('rack.colours') }}</p>
-                                <span class="text-sm text-muted" x-text="colorFor(activeItem) ? colorFor(activeItem).name : ''"></span>
+                        <div class="rack-spot-bar">
+                            <div class="rack-spot-head">
+                                <h3 class="rack-spot-title" x-text="activeItem ? activeItem.title : ''"></h3>
+                                <p class="rack-spot-sub">
+                                    <span x-show="activeItem && colorFor(activeItem) && colorFor(activeItem).name"
+                                          x-text="activeItem && colorFor(activeItem) ? colorFor(activeItem).name : ''"></span>
+                                    <span class="rack-readout-dot" x-show="activeItem && colorFor(activeItem) && colorFor(activeItem).name" aria-hidden="true"></span>
+                                    <span x-text="activeItem ? priceFor(activeItem) : ''"></span>
+                                    <span class="rack-spot-soldout" x-show="activeItem && ! activeItem.in_stock">{{ __('shop.sold_out') }}</span>
+                                </p>
                             </div>
-                            <div class="mt-3 flex flex-wrap gap-2.5">
-                                <template x-for="color in (activeItem ? activeItem.colors : [])" :key="activeItem.id + '-' + color.id">
-                                    <button type="button" @click="selectColor(activeItem.id, color.id)"
-                                            class="h-10 w-10 rounded-full border border-line transition"
-                                            :class="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'ring-2 ring-primary ring-offset-2 ring-offset-surface' : ''"
-                                            :style="'background-color: ' + (color.hex || '#ccc')"
-                                            :title="color.name" :aria-label="color.name"
-                                            :aria-pressed="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'true' : 'false'"></button>
-                                </template>
-                            </div>
-                        </div>
 
-                        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <a :href="activeItem ? activeItem.url : '#'" class="btn-primary flex-1">{{ __('rack.view_product') }}</a>
-                            <p class="text-center text-[0.82rem] tabular-nums tracking-[0.2em] text-muted sm:w-28" dir="ltr" aria-live="polite" x-text="counterText"></p>
+                            <div class="rack-spot-controls">
+                                <div class="rack-spot-swatches" x-show="activeItem && activeItem.colors.length > 1"
+                                     role="group" aria-label="{{ __('rack.colours') }}">
+                                    <template x-for="color in (activeItem ? activeItem.colors : [])" :key="(activeItem ? activeItem.id : '') + '-' + color.id">
+                                        <button type="button" class="rack-swatch"
+                                                @click="selectColor(activeItem.id, color.id)"
+                                                :class="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'is-on' : ''"
+                                                :style="'--sw: ' + (color.hex || '#ccc')"
+                                                :aria-label="color.name"
+                                                :aria-pressed="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'true' : 'false'"></button>
+                                    </template>
+                                </div>
+
+                                <div class="rack-seg" x-show="hasBack(activeItem)" role="group" aria-label="{{ __('rack.side') }}">
+                                    <span class="rack-seg-thumb" :class="activeItem && sideFor(activeItem.id) === 'back' ? 'is-back' : ''" aria-hidden="true"></span>
+                                    <button type="button" @click="activeItem && setSide(activeItem.id, 'front')"
+                                            :class="activeItem && sideFor(activeItem.id) === 'front' ? 'is-on' : ''"
+                                            :aria-pressed="activeItem && sideFor(activeItem.id) === 'front' ? 'true' : 'false'">
+                                        {{ __('rack.front') }}
+                                    </button>
+                                    <button type="button" @click="activeItem && setSide(activeItem.id, 'back')"
+                                            :class="activeItem && sideFor(activeItem.id) === 'back' ? 'is-on' : ''"
+                                            :aria-pressed="activeItem && sideFor(activeItem.id) === 'back' ? 'true' : 'false'">
+                                        {{ __('rack.back') }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <a class="rack-spot-link" :href="productUrl(activeItem)" @click="closeSpotlight()">
+                                <span>{{ __('rack.see_availability') }}</span>
+                                <span aria-hidden="true">&#8599;</span>
+                            </a>
                         </div>
                     </div>
                 </div>
-            </div>
-        </template>
+            </template>
+        </div>
     </div>
 @endif

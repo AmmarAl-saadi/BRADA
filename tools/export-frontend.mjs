@@ -132,6 +132,23 @@ function prefixRootRelative(html) {
 // Paths under the site root that stay the same in every language.
 const SHARED_PREFIXES = ['/build/', '/storage/', '/demo-preview.js', '/favicon.ico', '/robots.txt', '/language/', '/ar/'];
 
+/**
+ * Alpine payloads carry product URLs inside JSON (plain or backslash-escaped).
+ * On Arabic pages those must also point under /ar/ so rack CTAs stay Arabic.
+ */
+function localizeArabicPayloadUrls(html) {
+  const pairs = [
+    [BASE + '/product/', BASE + '/ar/product/'],
+    [escaped(BASE + '/product/'), escaped(BASE + '/ar/product/')],
+    [doubleEscaped(BASE + '/product/'), doubleEscaped(BASE + '/ar/product/')],
+    [tripleEscaped(BASE + '/product/'), tripleEscaped(BASE + '/ar/product/')],
+  ];
+
+  let out = html;
+  for (const [from, to] of pairs) out = out.split(from).join(to);
+  return out;
+}
+
 /** Arabic pages live under /ar/, so their internal links must point there too. */
 function localizeArabicLinks(html) {
   return html.replace(/(href|action)="([^"]*)"/g, (match, attr, value) => {
@@ -157,6 +174,7 @@ function rewrite(html, { locale = 'en', route = '/' } = {}) {
   // switcher links keep pointing at the other language's copy of this page.
   if (locale === 'ar') {
     out = localizeArabicLinks(out);
+    out = localizeArabicPayloadUrls(out);
   }
 
   // Point the language switcher at the same page in the other language.

@@ -62,6 +62,10 @@ class ProductController
                 'image' => $variant->image ? media_url($variant->image) : null,
             ])->values();
 
+        // Optional ?color=<id> preselects a colourway (used by the rack quick view).
+        $requestedColor = (int) $request->query('color', 0);
+        $initialColor = $colors->contains('id', $requestedColor) ? $requestedColor : null;
+
         $meta = [
             'title' => $product->meta_title ?: $product->t('name').' — '.setting('site.name'),
             'description' => $product->meta_description ?: strip_tags((string) $product->t('short_description')),
@@ -72,7 +76,7 @@ class ProductController
 
         return view('store.product', compact(
             'product', 'related', 'colors', 'sizes', 'variantPayload',
-            'recentlyViewed', 'meta'
+            'recentlyViewed', 'meta', 'initialColor'
         ));
     }
 

@@ -8,7 +8,8 @@ window.Alpine = Alpine;
  * forms post normally, drawers are links to full pages.
  */
 Alpine.data('productOptions', (variants, initial = {}) => ({
-    colour: initial.colour ?? null,
+    // ?color=<id> preselects a colourway (server sets it; this also covers static pages).
+    colour: initial.colour ?? (Number(new URLSearchParams(window.location.search).get('color')) || null),
     size: initial.size ?? null,
     quantity: 1,
     variants,

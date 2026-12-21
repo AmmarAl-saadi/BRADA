@@ -55,6 +55,7 @@ class ProductService
             ProductImage::create([
                 'product_id' => $copy->id,
                 'color_id' => $image->color_id,
+                'kind' => $image->kind,
                 'path' => $image->path,
                 'alt' => $image->alt,
                 'position' => $image->position,

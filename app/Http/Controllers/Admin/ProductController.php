@@ -155,6 +155,7 @@ class ProductController
         $data = $request->validate([
             'alt' => ['nullable', 'string', 'max:180'],
             'color_id' => ['nullable', 'integer', 'exists:colors,id'],
+            'kind' => ['nullable', 'in:front,back,profile'],
             'is_main' => ['nullable', 'boolean'],
         ]);
 

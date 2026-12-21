@@ -7,10 +7,8 @@
              @if($banners->count() > 1) x-init="setInterval(() => active = (active + 1) % count, 8000)" @endif>
         <div class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent"></div>
 
-        {{-- The hero visual is the 3D rack: spotlight the clothes right at the top of the page. --}}
-        <div class="container-page pt-4 md:pt-8">
-            @include('store.partials.rack-stage', ['products' => $data['products'] ?? collect()])
-        </div>
+        {{-- The hero visual is the 3D rail: a full-width studio stage right at the top of the page. --}}
+        @include('store.partials.rack-stage', ['products' => $data['products'] ?? collect()])
 
         <div class="container-page pb-11 pt-4 text-center md:pb-16 md:pt-6">
             <div class="grid">

@@ -1,21 +1,32 @@
 /**
- * 3D clothing rack with a spotlight view.
+ * Boutique 3D clothing rail with a quick-view spotlight.
  *
  * State
- *   activeIndex                - garment currently in focus on the rail
+ *   activeIndex                - garment currently pulled out to the camera
  *   selectedVariantByItemId    - colour chosen per garment (item id -> colour id)
+ *   sideByItemId               - 'front' | 'back' per garment
  *   pos / velocity             - spring-driven rail position (float index)
  *
- * The rail position is animated with a damped spring (rAF, direct DOM
- * writes). Each garment's transform is derived from its offset to `pos`,
- * so the centre piece sits forward and neighbours fall back and turn in.
- * Transform origin is the top centre so sway pivots from the hanger hook.
+ * Layout: every garment sits on a perspective rail. Its transform is derived
+ * from its offset to `pos`: the centre piece faces the camera, neighbours turn
+ * into a 3/4 side profile and part sideways to give the active piece room.
+ * Transform origin is the top centre (hanger hook), so sway pivots from the rail.
+ *
+ * Images: base + wipe layers per face. A colour change sweeps the new image
+ * down over the old one with clip-path. The back face shows the back image and
+ * the flip shares its rotation with the hanger so it stays hooked on the rail.
  */
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const smooth = (value) => {
+    const t = clamp(value, 0, 1);
+    return t * t * (3 - 2 * t);
+};
 
 const SPRING_STIFFNESS = 190;
 const SPRING_DAMPING = 24;
 const SPRING_STEP = 0.008;
+const WIPE_MS = 560;
+const SIDE_TILT = 62; // degrees of side-profile turn for neighbours
 
 export default function rackRack(items = [], labels = {}) {
     return {
@@ -23,6 +34,7 @@ export default function rackRack(items = [], labels = {}) {
         labels,
         activeIndex: 0,
         selectedVariantByItemId: {},
+        sideByItemId: {},
         spotlight: false,
         uid: '',
 
@@ -31,8 +43,11 @@ export default function rackRack(items = [], labels = {}) {
         velocity: 0,
         rafId: null,
         lastTime: 0,
+        clock: 0,
         dirSign: 1,
-        spacing: 240,
+        spacing: 200,
+        partGap: 120,
+        cardWidth: 280,
         reducedMotion: false,
         els: [],
         drag: null,
@@ -40,37 +55,60 @@ export default function rackRack(items = [], labels = {}) {
         wheelAccum: 0,
         wheelTimer: null,
         resizeObserver: null,
+        motionQuery: null,
+        hoverTimer: null,
+        hoverIndex: null,
+        hoverCooldown: 0,
+        wipeTimers: {},
+        wipeBusy: {},
+        shown: {},
 
         init() {
             this.uid = 'rack-' + Math.random().toString(36).slice(2, 8);
             this.dirSign = document.documentElement.dir === 'rtl' || document.body.dir === 'rtl' ? -1 : 1;
-            this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+            this.reducedMotion = this.motionQuery.matches;
+            this.onMotionChange = (event) => {
+                this.reducedMotion = event.matches;
+                this.render(0);
+            };
+            this.motionQuery.addEventListener?.('change', this.onMotionChange);
 
             const stage = this.$refs.stage;
             this.els = Array.from(stage.querySelectorAll('[data-rack-index]'));
             stage.classList.add('is-ready');
 
             for (const item of this.items) {
-                if (item.colors && item.colors.length) {
-                    this.selectedVariantByItemId[item.id] = item.colors[0].id;
-                }
+                const first = item.colors && item.colors.length ? item.colors[0] : null;
+                if (first) this.selectedVariantByItemId[item.id] = first.id;
+                this.sideByItemId[item.id] = 'front';
+                this.shown[item.id] = this.frontUrl(item, first);
             }
 
             this.measure();
             this.pos = this.activeIndex;
-            this.render();
+            this.render(0);
+
+            // Paint initial images once Alpine has processed the teleported modal.
+            this.$nextTick(() => this.paintItem(this.activeItem?.id, { includeModal: true }));
 
             this.resizeObserver = new ResizeObserver(() => {
                 this.measure();
-                this.render();
+                this.render(0);
             });
             this.resizeObserver.observe(stage);
+
+            this.lastTime = performance.now();
+            this.rafId = requestAnimationFrame((now) => this.tick(now));
         },
 
         destroy() {
             if (this.rafId) cancelAnimationFrame(this.rafId);
             this.resizeObserver?.disconnect();
+            this.motionQuery?.removeEventListener?.('change', this.onMotionChange);
             clearTimeout(this.wheelTimer);
+            clearTimeout(this.hoverTimer);
+            for (const key of Object.keys(this.wipeTimers)) clearTimeout(this.wipeTimers[key]);
             document.body.classList.remove('rack-lock');
         },
 
@@ -100,22 +138,54 @@ export default function rackRack(items = [], labels = {}) {
             return this.items.find((item) => String(item.id) === String(id)) || null;
         },
 
+        itemIndex(id) {
+            return this.items.findIndex((item) => String(item.id) === String(id));
+        },
+
+        colorById(item, colorId) {
+            if (!item || colorId === null || colorId === undefined) return null;
+
+            return (item.colors || []).find((color) => String(color.id) === String(colorId)) || null;
+        },
+
         colorFor(item) {
             if (!item) return null;
-            const selected = this.selectedVariantByItemId[item.id];
 
-            return (item.colors || []).find((color) => String(color.id) === String(selected)) || null;
+            return this.colorById(item, this.selectedVariantByItemId[item.id]);
         },
 
-        imageFor(item) {
-            if (!item) return null;
+        frontUrl(item, color) {
+            if (!item) return '';
+
+            return (color && color.front_image) || item.front_image || '';
+        },
+
+        backUrl(item, color) {
+            if (!item || !color) return '';
+            if (color.back_image) return color.back_image;
+
+            // A single-colour product can carry one unassigned back image.
+            return (item.colors || []).length <= 1 ? (item.back_image || '') : '';
+        },
+
+        hasBack(item) {
+            if (!item) return false;
+
+            return Boolean(this.backUrl(item, this.colorFor(item)));
+        },
+
+        sideFor(itemId) {
+            const item = this.itemById(itemId);
+
+            return this.sideByItemId[itemId] === 'back' && this.hasBack(item) ? 'back' : 'front';
+        },
+
+        srcFor(item, side) {
             const color = this.colorFor(item);
 
-            return (color && color.image) || item.image || (item.images[0] && item.images[0].url) || null;
-        },
+            if (side === 'back') return this.backUrl(item, color) || this.frontUrl(item, color);
 
-        visibleImage(itemId, url) {
-            return this.imageFor(this.itemById(itemId)) === url;
+            return this.frontUrl(item, color);
         },
 
         priceFor(item) {
@@ -129,8 +199,213 @@ export default function rackRack(items = [], labels = {}) {
             return this.priceFor(this.itemById(itemId));
         },
 
+        productUrl(item) {
+            if (!item || !item.url) return '#';
+            const color = this.colorFor(item);
+            if (!color || color.id === null || color.id === undefined) return item.url;
+
+            return item.url + (item.url.includes('?') ? '&' : '?') + 'color=' + encodeURIComponent(color.id);
+        },
+
+        preload(url) {
+            if (!url) return;
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = url;
+        },
+
+        preloadAround() {
+            const item = this.activeItem;
+            if (!item) return;
+            this.preload(this.srcFor(item, 'front'));
+            if (this.hasBack(item)) this.preload(this.backUrl(item, this.colorFor(item)));
+
+            for (const offset of [-1, 1]) {
+                const neighbour = this.items[this.activeIndex + offset];
+                if (neighbour) this.preload(this.srcFor(neighbour, 'front'));
+            }
+        },
+
+        // ---- Image layers, vertical wipe and flip -------------------------
+
+        itemLayers(itemId, { includeModal = true } = {}) {
+            const layers = [];
+            const collect = (root) => {
+                if (!root) return;
+                root.querySelectorAll('[data-face]').forEach((face) => {
+                    const base = face.querySelector('[data-layer="base"]');
+                    const wipe = face.querySelector('[data-layer="wipe"]');
+                    if (base) layers.push({ side: face.dataset.face, base, wipe });
+                });
+            };
+
+            const index = this.itemIndex(itemId);
+            if (index >= 0) collect(this.els[index]);
+
+            if (includeModal && this.spotlight && String(this.activeItem?.id) === String(itemId)) {
+                collect(document.getElementById(this.uid + '-spot'));
+            }
+
+            return layers;
+        },
+
+        syncFlip(itemId) {
+            const isBack = this.sideFor(itemId) === 'back';
+            const index = this.itemIndex(itemId);
+            if (index >= 0) {
+                this.els[index].querySelectorAll('[data-flip]').forEach((el) => el.classList.toggle('is-back', isBack));
+            }
+            if (this.spotlight && String(this.activeItem?.id) === String(itemId)) {
+                document.getElementById(this.uid + '-spot')?.querySelectorAll('[data-flip]')
+                    .forEach((el) => el.classList.toggle('is-back', isBack));
+            }
+        },
+
+        resetLayer(key, base, wipe, url) {
+            clearTimeout(this.wipeTimers[key]);
+            this.wipeBusy[key] = false;
+            if (wipe) {
+                wipe.classList.remove('is-wiping');
+                wipe.style.transition = 'none';
+                wipe.style.clipPath = 'inset(0 0 100% 0)';
+                wipe.dataset.target = '';
+            }
+            if (!base) return;
+            if (url) {
+                base.src = url;
+                base.style.visibility = '';
+            } else {
+                base.removeAttribute('src');
+                base.style.visibility = 'hidden';
+            }
+        },
+
+        /**
+         * Set the settled images for an item without animating (initial paint,
+         * cycling the spotlight, closing it).
+         */
+        paintItem(itemId, { includeModal = true } = {}) {
+            const item = this.itemById(itemId);
+            if (!item) return;
+
+            const color = this.colorFor(item);
+            const front = this.frontUrl(item, color);
+            const back = this.backUrl(item, color);
+
+            for (const { side, base, wipe } of this.itemLayers(itemId, { includeModal })) {
+                const key = itemId + ':' + side;
+                this.resetLayer(key, base, wipe, side === 'back' ? back : front);
+            }
+
+            this.shown[itemId] = front;
+            this.syncFlip(itemId);
+        },
+
+        finishWipe(key, base, wipe, url) {
+            this.wipeBusy[key] = false;
+            if (base) {
+                base.src = url;
+                base.style.visibility = '';
+            }
+            if (wipe) {
+                wipe.style.transition = 'none';
+                wipe.classList.remove('is-wiping');
+                wipe.style.clipPath = 'inset(0 0 100% 0)';
+                void wipe.offsetWidth;
+                wipe.style.transition = '';
+                wipe.dataset.target = '';
+            }
+        },
+
+        /**
+         * Cross-layer the previous and next image per face and sweep the new one
+         * down with clip-path. If a wipe is still running, it is committed first
+         * so rapid clicks never leave a half-revealed or blank layer.
+         */
+        switchImages(itemId, { front, back, animate = true }) {
+            const item = this.itemById(itemId);
+            if (!item) return;
+
+            for (const { side, base, wipe } of this.itemLayers(itemId)) {
+                const key = itemId + ':' + side;
+                const nextUrl = side === 'back' ? back : front;
+                const wasBusy = this.wipeBusy[key];
+                clearTimeout(this.wipeTimers[key]);
+                this.wipeBusy[key] = false;
+
+                if (wipe) {
+                    wipe.style.transition = 'none';
+                    wipe.classList.remove('is-wiping');
+                    wipe.style.clipPath = 'inset(0 0 100% 0)';
+                }
+
+                if (!nextUrl) {
+                    base.removeAttribute('src');
+                    base.style.visibility = 'hidden';
+                    if (wipe) wipe.dataset.target = '';
+                    continue;
+                }
+
+                base.style.visibility = '';
+
+                if (wasBusy && wipe?.dataset.target) {
+                    // Commit the in-flight target, then start the next wipe from it.
+                    base.src = wipe.dataset.target;
+                } else if (!base.getAttribute('src')) {
+                    base.src = nextUrl;
+                }
+
+                const currentUrl = base.getAttribute('src') || '';
+
+                if (!animate || this.reducedMotion || !wipe || currentUrl === nextUrl) {
+                    base.src = nextUrl;
+                    if (wipe) wipe.dataset.target = '';
+                    void (wipe && wipe.offsetWidth);
+                    if (wipe) wipe.style.transition = '';
+                    continue;
+                }
+
+                wipe.src = nextUrl;
+                wipe.dataset.target = nextUrl;
+                wipe.style.transition = 'none';
+                wipe.style.clipPath = 'inset(0 0 100% 0)';
+                void wipe.offsetWidth; // flush the hidden start state
+                wipe.style.transition = '';
+                wipe.style.clipPath = 'inset(0 0 0 0)';
+                wipe.classList.add('is-wiping');
+                this.wipeBusy[key] = true;
+                this.wipeTimers[key] = setTimeout(() => this.finishWipe(key, base, wipe, nextUrl), WIPE_MS + 70);
+            }
+
+            this.syncFlip(itemId);
+        },
+
         selectColor(itemId, colorId) {
-            this.selectedVariantByItemId[itemId] = colorId;
+            const item = this.itemById(itemId);
+            if (!item) return;
+            if (String(this.selectedVariantByItemId[itemId]) === String(colorId)) return;
+
+            const color = this.colorById(item, colorId);
+            if (!color) return;
+
+            this.selectedVariantByItemId[itemId] = color.id;
+
+            // A colourway without a back image drops back to the front view.
+            if (!this.backUrl(item, color)) this.sideByItemId[itemId] = 'front';
+
+            const front = this.frontUrl(item, color);
+            const back = this.backUrl(item, color);
+            this.shown[itemId] = front;
+            this.switchImages(itemId, { front, back, animate: true });
+        },
+
+        setSide(itemId, side) {
+            const item = this.itemById(itemId);
+            if (!item) return;
+            const next = side === 'back' && this.hasBack(item) ? 'back' : 'front';
+            if (this.sideByItemId[itemId] === next) return;
+            this.sideByItemId[itemId] = next;
+            this.syncFlip(itemId);
         },
 
         // ---- Layout -------------------------------------------------------
@@ -139,42 +414,63 @@ export default function rackRack(items = [], labels = {}) {
             const stage = this.$refs.stage;
             const width = stage.clientWidth || 1;
             const reference = this.els[0]?.querySelector('.rack-card');
-            const cardWidth = reference ? reference.offsetWidth : Math.min(width * 0.68, 300);
+            const cardWidth = reference ? reference.offsetWidth : Math.min(width * 0.62, 292);
 
-            this.spacing = cardWidth * 0.8;
+            this.cardWidth = cardWidth || 260;
+            this.spacing = this.cardWidth * 0.3;
+            this.partGap = this.cardWidth * 0.48;
         },
 
-        render() {
+        render(now = 0) {
             const dir = this.dirSign;
-            const swing = clamp(-this.velocity * 0.85, -7, 7);
+            const spacing = this.spacing;
+            const gap = this.partGap;
+            const maxTilt = SIDE_TILT;
+            const swayOn = !this.reducedMotion;
+            const swing = swayOn ? clamp(-this.velocity * 0.9, -6, 6) : 0;
+            const t = this.clock;
 
             for (let i = 0; i < this.els.length; i++) {
                 const el = this.els[i];
-                const card = el.querySelector('.rack-card');
-                if (!card) continue;
+                const swingEl = el.querySelector('.rack-swing');
+                if (!swingEl) continue;
 
                 const offset = i - this.pos;
                 const abs = Math.abs(offset);
-                const hidden = abs > 2.7;
-                const depth = Math.min(abs, 3);
+                const sign = offset > 0 ? 1 : -1;
+                const near = smooth(1 - abs); // 1 at the centre, 0 at neighbours
+                const hidden = abs > 4.2;
 
-                const x = offset * this.spacing * dir;
-                const z = -depth * 120;
-                const rotateY = offset * 15 * dir;
-                const scale = 1 - depth * 0.055;
-                const opacity = hidden ? 0 : clamp(1 - Math.max(0, abs - 0.2) * 0.22, 0.22, 1);
-                const itemSwing = swing * (0.35 + 0.65 / (1 + abs));
+                // Tight rail packing plus an extra parting gap around the active piece.
+                const part = abs < 0.0001
+                    ? 0
+                    : sign * gap * clamp(abs, 0, 1) * clamp(1 - (abs - 1) * 0.55, 0, 1);
 
-                // Explicit paint order: the focused garment always sits in front
-                // of its neighbours, in both LTR and RTL layouts.
+                const x = (offset * spacing + part) * dir;
+                const tilt = -dir * clamp(offset, -1, 1) * maxTilt;
+                const z = 70 * near - Math.min(abs, 3) * 62;
+                const scale = 1 - Math.min(abs, 2.4) * 0.075;
+                const sway = swayOn
+                    ? Math.sin(t * 1.05 + i * 1.9) * 0.75 * (1 - near * 0.9)
+                      + swing * (0.2 + 0.8 * (1 - near * 0.75))
+                    : 0;
+                const opacity = hidden ? 0 : clamp(1 - Math.max(0, abs - 3.1) * 0.7, 0.15, 1);
+
                 el.style.zIndex = String(100 - Math.round(abs * 10));
-                card.style.transform =
+                el.style.pointerEvents = hidden ? 'none' : 'auto';
+                el.classList.toggle('is-active', i === this.activeIndex);
+
+                swingEl.style.transform =
                     `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(1)}px) ` +
-                    `rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)}) rotateZ(${itemSwing.toFixed(2)}deg)`;
-                card.style.opacity = opacity.toFixed(3);
-                card.style.pointerEvents = hidden ? 'none' : 'auto';
-                card.tabIndex = i === this.activeIndex ? 0 : -1;
-                card.setAttribute('aria-hidden', i === this.activeIndex ? 'false' : 'true');
+                    `rotateY(${tilt.toFixed(2)}deg) scale(${scale.toFixed(3)}) rotateZ(${sway.toFixed(2)}deg)`;
+                swingEl.style.opacity = opacity.toFixed(3);
+                swingEl.style.setProperty('--shadow-o', (0.16 + near * 0.16).toFixed(3));
+
+                const card = el.querySelector('.rack-card');
+                if (card) {
+                    card.tabIndex = i === this.activeIndex ? 0 : -1;
+                    card.setAttribute('aria-hidden', i === this.activeIndex ? 'false' : 'true');
+                }
             }
         },
 
@@ -186,68 +482,65 @@ export default function rackRack(items = [], labels = {}) {
 
         goTo(index, { animate = true } = {}) {
             const target = clamp(index, 0, this.items.length - 1);
+            const changed = target !== this.activeIndex;
             this.activeIndex = target;
 
-            if (this.spotlight) {
-                // A new spotlight item starts from the top of the frame.
+            if (this.spotlight && changed) {
+                this.preloadAround();
                 this.$nextTick(() => {
+                    const item = this.activeItem;
+                    if (item) this.paintItem(item.id);
                     const dialog = document.getElementById(this.uid + '-spot');
                     if (dialog) dialog.scrollTop = 0;
                 });
             }
 
             if (this.reducedMotion || !animate) {
-                if (this.rafId) {
-                    cancelAnimationFrame(this.rafId);
-                    this.rafId = null;
-                }
                 this.pos = target;
                 this.velocity = 0;
-                this.render();
+                this.render(0);
 
                 return;
-            }
-
-            this.lastTime = performance.now();
-            if (!this.rafId) {
-                this.rafId = requestAnimationFrame((now) => this.tick(now));
             }
         },
 
         tick(now) {
             const dt = Math.min(0.032, Math.max(0.001, (now - this.lastTime) / 1000));
             this.lastTime = now;
+            this.clock += dt;
+
             const target = this.activeIndex;
-            const steps = Math.max(1, Math.ceil(dt / SPRING_STEP));
-            const h = dt / steps;
+            const moving = Math.abs(this.pos - target) > 0.0005 || Math.abs(this.velocity) > 0.01;
 
-            for (let i = 0; i < steps; i++) {
-                const accel = -SPRING_STIFFNESS * (this.pos - target) - SPRING_DAMPING * this.velocity;
-                this.velocity += accel * h;
-                this.pos += this.velocity * h;
+            if (moving && !this.drag) {
+                const steps = Math.max(1, Math.ceil(dt / SPRING_STEP));
+                const h = dt / steps;
+
+                for (let i = 0; i < steps; i++) {
+                    const accel = -SPRING_STIFFNESS * (this.pos - target) - SPRING_DAMPING * this.velocity;
+                    this.velocity += accel * h;
+                    this.pos += this.velocity * h;
+                }
+
+                if (Math.abs(this.pos - target) < 0.0015 && Math.abs(this.velocity) < 0.02) {
+                    this.pos = target;
+                    this.velocity = 0;
+                }
             }
 
-            this.render();
-
-            if (Math.abs(this.pos - target) < 0.002 && Math.abs(this.velocity) < 0.02) {
-                this.pos = target;
-                this.velocity = 0;
-                this.render();
-                this.rafId = null;
-
-                return;
-            }
-
+            this.render(now);
             this.rafId = requestAnimationFrame((next) => this.tick(next));
         },
 
         onArrow(side, event) {
-            if (event.defaultPrevented) return;
-            event.preventDefault();
+            if (event?.defaultPrevented) return;
+            event?.preventDefault();
             this.step(side * this.dirSign);
         },
 
         onKeydown(event) {
+            if (this.spotlight) return;
+
             if (event.key === 'ArrowLeft') {
                 this.onArrow(-1, event);
             } else if (event.key === 'ArrowRight') {
@@ -274,11 +567,44 @@ export default function rackRack(items = [], labels = {}) {
             }
         },
 
+        // ---- Hover / focus ------------------------------------------------
+
+        onItemEnter(index, event) {
+            if (this.spotlight || this.drag || this.suppressClick) return;
+            if (event.pointerType && event.pointerType !== 'mouse') return;
+
+            this.hoverIndex = index;
+            clearTimeout(this.hoverTimer);
+            if (index === this.activeIndex) return;
+            if (performance.now() < this.hoverCooldown) return;
+
+            this.hoverTimer = setTimeout(() => {
+                if (this.drag || this.spotlight || this.hoverIndex !== index) return;
+                this.hoverCooldown = performance.now() + 420;
+                this.goTo(index);
+            }, 70);
+        },
+
+        onItemLeave(index, event) {
+            if (event.pointerType && event.pointerType !== 'mouse') return;
+            if (this.hoverIndex === index) this.hoverIndex = null;
+            clearTimeout(this.hoverTimer);
+        },
+
+        onItemFocus(index) {
+            if (this.spotlight || this.drag) return;
+            if (index !== this.activeIndex) this.goTo(index);
+        },
+
         // ---- Pointer drag with momentum -----------------------------------
 
         onPointerDown(event) {
             if (this.spotlight || this.items.length < 2) return;
             if (event.pointerType === 'mouse' && event.button !== 0) return;
+            if (event.target.closest?.('[data-no-drag]')) return;
+
+            clearTimeout(this.hoverTimer);
+            this.hoverIndex = null;
 
             this.drag = {
                 id: event.pointerId,
@@ -301,7 +627,7 @@ export default function rackRack(items = [], labels = {}) {
             if (!drag.locked) {
                 if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
 
-                // A mostly vertical gesture is a page scroll, not a rack drag.
+                // A mostly vertical gesture is a page scroll, not a rail drag.
                 if (Math.abs(dy) > Math.abs(dx)) {
                     this.drag = null;
 
@@ -309,10 +635,6 @@ export default function rackRack(items = [], labels = {}) {
                 }
 
                 drag.locked = true;
-                if (this.rafId) {
-                    cancelAnimationFrame(this.rafId);
-                    this.rafId = null;
-                }
                 this.velocity = 0;
 
                 try {
@@ -323,10 +645,11 @@ export default function rackRack(items = [], labels = {}) {
                 this.$refs.stage.classList.add('is-dragging');
             }
 
+            const unit = Math.max(160, this.cardWidth * 0.82);
             const now = performance.now();
             const dt = Math.max(8, now - drag.lastTime) / 1000;
             const nextPos = clamp(
-                drag.startPos - (dx * this.dirSign) / this.spacing,
+                drag.startPos - (dx * this.dirSign) / unit,
                 -0.35,
                 this.items.length - 1 + 0.35,
             );
@@ -336,7 +659,7 @@ export default function rackRack(items = [], labels = {}) {
             drag.lastPos = nextPos;
             drag.lastTime = now;
             this.pos = nextPos;
-            this.render();
+            this.render(now);
         },
 
         onPointerUp(event) {
@@ -356,11 +679,15 @@ export default function rackRack(items = [], labels = {}) {
 
             // The browser fires a click right after the drag; swallow it once.
             this.suppressClick = true;
+            // Hover re-fires on the card under the cursor after capture is
+            // released; keep it from snapping the rail back after a drag.
+            this.hoverCooldown = performance.now() + 450;
+            clearTimeout(this.hoverTimer);
             setTimeout(() => {
                 this.suppressClick = false;
             }, 60);
 
-            const momentum = this.reducedMotion ? 0 : clamp(this.velocity * 0.22, -1.1, 1.1);
+            const momentum = this.reducedMotion ? 0 : clamp(this.velocity * 0.05, -0.65, 0.65);
             this.goTo(Math.round(this.pos + momentum));
         },
 
@@ -377,11 +704,18 @@ export default function rackRack(items = [], labels = {}) {
         // ---- Spotlight ----------------------------------------------------
 
         openSpotlight() {
-            if (!this.activeItem || this.spotlight) return;
+            const item = this.activeItem;
+            if (!item || this.spotlight) return;
 
             this.spotlight = true;
+            this.hoverIndex = null;
+            clearTimeout(this.hoverTimer);
             document.body.classList.add('rack-lock');
-            this.$nextTick(() => document.getElementById(this.uid + '-spot')?.focus());
+            this.preloadAround();
+            this.$nextTick(() => {
+                this.paintItem(item.id);
+                document.getElementById(this.uid + '-spot')?.focus();
+            });
         },
 
         closeSpotlight() {
@@ -390,6 +724,8 @@ export default function rackRack(items = [], labels = {}) {
             this.spotlight = false;
             document.body.classList.remove('rack-lock');
             this.$nextTick(() => {
+                const item = this.activeItem;
+                if (item) this.paintItem(item.id, { includeModal: false });
                 const target = this.els[this.activeIndex]?.querySelector('.rack-card');
                 if (target instanceof HTMLElement) target.focus({ preventScroll: true });
             });
