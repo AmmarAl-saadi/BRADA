@@ -124,30 +124,32 @@
                     <article class="rack-item" data-rack-index="{{ $index }}">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 112" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-{{ $index }}" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#eac99f"/>
-                                            <stop offset=".26" stop-color="#cb9c68"/>
-                                            <stop offset=".62" stop-color="#a97847"/>
-                                            <stop offset="1" stop-color="#77502c"/>
+                                            <stop offset="0" stop-color="#f0d5ae"/>
+                                            <stop offset=".28" stop-color="#d3a774"/>
+                                            <stop offset=".64" stop-color="#ad7e4c"/>
+                                            <stop offset="1" stop-color="#7d5730"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-{{ $index }}" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#fdfdfc"/>
-                                            <stop offset=".35" stop-color="#a9a6a1"/>
-                                            <stop offset=".62" stop-color="#f1efec"/>
-                                            <stop offset="1" stop-color="#6c6964"/>
+                                            <stop offset="0" stop-color="#ffffff"/>
+                                            <stop offset=".3" stop-color="#b9b5ae"/>
+                                            <stop offset=".55" stop-color="#f4f2ee"/>
+                                            <stop offset=".8" stop-color="#807c75"/>
+                                            <stop offset="1" stop-color="#4f4b46"/>
                                         </linearGradient>
                                     </defs>
-                                    {{-- Swivel chrome hook looped over the rail --}}
-                                    <path d="M150 47 V27 C150 15 160 8 171 11 C183 14 185 28 172 31" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="4.6" stroke-linecap="round"/>
+                                    {{-- Chrome swivel hook looped over the rail --}}
+                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="7" stroke-linecap="round"/>
                                     {{-- Contoured wooden shoulder body --}}
-                                    <path d="M150 47 C141 47 131 48 119 51 C91 58 52 71 27 81 C12 87 9 101 26 101 L274 101 C291 101 288 87 273 81 C248 71 209 58 181 51 C169 48 159 47 150 47 Z" fill="url(#rack-wood-{{ $index }})"/>
-                                    <path d="M149 50 C141 50 132 51 120 54 C93 61 55 73 30 83 C22 86 18 90 17 94" fill="none" stroke="rgba(255,246,228,.5)" stroke-width="2" stroke-linecap="round"/>
-                                    <path d="M29 98.5 L271 98.5" fill="none" stroke="rgba(56,32,12,.4)" stroke-width="2.4" stroke-linecap="round"/>
+                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-{{ $index }})"/>
+                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
+                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
+                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
                                     {{-- Swivel ferrule --}}
-                                    <rect x="143" y="41" width="14" height="10" rx="3.2" fill="url(#rack-chrome-{{ $index }})"/>
-                                    <rect x="143" y="45.4" width="14" height="1.6" rx="0.8" fill="rgba(40,30,20,.35)"/>
+                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-{{ $index }})"/>
+                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
                                 </svg>
                             </div>
 
@@ -291,27 +293,29 @@
 
                         <div class="rack-spot-media">
                             <div class="rack-spot-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 112" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-spot" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#eac99f"/>
-                                            <stop offset=".26" stop-color="#cb9c68"/>
-                                            <stop offset=".62" stop-color="#a97847"/>
-                                            <stop offset="1" stop-color="#77502c"/>
+                                            <stop offset="0" stop-color="#f0d5ae"/>
+                                            <stop offset=".28" stop-color="#d3a774"/>
+                                            <stop offset=".64" stop-color="#ad7e4c"/>
+                                            <stop offset="1" stop-color="#7d5730"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#fdfdfc"/>
-                                            <stop offset=".35" stop-color="#a9a6a1"/>
-                                            <stop offset=".62" stop-color="#f1efec"/>
-                                            <stop offset="1" stop-color="#6c6964"/>
+                                            <stop offset="0" stop-color="#ffffff"/>
+                                            <stop offset=".3" stop-color="#b9b5ae"/>
+                                            <stop offset=".55" stop-color="#f4f2ee"/>
+                                            <stop offset=".8" stop-color="#807c75"/>
+                                            <stop offset="1" stop-color="#4f4b46"/>
                                         </linearGradient>
                                     </defs>
-                                    <path d="M150 47 V27 C150 15 160 8 171 11 C183 14 185 28 172 31" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="4.6" stroke-linecap="round"/>
-                                    <path d="M150 47 C141 47 131 48 119 51 C91 58 52 71 27 81 C12 87 9 101 26 101 L274 101 C291 101 288 87 273 81 C248 71 209 58 181 51 C169 48 159 47 150 47 Z" fill="url(#rack-wood-spot)"/>
-                                    <path d="M149 50 C141 50 132 51 120 54 C93 61 55 73 30 83 C22 86 18 90 17 94" fill="none" stroke="rgba(255,246,228,.5)" stroke-width="2" stroke-linecap="round"/>
-                                    <path d="M29 98.5 L271 98.5" fill="none" stroke="rgba(56,32,12,.4)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <rect x="143" y="41" width="14" height="10" rx="3.2" fill="url(#rack-chrome-spot)"/>
-                                    <rect x="143" y="45.4" width="14" height="1.6" rx="0.8" fill="rgba(40,30,20,.35)"/>
+                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-spot)"/>
+                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
+                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
+                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
+                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-spot)"/>
+                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
                                 </svg>
                             </div>
 

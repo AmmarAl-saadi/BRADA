@@ -46,10 +46,10 @@
 
 /* ---- Mounted stage ----------------------------------------------- */
 .rack-stage.is-ready {
-    --rack-card: min(62vw, 292px);
+    --rack-card: min(64vw, 316px);
     position: relative;
     display: block;
-    height: clamp(29rem, calc(11rem + 77.5vw), 35rem);
+    height: clamp(31rem, calc(11.5rem + 80vw), 38.5rem);
     overflow: hidden;
     padding: 0;
     scroll-snap-type: none;
@@ -146,7 +146,7 @@
 /* ---- Garments on the rail ---------------------------------------- */
 .rack-stage.is-ready .rack-item {
     position: absolute;
-    top: 2.55rem;
+    top: 3.9rem;
     left: 50%;
     width: var(--rack-card);
     margin-left: calc(var(--rack-card) / -2);
@@ -184,7 +184,7 @@
     z-index: 1;
     display: block;
     width: 100%;
-    margin: 1.15rem 0 0;
+    margin: 0;
     border: 0;
     padding: 0;
     background: transparent;
@@ -262,12 +262,12 @@
 /* ---- Hanging paper colourway tags -------------------------------- */
 .rack-tags {
     position: absolute;
-    top: 1.5rem;
-    inset-inline-end: -1.6rem;
+    top: -1.15rem;
+    inset-inline-end: -1.95rem;
     z-index: 40;
     display: flex;
     align-items: flex-start;
-    gap: 0.3rem;
+    gap: 0.25rem;
     opacity: 0;
     pointer-events: none;
     transform: translateY(-8px);
@@ -319,9 +319,9 @@
 .rack-tag-paper {
     position: relative;
     display: block;
-    width: 1.6rem;
-    min-height: 5.6rem;
-    padding: 0.6rem 0.2rem 0.5rem;
+    width: 1.45rem;
+    min-height: 5.3rem;
+    padding: 0.55rem 0.15rem 0.45rem;
     border-radius: 2px;
     background: var(--tag-color, #d9cfc0);
     color: var(--tag-ink, #201811);
@@ -379,7 +379,7 @@
 .rack-arrow {
     position: absolute;
     top: 46%;
-    z-index: 55;
+    z-index: 130;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -420,7 +420,7 @@
     left: 1rem;
     right: 1rem;
     bottom: 0.9rem;
-    z-index: 50;
+    z-index: 130;
     display: flex;
     justify-content: center;
     min-height: 6rem;
@@ -527,7 +527,7 @@
     position: absolute;
     bottom: 1.6rem;
     inset-inline-start: clamp(1rem, 3vw, 2.5rem);
-    z-index: 50;
+    z-index: 130;
     font-size: 0.7rem;
     letter-spacing: 0.22em;
     color: var(--c-muted, #7a6a58);
@@ -891,11 +891,15 @@ body.rack-lock {
     }
 
     .rack-card {
-        margin-top: 0.85rem;
+        margin-top: 0;
+    }
+
+    .rack-stage.is-ready .rack-item {
+        top: 3.5rem;
     }
 
     .rack-tags {
-        top: 1.25rem;
+        top: -0.8rem;
         inset-inline-end: -1.25rem;
         gap: 0.2rem;
     }

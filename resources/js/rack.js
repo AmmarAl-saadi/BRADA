@@ -28,19 +28,21 @@ const SPRING_STEP = 0.008;
 const WIPE_MS = 560;
 const SIDE_TILT = 56; // degrees of side-profile turn for neighbours
 
-// Hanger geometry (must match the SVG viewBox 300 x 112 in rack-stage.blade.php).
+// Hanger geometry (must match the SVG viewBox 300 x 176 in rack-stage.blade.php).
 const HANGER_VIEW_W = 300;
-const HANGER_HOOK_Y = 10; // svg y of the top of the chrome hook
-const HANGER_APEX_Y = 48; // svg y where the wooden shoulders sit under the ferrule
+const HANGER_RAIL_Y = 34; // svg y at the centre of the hook loop, where the rail passes
+const HANGER_APEX_Y = 104; // svg y where the wooden shoulders sit under the ferrule
 const hangerCache = new Map();
 
 /**
- * Measure how wide the garment is across the shoulders, as a fraction of the
- * 4:5 cutout canvas. The wooden hanger is sized from this so its tips sit
- * right at the shoulder line of each piece.
+ * Measure a 4:5 garment cutout: how wide it is across the shoulders (fraction
+ * of the canvas) and where its top edge sits (fraction of the height). The
+ * hanger uses the top edge so its wooden neck lands on the collar and its hook
+ * still loops over the rail.
  */
 function measureHanger(url) {
-    if (!url) return Promise.resolve(0.72);
+    const fallback = { frac: 0.72, top: 0.05 };
+    if (!url) return Promise.resolve(fallback);
     if (hangerCache.has(url)) return hangerCache.get(url);
 
     const promise = new Promise((resolve) => {
@@ -56,8 +58,11 @@ function measureHanger(url) {
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 ctx.drawImage(img, 0, 0, w, h);
                 const data = ctx.getImageData(0, 0, w, h).data;
+                const shoulderFrom = Math.round(h * 0.1);
+                const shoulderTo = Math.round(h * 0.36);
                 let widest = 0;
-                for (let y = Math.round(h * 0.1); y <= Math.round(h * 0.36); y++) {
+                let topRow = -1;
+                for (let y = 0; y < h; y++) {
                     let first = -1;
                     let last = -1;
                     for (let x = 0; x < w; x++) {
@@ -66,14 +71,22 @@ function measureHanger(url) {
                             last = x;
                         }
                     }
-                    if (first >= 0) widest = Math.max(widest, last - first + 1);
+                    if (first >= 0) {
+                        if (topRow < 0) topRow = y;
+                        if (y >= shoulderFrom && y <= shoulderTo) {
+                            widest = Math.max(widest, last - first + 1);
+                        }
+                    }
                 }
-                resolve(widest > 0 ? clamp(widest / w, 0.44, 0.96) : 0.72);
+                resolve({
+                    frac: widest > 0 ? clamp(widest / w, 0.44, 0.96) : fallback.frac,
+                    top: topRow >= 0 ? topRow / h : fallback.top,
+                });
             } catch (error) {
-                resolve(0.72);
+                resolve(fallback);
             }
         };
-        img.onerror = () => resolve(0.72);
+        img.onerror = () => resolve(fallback);
         img.src = url;
     });
 
@@ -81,6 +94,9 @@ function measureHanger(url) {
 
     return promise;
 }
+
+// Vertical reach of the hanger from the rail loop down to the wooden neck.
+const HANGER_DROP = HANGER_APEX_Y - HANGER_RAIL_Y;
 
 export default function rackRack(items = [], labels = {}) {
     return {
@@ -290,20 +306,26 @@ export default function rackRack(items = [], labels = {}) {
             const card = el?.querySelector('.rack-card');
             if (!el || !card || !url) return;
 
-            const paint = (fraction) => {
+            const paint = (m) => {
                 const cw = card.offsetWidth || this.cardWidth;
+                const ch = card.offsetHeight || cw * 1.25;
                 if (!cw) return;
 
-                const w = clamp(fraction, 0.44, 0.96) * cw;
-                const scale = w / HANGER_VIEW_W;
                 const stage = this.$refs.stage;
                 const rail = stage.querySelector('.rack-rail');
                 const stageRect = stage.getBoundingClientRect();
                 const railRect = rail?.getBoundingClientRect();
                 const railCenter = railRect ? railRect.top - stageRect.top + railRect.height / 2 : 42;
 
-                // Let the hook curl over the rail and the shoulders sit at the collar.
-                const top = railCenter - 3 - HANGER_HOOK_Y * scale - el.offsetTop;
+                // The hook is tied to the rail and the wooden neck must land on
+                // the collar. Size the hanger from that gap, then keep it close
+                // to the garment's shoulder width so it never looks oversized.
+                const collarGap = el.offsetTop + card.offsetTop + m.top * ch + 2 - railCenter;
+                let scale = clamp(collarGap / HANGER_DROP, 0.3, 1.15);
+                const w = clamp(scale * HANGER_VIEW_W, 0.42 * cw, 1.02 * cw);
+                scale = w / HANGER_VIEW_W;
+
+                const top = railCenter - HANGER_RAIL_Y * scale - el.offsetTop;
                 el.style.setProperty('--hanger-w', w.toFixed(1) + 'px');
                 el.style.setProperty('--hanger-top', top.toFixed(1) + 'px');
             };
@@ -314,9 +336,9 @@ export default function rackRack(items = [], labels = {}) {
                 return;
             }
 
-            measureHanger(url).then((fraction) => {
-                this.hangerFrac[url] = fraction;
-                paint(fraction);
+            measureHanger(url).then((m) => {
+                this.hangerFrac[url] = m;
+                paint(m);
             });
         },
 
@@ -328,7 +350,7 @@ export default function rackRack(items = [], labels = {}) {
         },
 
         /** Place the spotlight hanger behind the enlarged garment. */
-        positionSpotHanger(fraction) {
+        positionSpotHanger(m) {
             const spot = document.getElementById(this.uid + '-spot');
             if (!spot) return;
             const flip = spot.querySelector('.rack-spot-flip');
@@ -340,16 +362,16 @@ export default function rackRack(items = [], labels = {}) {
             if (!fw || !fh) {
                 if (this.spotlight) {
                     setTimeout(() => {
-                        if (this.spotlight) this.positionSpotHanger(fraction);
+                        if (this.spotlight) this.positionSpotHanger(m);
                     }, 60);
                 }
                 return;
             }
 
-            const w = clamp(fraction, 0.44, 0.96) * fw;
+            const w = clamp(m.frac * 1.1, 0.5, 1.02) * fw;
             const scale = w / HANGER_VIEW_W;
             const left = flip.offsetLeft + fw / 2 - w / 2;
-            const top = flip.offsetTop + fh * 0.055 - HANGER_APEX_Y * scale;
+            const top = flip.offsetTop + fh * (m.top + 0.008) - HANGER_APEX_Y * scale;
             hanger.style.width = w.toFixed(1) + 'px';
             hanger.style.left = left.toFixed(1) + 'px';
             hanger.style.top = top.toFixed(1) + 'px';
@@ -362,8 +384,8 @@ export default function rackRack(items = [], labels = {}) {
                 this.positionSpotHanger(cached);
                 return;
             }
-            measureHanger(url).then((fraction) => {
-                this.hangerFrac[url] = fraction;
+            measureHanger(url).then((m) => {
+                this.hangerFrac[url] = m;
                 this.applySpotHanger(itemId, url);
             });
         },
@@ -579,8 +601,8 @@ export default function rackRack(items = [], labels = {}) {
             const cardWidth = reference ? reference.offsetWidth : Math.min(width * 0.62, 292);
 
             this.cardWidth = cardWidth || 260;
-            this.spacing = this.cardWidth * 0.3;
-            this.partGap = this.cardWidth * 0.48;
+            this.spacing = this.cardWidth * 0.58;
+            this.partGap = this.cardWidth * 0.16;
 
             if (this.els.length) this.refreshAllHangers();
         },
@@ -589,7 +611,6 @@ export default function rackRack(items = [], labels = {}) {
             const dir = this.dirSign;
             const spacing = this.spacing;
             const gap = this.partGap;
-            const maxTilt = SIDE_TILT;
             const swayOn = !this.reducedMotion;
             const swing = swayOn ? clamp(-this.velocity * 0.9, -6, 6) : 0;
             const t = this.clock;
@@ -605,21 +626,20 @@ export default function rackRack(items = [], labels = {}) {
                 const near = smooth(1 - abs); // 1 at the centre, 0 at neighbours
                 const hidden = abs > 4.2;
 
-                // Tight rail packing plus an extra parting gap around the active piece.
-                const part = abs < 0.0001
-                    ? 0
-                    : sign * gap * clamp(abs, 0, 1) * clamp(1 - (abs - 1) * 0.55, 0, 1);
+                // Even rail packing: every piece keeps its own slot, with a small
+                // extra gap beside the active piece so the centre reads as pulled out.
+                const part = sign * gap * clamp(abs, 0, 1);
 
                 const x = (offset * spacing + part) * dir;
-                const tilt = -dir * clamp(offset, -1, 1) * maxTilt;
-                const z = 70 * near - Math.min(abs, 3) * 62;
-                const scale = 1 - Math.min(abs, 2.4) * 0.075;
+                const tiltAbs = abs < 1 ? abs * 30 : Math.min(50, 30 + (abs - 1) * 9);
+                const tilt = abs < 0.0001 ? 0 : -dir * sign * tiltAbs;
+                const z = 70 * near - Math.min(abs, 3) * 42;
+                const scale = 1 - Math.min(abs, 2.6) * 0.072;
                 const sway = swayOn
                     ? Math.sin(t * 1.05 + i * 1.9) * 0.75 * (1 - near * 0.9)
                       + swing * (0.2 + 0.8 * (1 - near * 0.75))
                     : 0;
                 const opacity = hidden ? 0 : clamp(1 - Math.max(0, abs - 3.1) * 0.7, 0.15, 1);
-
                 el.style.zIndex = String(100 - Math.round(abs * 10));
                 el.style.pointerEvents = hidden ? 'none' : 'auto';
                 el.classList.toggle('is-active', i === this.activeIndex);
