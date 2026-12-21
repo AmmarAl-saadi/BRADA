@@ -163,26 +163,25 @@
 
 .rack-hanger {
     position: absolute;
-    top: -0.42rem;
-    left: 0;
-    right: 0;
-    height: 2.4rem;
-    display: flex;
-    justify-content: center;
+    top: var(--hanger-top, -0.85rem);
+    left: 50%;
+    width: var(--hanger-w, 72%);
+    transform: translateX(-50%);
     pointer-events: none;
-    z-index: 9;
-    transform: translateZ(10px);
+    z-index: 0;
 }
 
 .rack-hanger svg {
+    display: block;
     width: 100%;
     height: auto;
     overflow: visible;
-    filter: drop-shadow(0 2px 2px rgba(33, 23, 16, 0.28));
+    filter: drop-shadow(0 2px 3px rgba(33, 23, 16, 0.24));
 }
 
 .rack-card {
     position: relative;
+    z-index: 1;
     display: block;
     width: 100%;
     margin: 1.15rem 0 0;
@@ -263,8 +262,8 @@
 /* ---- Hanging paper colourway tags -------------------------------- */
 .rack-tags {
     position: absolute;
-    top: 1.1rem;
-    inset-inline-end: -1.75rem;
+    top: 1.5rem;
+    inset-inline-end: -1.6rem;
     z-index: 40;
     display: flex;
     align-items: flex-start;
@@ -485,6 +484,35 @@
     transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
+.rack-readout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem 0.7rem;
+}
+
+.rack-readout-actions .rack-cta {
+    margin-top: 0;
+}
+
+/* Compact FRONT | BACK pill on the live rail */
+.rack-seg--rail {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+.rack-seg--rail button {
+    padding: 0.5rem 0.95rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+}
+
+.rack-seg--rail .rack-seg-thumb {
+    box-shadow: 0 2px 6px rgba(33, 23, 16, 0.25);
+}
+
 [dir='rtl'] .rack-cta {
     letter-spacing: 0;
 }
@@ -669,23 +697,24 @@
 
 .rack-spot-hanger {
     position: absolute;
-    top: 0.2rem;
-    left: 50%;
-    width: min(70%, 26rem);
-    transform: translateX(-50%);
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 60%;
     pointer-events: none;
-    z-index: 2;
 }
 
 .rack-spot-hanger svg {
+    display: block;
     width: 100%;
     height: auto;
     overflow: visible;
-    filter: drop-shadow(0 3px 3px rgba(33, 23, 16, 0.26));
+    filter: drop-shadow(0 3px 4px rgba(33, 23, 16, 0.24));
 }
 
 .rack-spot-flip {
     position: relative;
+    z-index: 1;
     height: min(100%, 64vh);
     max-width: min(84vw, 32rem);
     aspect-ratio: 4 / 5;
@@ -861,16 +890,13 @@ body.rack-lock {
         perspective-origin: 50% 24%;
     }
 
-    .rack-hanger {
-        height: 2rem;
-    }
-
     .rack-card {
         margin-top: 0.85rem;
     }
 
     .rack-tags {
-        inset-inline-end: -1.35rem;
+        top: 1.25rem;
+        inset-inline-end: -1.25rem;
         gap: 0.2rem;
     }
 
@@ -886,9 +912,19 @@ body.rack-lock {
     }
 
     .rack-arrow {
-        top: 40%;
-        width: 2.5rem;
-        height: 2.5rem;
+        top: 0.35rem;
+        width: 2.15rem;
+        height: 2.15rem;
+        transform: none;
+        background: rgba(255, 255, 255, 0.72);
+    }
+
+    .rack-arrow--left {
+        left: 0.85rem;
+    }
+
+    .rack-arrow--right {
+        right: 0.85rem;
     }
 
     .rack-readout {
@@ -897,9 +933,21 @@ body.rack-lock {
     }
 
     .rack-counter {
-        top: 0.35rem;
+        top: 0.75rem;
         bottom: auto;
-        font-size: 0.64rem;
+        inset-inline-start: auto;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 0.62rem;
+    }
+
+    .rack-seg--rail button {
+        padding: 0.48rem 0.8rem;
+        letter-spacing: 0.12em;
+    }
+
+    .rack-cta {
+        padding: 0.55rem 1.25rem;
     }
 
     .rack-spot-ui {

@@ -26,7 +26,61 @@ const SPRING_STIFFNESS = 190;
 const SPRING_DAMPING = 24;
 const SPRING_STEP = 0.008;
 const WIPE_MS = 560;
-const SIDE_TILT = 62; // degrees of side-profile turn for neighbours
+const SIDE_TILT = 56; // degrees of side-profile turn for neighbours
+
+// Hanger geometry (must match the SVG viewBox 300 x 112 in rack-stage.blade.php).
+const HANGER_VIEW_W = 300;
+const HANGER_HOOK_Y = 10; // svg y of the top of the chrome hook
+const HANGER_APEX_Y = 48; // svg y where the wooden shoulders sit under the ferrule
+const hangerCache = new Map();
+
+/**
+ * Measure how wide the garment is across the shoulders, as a fraction of the
+ * 4:5 cutout canvas. The wooden hanger is sized from this so its tips sit
+ * right at the shoulder line of each piece.
+ */
+function measureHanger(url) {
+    if (!url) return Promise.resolve(0.72);
+    if (hangerCache.has(url)) return hangerCache.get(url);
+
+    const promise = new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => {
+            try {
+                const w = 120;
+                const h = 150;
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0, w, h);
+                const data = ctx.getImageData(0, 0, w, h).data;
+                let widest = 0;
+                for (let y = Math.round(h * 0.1); y <= Math.round(h * 0.36); y++) {
+                    let first = -1;
+                    let last = -1;
+                    for (let x = 0; x < w; x++) {
+                        if (data[(y * w + x) * 4 + 3] > 60) {
+                            if (first < 0) first = x;
+                            last = x;
+                        }
+                    }
+                    if (first >= 0) widest = Math.max(widest, last - first + 1);
+                }
+                resolve(widest > 0 ? clamp(widest / w, 0.44, 0.96) : 0.72);
+            } catch (error) {
+                resolve(0.72);
+            }
+        };
+        img.onerror = () => resolve(0.72);
+        img.src = url;
+    });
+
+    hangerCache.set(url, promise);
+
+    return promise;
+}
 
 export default function rackRack(items = [], labels = {}) {
     return {
@@ -62,6 +116,7 @@ export default function rackRack(items = [], labels = {}) {
         wipeTimers: {},
         wipeBusy: {},
         shown: {},
+        hangerFrac: {},
 
         init() {
             this.uid = 'rack-' + Math.random().toString(36).slice(2, 8);
@@ -88,6 +143,7 @@ export default function rackRack(items = [], labels = {}) {
             this.measure();
             this.pos = this.activeIndex;
             this.render(0);
+            this.refreshAllHangers();
 
             // Paint initial images once Alpine has processed the teleported modal.
             this.$nextTick(() => this.paintItem(this.activeItem?.id, { includeModal: true }));
@@ -226,6 +282,109 @@ export default function rackRack(items = [], labels = {}) {
             }
         },
 
+        // ---- Hangers -------------------------------------------------------
+
+        /** Size and hook the wooden hanger of one garment from its cutout. */
+        applyHanger(index, url) {
+            const el = this.els[index];
+            const card = el?.querySelector('.rack-card');
+            if (!el || !card || !url) return;
+
+            const paint = (fraction) => {
+                const cw = card.offsetWidth || this.cardWidth;
+                if (!cw) return;
+
+                const w = clamp(fraction, 0.44, 0.96) * cw;
+                const scale = w / HANGER_VIEW_W;
+                const stage = this.$refs.stage;
+                const rail = stage.querySelector('.rack-rail');
+                const stageRect = stage.getBoundingClientRect();
+                const railRect = rail?.getBoundingClientRect();
+                const railCenter = railRect ? railRect.top - stageRect.top + railRect.height / 2 : 42;
+
+                // Let the hook curl over the rail and the shoulders sit at the collar.
+                const top = railCenter - 3 - HANGER_HOOK_Y * scale - el.offsetTop;
+                el.style.setProperty('--hanger-w', w.toFixed(1) + 'px');
+                el.style.setProperty('--hanger-top', top.toFixed(1) + 'px');
+            };
+
+            const cached = this.hangerFrac[url];
+            if (cached) {
+                paint(cached);
+                return;
+            }
+
+            measureHanger(url).then((fraction) => {
+                this.hangerFrac[url] = fraction;
+                paint(fraction);
+            });
+        },
+
+        refreshAllHangers() {
+            for (let i = 0; i < this.els.length; i++) {
+                const item = this.items[i];
+                if (item) this.applyHanger(i, this.shown[item.id] || this.frontUrl(item, this.colorFor(item)));
+            }
+        },
+
+        /** Place the spotlight hanger behind the enlarged garment. */
+        positionSpotHanger(fraction) {
+            const spot = document.getElementById(this.uid + '-spot');
+            if (!spot) return;
+            const flip = spot.querySelector('.rack-spot-flip');
+            const hanger = spot.querySelector('.rack-spot-hanger');
+            if (!flip || !hanger) return;
+
+            const fw = flip.offsetWidth;
+            const fh = flip.offsetHeight;
+            if (!fw || !fh) {
+                if (this.spotlight) {
+                    setTimeout(() => {
+                        if (this.spotlight) this.positionSpotHanger(fraction);
+                    }, 60);
+                }
+                return;
+            }
+
+            const w = clamp(fraction, 0.44, 0.96) * fw;
+            const scale = w / HANGER_VIEW_W;
+            const left = flip.offsetLeft + fw / 2 - w / 2;
+            const top = flip.offsetTop + fh * 0.055 - HANGER_APEX_Y * scale;
+            hanger.style.width = w.toFixed(1) + 'px';
+            hanger.style.left = left.toFixed(1) + 'px';
+            hanger.style.top = top.toFixed(1) + 'px';
+        },
+
+        applySpotHanger(itemId, url) {
+            if (!url || !this.spotlight || String(this.activeItem?.id) !== String(itemId)) return;
+            const cached = this.hangerFrac[url];
+            if (cached) {
+                this.positionSpotHanger(cached);
+                return;
+            }
+            measureHanger(url).then((fraction) => {
+                this.hangerFrac[url] = fraction;
+                this.applySpotHanger(itemId, url);
+            });
+        },
+
+        refreshHangers(itemId, url) {
+            const index = this.itemIndex(itemId);
+            if (index >= 0) this.applyHanger(index, url);
+            this.applySpotHanger(itemId, url);
+        },
+
+        onWindowResize() {
+            this.measure();
+            if (!this.spotlight) return;
+            const item = this.activeItem;
+            if (!item) return;
+            const url = this.frontUrl(item, this.colorFor(item));
+            const cached = this.hangerFrac[url];
+            if (cached) this.positionSpotHanger(cached);
+            else this.applySpotHanger(item.id, url);
+        },
+
         // ---- Image layers, vertical wipe and flip -------------------------
 
         itemLayers(itemId, { includeModal = true } = {}) {
@@ -299,6 +458,7 @@ export default function rackRack(items = [], labels = {}) {
 
             this.shown[itemId] = front;
             this.syncFlip(itemId);
+            this.refreshHangers(itemId, front);
         },
 
         finishWipe(key, base, wipe, url) {
@@ -325,6 +485,8 @@ export default function rackRack(items = [], labels = {}) {
         switchImages(itemId, { front, back, animate = true }) {
             const item = this.itemById(itemId);
             if (!item) return;
+
+            this.refreshHangers(itemId, front);
 
             for (const { side, base, wipe } of this.itemLayers(itemId)) {
                 const key = itemId + ':' + side;
@@ -419,6 +581,8 @@ export default function rackRack(items = [], labels = {}) {
             this.cardWidth = cardWidth || 260;
             this.spacing = this.cardWidth * 0.3;
             this.partGap = this.cardWidth * 0.48;
+
+            if (this.els.length) this.refreshAllHangers();
         },
 
         render(now = 0) {
@@ -483,7 +647,14 @@ export default function rackRack(items = [], labels = {}) {
         goTo(index, { animate = true } = {}) {
             const target = clamp(index, 0, this.items.length - 1);
             const changed = target !== this.activeIndex;
+            const previous = this.items[this.activeIndex];
             this.activeIndex = target;
+
+            // A garment you step away from returns to its front view.
+            if (changed && previous && this.sideByItemId[previous.id] === 'back') {
+                this.sideByItemId[previous.id] = 'front';
+                this.syncFlip(previous.id);
+            }
 
             if (this.spotlight && changed) {
                 this.preloadAround();
@@ -569,6 +740,11 @@ export default function rackRack(items = [], labels = {}) {
 
         // ---- Hover / focus ------------------------------------------------
 
+        /**
+         * Pull a neighbour out only when the pointer comes to rest on it.
+         * Moving the pointer across a garment toward the colour tags (or to the
+         * arrows) must never switch the rail by accident.
+         */
         onItemEnter(index, event) {
             if (this.spotlight || this.drag || this.suppressClick) return;
             if (event.pointerType && event.pointerType !== 'mouse') return;
@@ -580,15 +756,34 @@ export default function rackRack(items = [], labels = {}) {
 
             this.hoverTimer = setTimeout(() => {
                 if (this.drag || this.spotlight || this.hoverIndex !== index) return;
-                this.hoverCooldown = performance.now() + 420;
+                if (this.suppressClick) return;
+                this.hoverCooldown = performance.now() + 500;
                 this.goTo(index);
-            }, 70);
+            }, 210);
         },
 
         onItemLeave(index, event) {
             if (event.pointerType && event.pointerType !== 'mouse') return;
-            if (this.hoverIndex === index) this.hoverIndex = null;
+            if (this.hoverIndex === index) {
+                this.hoverIndex = null;
+            }
             clearTimeout(this.hoverTimer);
+        },
+
+        /**
+         * Hover intent: every pointer move inside a card restarts the dwell
+         * timer, so the rail only switches when the pointer truly comes to rest.
+         */
+        trackHoverMove() {
+            const index = this.hoverIndex;
+            if (index === null || index === this.activeIndex) return;
+
+            clearTimeout(this.hoverTimer);
+            this.hoverTimer = setTimeout(() => {
+                if (this.drag || this.spotlight || this.hoverIndex !== index || this.suppressClick) return;
+                this.hoverCooldown = performance.now() + 500;
+                this.goTo(index);
+            }, 210);
         },
 
         onItemFocus(index) {
@@ -619,7 +814,10 @@ export default function rackRack(items = [], labels = {}) {
 
         onPointerMove(event) {
             const drag = this.drag;
-            if (!drag || event.pointerId !== drag.id) return;
+            if (!drag || event.pointerId !== drag.id) {
+                if (!drag && event.pointerType === 'mouse') this.trackHoverMove(event);
+                return;
+            }
 
             const dx = event.clientX - drag.startX;
             const dy = event.clientY - drag.startY;

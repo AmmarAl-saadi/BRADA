@@ -170,32 +170,32 @@
                                     <div class="aspect-editorial overflow-hidden rounded-lg bg-stone-100">
                                         <img src="{{ media_url($image->path) }}" alt="" class="h-full w-full object-cover">
                                     </div>
-                                    <form method="POST" action="{{ route('admin.products.images.update', [$product, $image]) }}" class="mt-2 space-y-2">
-                                        @csrf @method('PATCH')
-                                        <input name="alt" value="{{ $image->alt }}" class="admin-input text-xs" placeholder="Alt text">
-                                        <select name="color_id" class="admin-input text-xs">
+                                    {{-- Controls belong to the hidden per-image form rendered after the main form,
+                                         because HTML does not allow a form inside the product form. --}}
+                                    <div class="mt-2 space-y-2">
+                                        <input name="alt" form="image-form-{{ $image->id }}" value="{{ $image->alt }}" class="admin-input text-xs" placeholder="Alt text">
+                                        <select name="color_id" form="image-form-{{ $image->id }}" class="admin-input text-xs">
                                             <option value="">{{ __('admin.any_colour') }}</option>
                                             @foreach($colors as $color)
                                                 <option value="{{ $color->id }}" @selected($image->color_id === $color->id)>{{ $color->name }}</option>
                                             @endforeach
                                         </select>
-                                        <select name="kind" class="admin-input text-xs" aria-label="{{ __('admin.image_kind') }}">
+                                        <select name="kind" form="image-form-{{ $image->id }}" class="admin-input text-xs" aria-label="{{ __('admin.image_kind') }}">
                                             @foreach(['front' => __('admin.image_kind_front'), 'back' => __('admin.image_kind_back'), 'profile' => __('admin.image_kind_profile')] as $kindValue => $kindLabel)
                                                 <option value="{{ $kindValue }}" @selected(($image->kind ?? 'front') === $kindValue)>{{ $kindLabel }}</option>
                                             @endforeach
                                         </select>
                                         <div class="flex items-center justify-between">
                                             <label class="flex items-center gap-1.5 text-xs">
-                                                <input type="checkbox" name="is_main" value="1" @checked($image->is_main) class="rounded border-stone-300">
+                                                <input type="checkbox" name="is_main" value="1" form="image-form-{{ $image->id }}" @checked($image->is_main) class="rounded border-stone-300">
                                                 {{ __('admin.main_image') }}
                                             </label>
-                                            <button type="submit" class="text-xs font-medium text-stone-700 underline">{{ __('admin.save') }}</button>
+                                            <button type="submit" form="image-form-{{ $image->id }}" class="text-xs font-medium text-stone-700 underline">{{ __('admin.save') }}</button>
                                         </div>
-                                    </form>
-                                    <form method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" class="mt-1" data-confirm="{{ __('admin.confirm_delete') }}">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="text-xs text-red-600 underline">{{ __('admin.delete') }}</button>
-                                    </form>
+                                    </div>
+                                    <div class="mt-1">
+                                        <button type="submit" form="image-delete-{{ $image->id }}" class="text-xs text-red-600 underline">{{ __('admin.delete') }}</button>
+                                    </div>
                                 </div>
                             @endforeach
                         </div>
@@ -217,14 +217,14 @@
                     <div class="admin-card p-6">
                         <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-500">{{ __('admin.generate_variants') }}</h2>
                         <p class="mt-1 text-xs text-stone-500">{{ __('admin.generate_hint') }}</p>
-                        <form method="POST" action="{{ route('admin.products.variants.generate', $product) }}" class="mt-4 space-y-4">
-                            @csrf
+                        {{-- Controls belong to the hidden variants form rendered after the main form. --}}
+                        <div class="mt-4 space-y-4">
                             <div>
                                 <p class="admin-label">{{ __('admin.colours') }}</p>
                                 <div class="flex flex-wrap gap-3">
                                     @foreach($colors as $color)
                                         <label class="flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-1.5 text-sm">
-                                            <input type="checkbox" name="color_ids[]" value="{{ $color->id }}" @checked(in_array($color->id, old('color_ids', $selectedColors))) class="rounded border-stone-300">
+                                            <input type="checkbox" name="color_ids[]" value="{{ $color->id }}" form="variants-form-{{ $product->id }}" @checked(in_array($color->id, old('color_ids', $selectedColors))) class="rounded border-stone-300">
                                             <span class="h-3 w-3 rounded-full border border-stone-300" style="background-color: {{ $color->hex }}"></span>
                                             {{ $color->name }}
                                         </label>
@@ -236,14 +236,14 @@
                                 <div class="flex flex-wrap gap-2">
                                     @foreach($sizes as $size)
                                         <label class="flex items-center gap-2 rounded-lg border border-stone-200 px-3 py-1.5 text-sm">
-                                            <input type="checkbox" name="size_ids[]" value="{{ $size->id }}" @checked(in_array($size->id, old('size_ids', $selectedSizes))) class="rounded border-stone-300">
+                                            <input type="checkbox" name="size_ids[]" value="{{ $size->id }}" form="variants-form-{{ $product->id }}" @checked(in_array($size->id, old('size_ids', $selectedSizes))) class="rounded border-stone-300">
                                             {{ $size->name }}
                                         </label>
                                     @endforeach
                                 </div>
                             </div>
-                            <button type="submit" class="admin-btn-secondary">{{ __('admin.generate_variants') }}</button>
-                        </form>
+                            <button type="submit" form="variants-form-{{ $product->id }}" class="admin-btn-secondary">{{ __('admin.generate_variants') }}</button>
+                        </div>
                     </div>
                 @endif
 
@@ -361,6 +361,17 @@
         </form>
 
         @if($product->exists)
+            <form id="variants-form-{{ $product->id }}" method="POST" action="{{ route('admin.products.variants.generate', $product) }}" class="hidden">
+                @csrf
+            </form>
+            @foreach($product->images as $image)
+                <form id="image-form-{{ $image->id }}" method="POST" action="{{ route('admin.products.images.update', [$product, $image]) }}" class="hidden">
+                    @csrf @method('PATCH')
+                </form>
+                <form id="image-delete-{{ $image->id }}" method="POST" action="{{ route('admin.products.images.destroy', [$product, $image]) }}" class="hidden" data-confirm="{{ __('admin.confirm_delete') }}">
+                    @csrf @method('DELETE')
+                </form>
+            @endforeach
             <form method="POST" action="{{ route('admin.products.destroy', $product) }}" class="mt-6" data-confirm="{{ __('admin.confirm_delete') }}">
                 @csrf @method('DELETE')
                 <button type="submit" class="admin-btn-danger">{{ __('admin.move_to_trash') }}</button>
