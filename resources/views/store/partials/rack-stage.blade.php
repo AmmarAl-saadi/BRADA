@@ -106,6 +106,8 @@
                  @pointermove="onPointerMove($event)"
                  @pointerup="onPointerUp($event)"
                  @pointercancel="onPointerUp($event)"
+                 @pointerenter="onStageEnter($event)"
+                 @pointerleave="onStageLeave($event)"
                  @wheel="onWheel($event)">
 
                 {{-- Top chrome rail with wall-mount end brackets. --}}

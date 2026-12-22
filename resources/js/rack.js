@@ -26,6 +26,7 @@ const SPRING_STIFFNESS = 220;
 const SPRING_DAMPING = 25;
 const SPRING_STEP = 0.008;
 const WIPE_MS = 520;
+const AUTO_SCROLL_MS = 3200;
 const SIDE_TILT = 56; // degrees of side-profile turn for neighbours
 
 // Hanger geometry (must match the compact SVG viewBox 120 x 120 in rack-stage.blade.php).
@@ -143,6 +144,9 @@ export default function rackRack(items = [], labels = {}) {
         hoverTimer: null,
         hoverIndex: null,
         hoverCooldown: 0,
+        hoveringStage: false,
+        autoDir: 1,
+        autoTimer: null,
         wipeTimers: {},
         wipeBusy: {},
         shown: {},
@@ -155,6 +159,8 @@ export default function rackRack(items = [], labels = {}) {
             this.reducedMotion = this.motionQuery.matches;
             this.onMotionChange = (event) => {
                 this.reducedMotion = event.matches;
+                if (this.reducedMotion) this.stopAutoScroll();
+                else this.startAutoScroll();
                 this.render(0);
             };
             this.motionQuery.addEventListener?.('change', this.onMotionChange);
@@ -191,6 +197,7 @@ export default function rackRack(items = [], labels = {}) {
 
             this.lastTime = performance.now();
             this.rafId = requestAnimationFrame((now) => this.tick(now));
+            this.startAutoScroll();
         },
 
         destroy() {
@@ -199,8 +206,47 @@ export default function rackRack(items = [], labels = {}) {
             this.motionQuery?.removeEventListener?.('change', this.onMotionChange);
             clearTimeout(this.wheelTimer);
             clearTimeout(this.hoverTimer);
+            this.stopAutoScroll();
             for (const key of Object.keys(this.wipeTimers)) clearTimeout(this.wipeTimers[key]);
             document.body.classList.remove('rack-lock');
+        },
+
+        // ---- Slow auto-scroll (pauses on hover, drag, focus, spotlight) ---
+
+        startAutoScroll(delay = AUTO_SCROLL_MS) {
+            this.stopAutoScroll();
+            if (this.reducedMotion || this.items.length < 2) return;
+            this.autoTimer = setTimeout(() => {
+                this.autoTimer = null;
+                if (this.spotlight || this.drag || this.hoveringStage || document.hidden || this.reducedMotion) {
+                    this.startAutoScroll(1200);
+                    return;
+                }
+                const last = this.items.length - 1;
+                if (this.activeIndex >= last) this.autoDir = -1;
+                else if (this.activeIndex <= 0) this.autoDir = 1;
+                this.goTo(this.activeIndex + this.autoDir);
+                this.startAutoScroll(AUTO_SCROLL_MS);
+            }, delay);
+        },
+
+        stopAutoScroll() {
+            if (this.autoTimer) {
+                clearTimeout(this.autoTimer);
+                this.autoTimer = null;
+            }
+        },
+
+        onStageEnter(event) {
+            if (event.pointerType && event.pointerType !== 'mouse') return;
+            this.hoveringStage = true;
+            this.stopAutoScroll();
+        },
+
+        onStageLeave(event) {
+            if (event.pointerType && event.pointerType !== 'mouse') return;
+            this.hoveringStage = false;
+            this.startAutoScroll(2200);
         },
 
         // ---- Derived data -------------------------------------------------
@@ -955,6 +1001,7 @@ export default function rackRack(items = [], labels = {}) {
             this.spotlight = true;
             this.hoverIndex = null;
             clearTimeout(this.hoverTimer);
+            this.stopAutoScroll();
             document.body.classList.add('rack-lock');
             this.preloadAround();
             this.$nextTick(() => {
@@ -968,6 +1015,7 @@ export default function rackRack(items = [], labels = {}) {
 
             this.spotlight = false;
             document.body.classList.remove('rack-lock');
+            this.startAutoScroll(2800);
             this.$nextTick(() => {
                 const item = this.activeItem;
                 if (item) this.paintItem(item.id, { includeModal: false });
