@@ -22,17 +22,31 @@ const smooth = (value) => {
     return t * t * (3 - 2 * t);
 };
 
-const SPRING_STIFFNESS = 190;
-const SPRING_DAMPING = 24;
+const SPRING_STIFFNESS = 220;
+const SPRING_DAMPING = 25;
 const SPRING_STEP = 0.008;
-const WIPE_MS = 560;
+const WIPE_MS = 520;
 const SIDE_TILT = 56; // degrees of side-profile turn for neighbours
 
-// Hanger geometry (must match the SVG viewBox 300 x 176 in rack-stage.blade.php).
-const HANGER_VIEW_W = 300;
-const HANGER_RAIL_Y = 34; // svg y at the centre of the hook loop, where the rail passes
-const HANGER_APEX_Y = 104; // svg y where the wooden shoulders sit under the ferrule
+// Hanger geometry (must match the compact SVG viewBox 120 x 120 in rack-stage.blade.php).
+const HANGER_VIEW_W = 120;
+const HANGER_RAIL_Y = 14; // svg y at the centre of the hook loop, where the rail passes
+const HANGER_APEX_Y = 78; // svg y where the inner wood neck tucks inside the collar
 const hangerCache = new Map();
+
+/** Pick readable ink colour for a hanging paper tag background hex. */
+function tagInkFor(hex) {
+    const clean = String(hex || '').replace('#', '').trim();
+    const full = clean.length === 3
+        ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2]
+        : clean;
+    if (full.length !== 6 || !/^[0-9a-fA-F]{6}$/.test(full)) return '#201811';
+    const r = parseInt(full.slice(0, 2), 16) / 255;
+    const g = parseInt(full.slice(2, 4), 16) / 255;
+    const b = parseInt(full.slice(4, 6), 16) / 255;
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return luminance > 0.58 ? '#201811' : '#fbf6ec';
+}
 
 /**
  * Measure a 4:5 garment cutout: how wide it is across the shoulders (fraction
@@ -154,6 +168,11 @@ export default function rackRack(items = [], labels = {}) {
                 if (first) this.selectedVariantByItemId[item.id] = first.id;
                 this.sideByItemId[item.id] = 'front';
                 this.shown[item.id] = this.frontUrl(item, first);
+            }
+
+            // Start centered on the middle piece so both sides of the rail are full on first load.
+            if (this.items.length > 2) {
+                this.activeIndex = Math.floor((this.items.length - 1) / 2);
             }
 
             this.measure();
@@ -279,6 +298,10 @@ export default function rackRack(items = [], labels = {}) {
             return item.url + (item.url.includes('?') ? '&' : '?') + 'color=' + encodeURIComponent(color.id);
         },
 
+        tagInk(hex) {
+            return tagInkFor(hex);
+        },
+
         preload(url) {
             if (!url) return;
             const img = new Image();
@@ -317,12 +340,11 @@ export default function rackRack(items = [], labels = {}) {
                 const railRect = rail?.getBoundingClientRect();
                 const railCenter = railRect ? railRect.top - stageRect.top + railRect.height / 2 : 42;
 
-                // The hook is tied to the rail and the wooden neck must land on
-                // the collar. Size the hanger from that gap, then keep it close
-                // to the garment's shoulder width so it never looks oversized.
-                const collarGap = el.offsetTop + card.offsetTop + m.top * ch + 2 - railCenter;
-                let scale = clamp(collarGap / HANGER_DROP, 0.3, 1.15);
-                const w = clamp(scale * HANGER_VIEW_W, 0.42 * cw, 1.02 * cw);
+                // Keep the hook anchored to the rail and the compact wooden neck
+                // hidden strictly behind the collar (zero wings sticking out).
+                const collarGap = el.offsetTop + card.offsetTop + m.top * ch + 14 - railCenter;
+                let scale = clamp(collarGap / HANGER_DROP, 0.38, 1.05);
+                const w = clamp(scale * HANGER_VIEW_W, 0.22 * cw, 0.34 * cw);
                 scale = w / HANGER_VIEW_W;
 
                 const top = railCenter - HANGER_RAIL_Y * scale - el.offsetTop;
@@ -368,10 +390,10 @@ export default function rackRack(items = [], labels = {}) {
                 return;
             }
 
-            const w = clamp(m.frac * 1.1, 0.5, 1.02) * fw;
+            const w = clamp(m.frac * 0.30, 0.18, 0.24) * fw;
             const scale = w / HANGER_VIEW_W;
             const left = flip.offsetLeft + fw / 2 - w / 2;
-            const top = flip.offsetTop + fh * (m.top + 0.008) - HANGER_APEX_Y * scale;
+            const top = flip.offsetTop + fh * (m.top + 0.025) - HANGER_APEX_Y * scale;
             hanger.style.width = w.toFixed(1) + 'px';
             hanger.style.left = left.toFixed(1) + 'px';
             hanger.style.top = top.toFixed(1) + 'px';
@@ -601,8 +623,10 @@ export default function rackRack(items = [], labels = {}) {
             const cardWidth = reference ? reference.offsetWidth : Math.min(width * 0.62, 292);
 
             this.cardWidth = cardWidth || 260;
-            this.spacing = this.cardWidth * 0.58;
-            this.partGap = this.cardWidth * 0.16;
+            // Tight physical boutique cluster: unfocused pieces angle sharply into
+            // side profile and part outward smoothly when the active garment faces forward.
+            this.spacing = this.cardWidth * 0.24;
+            this.partGap = this.cardWidth * 0.40;
 
             if (this.els.length) this.refreshAllHangers();
         },
@@ -624,22 +648,23 @@ export default function rackRack(items = [], labels = {}) {
                 const abs = Math.abs(offset);
                 const sign = offset > 0 ? 1 : -1;
                 const near = smooth(1 - abs); // 1 at the centre, 0 at neighbours
-                const hidden = abs > 4.2;
+                const hidden = abs > 5.5;
 
-                // Even rail packing: every piece keeps its own slot, with a small
-                // extra gap beside the active piece so the centre reads as pulled out.
-                const part = sign * gap * clamp(abs, 0, 1);
+                // Video-style cluster: neighbours hang nearly sideways along the rail
+                // and smoothly part left/right when the active piece turns to face forward.
+                const part = sign * gap * smooth(clamp(abs, 0, 1));
 
                 const x = (offset * spacing + part) * dir;
-                const tiltAbs = abs < 1 ? abs * 30 : Math.min(50, 30 + (abs - 1) * 9);
+                const tiltAbs = abs < 1 ? abs * 74 : Math.min(82, 74 + (abs - 1) * 2.5);
                 const tilt = abs < 0.0001 ? 0 : -dir * sign * tiltAbs;
-                const z = 70 * near - Math.min(abs, 3) * 42;
-                const scale = 1 - Math.min(abs, 2.6) * 0.072;
+                const z = 95 * near - Math.min(abs, 4) * 18;
+                const scale = 1.04 - Math.min(abs, 3.5) * 0.032;
+                const brightness = 0.9 + near * 0.12;
                 const sway = swayOn
-                    ? Math.sin(t * 1.05 + i * 1.9) * 0.75 * (1 - near * 0.9)
-                      + swing * (0.2 + 0.8 * (1 - near * 0.75))
+                    ? Math.sin(t * 1.1 + i * 1.9) * 0.55 * (1 - near * 0.92)
+                      + swing * (0.16 + 0.84 * (1 - near * 0.8))
                     : 0;
-                const opacity = hidden ? 0 : clamp(1 - Math.max(0, abs - 3.1) * 0.7, 0.15, 1);
+                const opacity = hidden ? 0 : clamp(1 - Math.max(0, abs - 4.2) * 0.6, 0.25, 1);
                 el.style.zIndex = String(100 - Math.round(abs * 10));
                 el.style.pointerEvents = hidden ? 'none' : 'auto';
                 el.classList.toggle('is-active', i === this.activeIndex);
@@ -648,7 +673,8 @@ export default function rackRack(items = [], labels = {}) {
                     `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(1)}px) ` +
                     `rotateY(${tilt.toFixed(2)}deg) scale(${scale.toFixed(3)}) rotateZ(${sway.toFixed(2)}deg)`;
                 swingEl.style.opacity = opacity.toFixed(3);
-                swingEl.style.setProperty('--shadow-o', (0.16 + near * 0.16).toFixed(3));
+                swingEl.style.setProperty('--shadow-o', (0.14 + near * 0.18).toFixed(3));
+                swingEl.style.setProperty('--garment-b', brightness.toFixed(3));
 
                 const card = el.querySelector('.rack-card');
                 if (card) {
@@ -726,6 +752,7 @@ export default function rackRack(items = [], labels = {}) {
         onArrow(side, event) {
             if (event?.defaultPrevented) return;
             event?.preventDefault();
+            event?.stopPropagation();
             this.step(side * this.dirSign);
         },
 
@@ -777,9 +804,9 @@ export default function rackRack(items = [], labels = {}) {
             this.hoverTimer = setTimeout(() => {
                 if (this.drag || this.spotlight || this.hoverIndex !== index) return;
                 if (this.suppressClick) return;
-                this.hoverCooldown = performance.now() + 500;
+                this.hoverCooldown = performance.now() + 120;
                 this.goTo(index);
-            }, 210);
+            }, 55);
         },
 
         onItemLeave(index, event) {
@@ -801,9 +828,9 @@ export default function rackRack(items = [], labels = {}) {
             clearTimeout(this.hoverTimer);
             this.hoverTimer = setTimeout(() => {
                 if (this.drag || this.spotlight || this.hoverIndex !== index || this.suppressClick) return;
-                this.hoverCooldown = performance.now() + 500;
+                this.hoverCooldown = performance.now() + 120;
                 this.goTo(index);
-            }, 210);
+            }, 55);
         },
 
         onItemFocus(index) {
