@@ -439,7 +439,8 @@ export default function rackRack(items = [], labels = {}) {
             const w = clamp(m.frac * 0.30, 0.18, 0.24) * fw;
             const scale = w / HANGER_VIEW_W;
             const left = flip.offsetLeft + fw / 2 - w / 2;
-            const top = flip.offsetTop + fh * (m.top + 0.025) - HANGER_APEX_Y * scale;
+            // Seat the long hook stem deep behind the collar so it never floats on any colorway or viewport.
+            const top = flip.offsetTop + fh * (m.top + 0.085) - 108 * scale;
             hanger.style.width = w.toFixed(1) + 'px';
             hanger.style.left = left.toFixed(1) + 'px';
             hanger.style.top = top.toFixed(1) + 'px';

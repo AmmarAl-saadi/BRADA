@@ -260,11 +260,6 @@
                             <div class="rack-spot-hanger" aria-hidden="true">
                                 <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
-                                        <linearGradient id="rack-wood-spot" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#a87446"/>
-                                            <stop offset=".55" stop-color="#764b25"/>
-                                            <stop offset="1" stop-color="#4e2f16"/>
-                                        </linearGradient>
                                         <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
                                             <stop offset="0" stop-color="#d4cfc7"/>
                                             <stop offset=".38" stop-color="#6b665f"/>
@@ -272,10 +267,8 @@
                                             <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
-                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="3.4" stroke-linecap="round"/>
-                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-spot)"/>
-                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-spot)"/>
-                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
+                                    {{-- Clean steel hook stem that runs deep behind the collar so it never floats --}}
+                                    <path d="M60 116 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="3.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
