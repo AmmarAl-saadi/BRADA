@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="eIRpytx8XWnHYDjDE8hVVJIFLJaiKC8Gpv3cNsvE">
+    <meta name="csrf-token" content="FrLCi6Pgi6VkymEvuUf4MzVDw6sRbBrLjwZqUMuN">
     <meta name="theme-color" content="#241a12">
 
     <title>BRADA Amman — Menswear, tailoring and knitwear</title>
@@ -24,7 +24,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&amp;family=Jost:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 
-    <link rel="preload" as="style" href="/BRADA/build/assets/app-BS3cuIB_.css" /><link rel="modulepreload" as="script" href="/BRADA/build/assets/app-D2uQpSji.js" /><link rel="stylesheet" href="/BRADA/build/assets/app-BS3cuIB_.css" /><script type="module" src="/BRADA/build/assets/app-D2uQpSji.js"></script>    <style>:root{--c-primary: #241a12;--c-primary-fg: #f7edda;--c-secondary: #6f5c45;--c-secondary-fg: #ffffff;--c-accent: #b08d57;--c-accent-fg: #241a12;--c-bg: #fbf7ef;--c-text: #241a12;--c-muted: #7a6a58;--c-border: #e3d7c3;--c-canvas: #f4ecdd;--radius: 0px;--font-heading: "Cormorant Garamond", Georgia, serif;--font-body: "Jost", system-ui, sans-serif;--rack-accent: #b08d57;--rack-marquee: #241a12;--rack-studio: #f5efe4;}</style>
+    <link rel="preload" as="style" href="/BRADA/build/assets/app-DUOEZSPB.css" /><link rel="modulepreload" as="script" href="/BRADA/build/assets/app-CTvjhJVp.js" /><link rel="stylesheet" href="/BRADA/build/assets/app-DUOEZSPB.css" /><script type="module" src="/BRADA/build/assets/app-CTvjhJVp.js"></script>    <style>:root{--c-primary: #241a12;--c-primary-fg: #f7edda;--c-secondary: #6f5c45;--c-secondary-fg: #ffffff;--c-accent: #b08d57;--c-accent-fg: #241a12;--c-bg: #fbf7ef;--c-text: #241a12;--c-muted: #7a6a58;--c-border: #e3d7c3;--c-canvas: #f4ecdd;--radius: 0px;--font-heading: "Cormorant Garamond", Georgia, serif;--font-body: "Jost", system-ui, sans-serif;--rack-accent: #b08d57;--rack-marquee: #241a12;--rack-studio: #f5efe4;}</style>
     
     
     
@@ -286,6 +286,8 @@
                  @pointermove="onPointerMove($event)"
                  @pointerup="onPointerUp($event)"
                  @pointercancel="onPointerUp($event)"
+                 @pointerenter="onStageEnter($event)"
+                 @pointerleave="onStageLeave($event)"
                  @wheel="onWheel($event)">
 
                 
@@ -298,32 +300,26 @@
                                                         <article class="rack-item" data-rack-index="0">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-0" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-0" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
                                     
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-0)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-0)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-0)"/>
                                     
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-0)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-0)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-0)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -347,82 +343,31 @@
                                     </span>
                                 </span>
                             </button>
-
-                                                            <div class="rack-tags" :class="activeIndex === 0 ? 'is-on' : ''" role="group" aria-label="Colour">
-                                                                            <button type="button"
-                                                class="rack-tag is-selected"
-                                                data-no-drag
-                                                style="--tag-color: #f5f2eb; --tag-ink: #201811; --drop: 10px;"
-                                                @click.stop="selectColor(1, 1)"
-                                                :class="String(selectedVariantByItemId[1]) === '1' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[1]) === '1' ? 'true' : 'false'"
-                                                aria-label="Ivory colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">IVORY</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #1a1a1a; --tag-ink: #fbf6ec; --drop: 26px;"
-                                                @click.stop="selectColor(1, 2)"
-                                                :class="String(selectedVariantByItemId[1]) === '2' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[1]) === '2' ? 'true' : 'false'"
-                                                aria-label="Black colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">BLACK</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #c19a6b; --tag-ink: #201811; --drop: 42px;"
-                                                @click.stop="selectColor(1, 3)"
-                                                :class="String(selectedVariantByItemId[1]) === '3' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[1]) === '3' ? 'true' : 'false'"
-                                                aria-label="Camel colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">CAMEL</span>
-                                            </span>
-                                        </button>
-                                                                    </div>
-                                                    </div>
+                        </div>
                     </article>
                                                         <article class="rack-item" data-rack-index="1">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-1" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-1" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
                                     
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-1)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-1)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-1)"/>
                                     
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-1)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-1)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-1)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -446,82 +391,31 @@
                                     </span>
                                 </span>
                             </button>
-
-                                                            <div class="rack-tags" :class="activeIndex === 1 ? 'is-on' : ''" role="group" aria-label="Colour">
-                                                                            <button type="button"
-                                                class="rack-tag is-selected"
-                                                data-no-drag
-                                                style="--tag-color: #1a1a1a; --tag-ink: #fbf6ec; --drop: 10px;"
-                                                @click.stop="selectColor(2, 2)"
-                                                :class="String(selectedVariantByItemId[2]) === '2' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[2]) === '2' ? 'true' : 'false'"
-                                                aria-label="Black colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">BLACK</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #c19a6b; --tag-ink: #201811; --drop: 26px;"
-                                                @click.stop="selectColor(2, 3)"
-                                                :class="String(selectedVariantByItemId[2]) === '3' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[2]) === '3' ? 'true' : 'false'"
-                                                aria-label="Camel colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">CAMEL</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #6b7355; --tag-ink: #fbf6ec; --drop: 42px;"
-                                                @click.stop="selectColor(2, 4)"
-                                                :class="String(selectedVariantByItemId[2]) === '4' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[2]) === '4' ? 'true' : 'false'"
-                                                aria-label="Olive colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">OLIVE</span>
-                                            </span>
-                                        </button>
-                                                                    </div>
-                                                    </div>
+                        </div>
                     </article>
                                                         <article class="rack-item" data-rack-index="2">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-2" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-2" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
                                     
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-2)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-2)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-2)"/>
                                     
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-2)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-2)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-2)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -545,82 +439,31 @@
                                     </span>
                                 </span>
                             </button>
-
-                                                            <div class="rack-tags" :class="activeIndex === 2 ? 'is-on' : ''" role="group" aria-label="Colour">
-                                                                            <button type="button"
-                                                class="rack-tag is-selected"
-                                                data-no-drag
-                                                style="--tag-color: #c19a6b; --tag-ink: #201811; --drop: 10px;"
-                                                @click.stop="selectColor(41, 3)"
-                                                :class="String(selectedVariantByItemId[41]) === '3' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[41]) === '3' ? 'true' : 'false'"
-                                                aria-label="Camel colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">CAMEL</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #6b7355; --tag-ink: #fbf6ec; --drop: 26px;"
-                                                @click.stop="selectColor(41, 4)"
-                                                :class="String(selectedVariantByItemId[41]) === '4' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[41]) === '4' ? 'true' : 'false'"
-                                                aria-label="Olive colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">OLIVE</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #22304a; --tag-ink: #fbf6ec; --drop: 42px;"
-                                                @click.stop="selectColor(41, 5)"
-                                                :class="String(selectedVariantByItemId[41]) === '5' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[41]) === '5' ? 'true' : 'false'"
-                                                aria-label="Navy colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">NAVY</span>
-                                            </span>
-                                        </button>
-                                                                    </div>
-                                                    </div>
+                        </div>
                     </article>
                                                         <article class="rack-item" data-rack-index="3">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-3" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-3" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
                                     
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-3)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-3)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-3)"/>
                                     
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-3)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-3)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-3)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -644,82 +487,31 @@
                                     </span>
                                 </span>
                             </button>
-
-                                                            <div class="rack-tags" :class="activeIndex === 3 ? 'is-on' : ''" role="group" aria-label="Colour">
-                                                                            <button type="button"
-                                                class="rack-tag is-selected"
-                                                data-no-drag
-                                                style="--tag-color: #c19a6b; --tag-ink: #201811; --drop: 10px;"
-                                                @click.stop="selectColor(3, 3)"
-                                                :class="String(selectedVariantByItemId[3]) === '3' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[3]) === '3' ? 'true' : 'false'"
-                                                aria-label="Camel colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">CAMEL</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #6b7355; --tag-ink: #fbf6ec; --drop: 26px;"
-                                                @click.stop="selectColor(3, 4)"
-                                                :class="String(selectedVariantByItemId[3]) === '4' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[3]) === '4' ? 'true' : 'false'"
-                                                aria-label="Olive colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">OLIVE</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #22304a; --tag-ink: #fbf6ec; --drop: 42px;"
-                                                @click.stop="selectColor(3, 5)"
-                                                :class="String(selectedVariantByItemId[3]) === '5' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[3]) === '5' ? 'true' : 'false'"
-                                                aria-label="Navy colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">NAVY</span>
-                                            </span>
-                                        </button>
-                                                                    </div>
-                                                    </div>
+                        </div>
                     </article>
                                                         <article class="rack-item" data-rack-index="4">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-4" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-4" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
                                     
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-4)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-4)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-4)"/>
                                     
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-4)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-4)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-4)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -743,82 +535,31 @@
                                     </span>
                                 </span>
                             </button>
-
-                                                            <div class="rack-tags" :class="activeIndex === 4 ? 'is-on' : ''" role="group" aria-label="Colour">
-                                                                            <button type="button"
-                                                class="rack-tag is-selected"
-                                                data-no-drag
-                                                style="--tag-color: #6b7355; --tag-ink: #fbf6ec; --drop: 10px;"
-                                                @click.stop="selectColor(4, 4)"
-                                                :class="String(selectedVariantByItemId[4]) === '4' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[4]) === '4' ? 'true' : 'false'"
-                                                aria-label="Olive colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">OLIVE</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #22304a; --tag-ink: #fbf6ec; --drop: 26px;"
-                                                @click.stop="selectColor(4, 5)"
-                                                :class="String(selectedVariantByItemId[4]) === '5' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[4]) === '5' ? 'true' : 'false'"
-                                                aria-label="Navy colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">NAVY</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #b5583f; --tag-ink: #fbf6ec; --drop: 42px;"
-                                                @click.stop="selectColor(4, 6)"
-                                                :class="String(selectedVariantByItemId[4]) === '6' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[4]) === '6' ? 'true' : 'false'"
-                                                aria-label="Terracotta colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">TERRACOTTA</span>
-                                            </span>
-                                        </button>
-                                                                    </div>
-                                                    </div>
+                        </div>
                     </article>
                                                         <article class="rack-item" data-rack-index="5">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-5" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-5" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
                                     
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-5)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-5)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-5)"/>
                                     
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-5)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-5)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-5)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -842,82 +583,31 @@
                                     </span>
                                 </span>
                             </button>
-
-                                                            <div class="rack-tags" :class="activeIndex === 5 ? 'is-on' : ''" role="group" aria-label="Colour">
-                                                                            <button type="button"
-                                                class="rack-tag is-selected"
-                                                data-no-drag
-                                                style="--tag-color: #f5f2eb; --tag-ink: #201811; --drop: 10px;"
-                                                @click.stop="selectColor(5, 1)"
-                                                :class="String(selectedVariantByItemId[5]) === '1' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[5]) === '1' ? 'true' : 'false'"
-                                                aria-label="Ivory colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">IVORY</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #1a1a1a; --tag-ink: #fbf6ec; --drop: 26px;"
-                                                @click.stop="selectColor(5, 2)"
-                                                :class="String(selectedVariantByItemId[5]) === '2' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[5]) === '2' ? 'true' : 'false'"
-                                                aria-label="Black colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">BLACK</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #c19a6b; --tag-ink: #201811; --drop: 42px;"
-                                                @click.stop="selectColor(5, 3)"
-                                                :class="String(selectedVariantByItemId[5]) === '3' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[5]) === '3' ? 'true' : 'false'"
-                                                aria-label="Camel colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">CAMEL</span>
-                                            </span>
-                                        </button>
-                                                                    </div>
-                                                    </div>
+                        </div>
                     </article>
                                                         <article class="rack-item" data-rack-index="6">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-6" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-6" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
                                     
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-6)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-6)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-6)"/>
                                     
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-6)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-6)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-6)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -941,82 +631,31 @@
                                     </span>
                                 </span>
                             </button>
-
-                                                            <div class="rack-tags" :class="activeIndex === 6 ? 'is-on' : ''" role="group" aria-label="Colour">
-                                                                            <button type="button"
-                                                class="rack-tag is-selected"
-                                                data-no-drag
-                                                style="--tag-color: #1a1a1a; --tag-ink: #fbf6ec; --drop: 10px;"
-                                                @click.stop="selectColor(6, 2)"
-                                                :class="String(selectedVariantByItemId[6]) === '2' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[6]) === '2' ? 'true' : 'false'"
-                                                aria-label="Black colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">BLACK</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #c19a6b; --tag-ink: #201811; --drop: 26px;"
-                                                @click.stop="selectColor(6, 3)"
-                                                :class="String(selectedVariantByItemId[6]) === '3' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[6]) === '3' ? 'true' : 'false'"
-                                                aria-label="Camel colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">CAMEL</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #6b7355; --tag-ink: #fbf6ec; --drop: 42px;"
-                                                @click.stop="selectColor(6, 4)"
-                                                :class="String(selectedVariantByItemId[6]) === '4' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[6]) === '4' ? 'true' : 'false'"
-                                                aria-label="Olive colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">OLIVE</span>
-                                            </span>
-                                        </button>
-                                                                    </div>
-                                                    </div>
+                        </div>
                     </article>
                                                         <article class="rack-item" data-rack-index="7">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-7" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-7" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
                                     
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-7)" stroke-width="7" stroke-linecap="round"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-7)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-7)"/>
                                     
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-7)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-7)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-7)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -1040,57 +679,15 @@
                                     </span>
                                 </span>
                             </button>
-
-                                                            <div class="rack-tags" :class="activeIndex === 7 ? 'is-on' : ''" role="group" aria-label="Colour">
-                                                                            <button type="button"
-                                                class="rack-tag is-selected"
-                                                data-no-drag
-                                                style="--tag-color: #c19a6b; --tag-ink: #201811; --drop: 10px;"
-                                                @click.stop="selectColor(7, 3)"
-                                                :class="String(selectedVariantByItemId[7]) === '3' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[7]) === '3' ? 'true' : 'false'"
-                                                aria-label="Camel colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">CAMEL</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #6b7355; --tag-ink: #fbf6ec; --drop: 26px;"
-                                                @click.stop="selectColor(7, 4)"
-                                                :class="String(selectedVariantByItemId[7]) === '4' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[7]) === '4' ? 'true' : 'false'"
-                                                aria-label="Olive colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">OLIVE</span>
-                                            </span>
-                                        </button>
-                                                                            <button type="button"
-                                                class="rack-tag "
-                                                data-no-drag
-                                                style="--tag-color: #22304a; --tag-ink: #fbf6ec; --drop: 42px;"
-                                                @click.stop="selectColor(7, 5)"
-                                                :class="String(selectedVariantByItemId[7]) === '5' ? 'is-selected' : ''"
-                                                :aria-pressed="String(selectedVariantByItemId[7]) === '5' ? 'true' : 'false'"
-                                                aria-label="Navy colourway">
-                                            <span class="rack-tag-string" aria-hidden="true"></span>
-                                            <span class="rack-tag-paper">
-                                                <span class="rack-tag-hole" aria-hidden="true"></span>
-                                                <span class="rack-tag-text">NAVY</span>
-                                            </span>
-                                        </button>
-                                                                    </div>
-                                                    </div>
+                        </div>
                     </article>
                 
                 
+                <div class="rack-floor-shadow" aria-hidden="true"></div>
+
+                
                 <button type="button" class="rack-arrow rack-arrow--left" data-no-drag
-                        @click="onArrow(-1, $event)"
+                        @click.stop="onArrow(-1, $event)"
                         :disabled="!canPrev"
                         aria-label="Previous piece">
                     <svg class="shrink-0" width="20" height="20"
@@ -1100,7 +697,7 @@
 </svg>
                 </button>
                 <button type="button" class="rack-arrow rack-arrow--right" data-no-drag
-                        @click="onArrow(1, $event)"
+                        @click.stop="onArrow(1, $event)"
                         :disabled="!canNext"
                         aria-label="Next piece">
                     <svg class="shrink-0" width="20" height="20"
@@ -1114,35 +711,22 @@
                 <div class="rack-readout" aria-live="polite">
                     <template x-for="item in [activeItem]" :key="item ? item.id : 'empty'">
                         <div class="rack-readout-inner">
-                            <p class="rack-readout-title" x-text="item ? item.title : ''"></p>
-                            <p class="rack-readout-meta">
-                                <span x-show="item && colorFor(item)" x-text="item && colorFor(item) ? colorFor(item).name : ''"></span>
-                                <span class="rack-readout-dot" x-show="item && colorFor(item) && colorFor(item).name" aria-hidden="true"></span>
-                                <span x-text="item ? priceFor(item) : ''"></span>
+                            <p class="rack-readout-line">
+                                <span x-text="item ? item.title : ''"></span>
+                                <template x-if="item && colorFor(item) && colorFor(item).name">
+                                    <span> &mdash; <span x-text="colorFor(item).name"></span></span>
+                                </template>
                             </p>
                             <div class="rack-readout-actions">
-                                <div class="rack-seg rack-seg--rail" x-show="hasBack(activeItem)" role="group" aria-label="Garment side">
-                                    <span class="rack-seg-thumb" :class="activeItem && sideFor(activeItem.id) === 'back' ? 'is-back' : ''" aria-hidden="true"></span>
-                                    <button type="button" data-no-drag @click.stop="activeItem && setSide(activeItem.id, 'front')"
-                                            :class="activeItem && sideFor(activeItem.id) === 'front' ? 'is-on' : ''"
-                                            :aria-pressed="activeItem && sideFor(activeItem.id) === 'front' ? 'true' : 'false'">
-                                        Front
-                                    </button>
-                                    <button type="button" data-no-drag @click.stop="activeItem && setSide(activeItem.id, 'back')"
-                                            :class="activeItem && sideFor(activeItem.id) === 'back' ? 'is-on' : ''"
-                                            :aria-pressed="activeItem && sideFor(activeItem.id) === 'back' ? 'true' : 'false'">
-                                        Back
-                                    </button>
-                                </div>
-                                <a class="rack-cta" data-no-drag :href="productUrl(activeItem)" @click.stop>
+                                <button type="button" class="rack-cta" data-no-drag @click.stop="openSpotlight()">
                                     <span x-text="labels.see"></span>
-                                </a>
+                                </button>
                             </div>
                         </div>
                     </template>
                 </div>
 
-                <p class="rack-counter" dir="ltr" x-text="counterText">01 / 08</p>
+                <p class="rack-counter" dir="ltr" x-text="counterText">04 / 08</p>
             </div>
 
             
@@ -1171,13 +755,13 @@
                     <div class="rack-spot-backdrop" @click="closeSpotlight()" aria-hidden="true"></div>
 
                     <div :id="uid + '-spot'" tabindex="-1" class="rack-spot-ui">
-                        <button type="button" class="rack-spot-close" @click="closeSpotlight()" aria-label="Close quick view">
+                        <button type="button" class="rack-spot-close" @click.stop="closeSpotlight()" aria-label="Close quick view">
                             <span>Close</span>
                             <span aria-hidden="true">&times;</span>
                         </button>
 
                         <button type="button" class="rack-spot-arrow rack-spot-arrow--left"
-                                @click="onArrow(-1, $event)"
+                                @click.stop="onArrow(-1, $event)"
                                 :disabled="!canPrev"
                                 aria-label="Previous piece">
                             <svg class="shrink-0" width="22" height="22"
@@ -1187,7 +771,7 @@
 </svg>
                         </button>
                         <button type="button" class="rack-spot-arrow rack-spot-arrow--right"
-                                @click="onArrow(1, $event)"
+                                @click.stop="onArrow(1, $event)"
                                 :disabled="!canNext"
                                 aria-label="Next piece">
                             <svg class="shrink-0" width="22" height="22"
@@ -1199,29 +783,24 @@
 
                         <div class="rack-spot-media">
                             <div class="rack-spot-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 300 176" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-spot" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#f0d5ae"/>
-                                            <stop offset=".28" stop-color="#d3a774"/>
-                                            <stop offset=".64" stop-color="#ad7e4c"/>
-                                            <stop offset="1" stop-color="#7d5730"/>
+                                            <stop offset="0" stop-color="#a87446"/>
+                                            <stop offset=".55" stop-color="#764b25"/>
+                                            <stop offset="1" stop-color="#4e2f16"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#ffffff"/>
-                                            <stop offset=".3" stop-color="#b9b5ae"/>
-                                            <stop offset=".55" stop-color="#f4f2ee"/>
-                                            <stop offset=".8" stop-color="#807c75"/>
-                                            <stop offset="1" stop-color="#4f4b46"/>
+                                            <stop offset="0" stop-color="#d4cfc7"/>
+                                            <stop offset=".38" stop-color="#6b665f"/>
+                                            <stop offset=".68" stop-color="#b8b3ab"/>
+                                            <stop offset="1" stop-color="#35312d"/>
                                         </linearGradient>
                                     </defs>
-                                    <path d="M150 104 V54 C150 42 150 36 150 30 C150 15 160 8 172 8 C185 8 194 17 194 30 C194 42 186 50 174 50 C168 50 163 47 160 43" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="7" stroke-linecap="round"/>
-                                    <path d="M150 104 C130 104 108 108 88 114 C60 122 32 134 14 146 C2 153 6 165 19 162 C50 154 88 142 122 135 C134 132 143 131 150 131 C157 131 166 132 178 135 C212 142 250 154 281 162 C294 165 298 153 286 146 C268 134 240 122 212 114 C192 108 170 104 150 104 Z" fill="url(#rack-wood-spot)"/>
-                                    <path d="M147 107.5 C129 107.5 109 111.5 89 117.5 C63 125 37 136 20 147" fill="none" stroke="rgba(255,247,232,.55)" stroke-width="2.4" stroke-linecap="round"/>
-                                    <path d="M22 158.5 C54 151 92 139.5 126 132.5" fill="none" stroke="rgba(60,34,12,.35)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M278 158.5 C246 151 208 139.5 174 132.5" fill="none" stroke="rgba(60,34,12,.28)" stroke-width="2.2" stroke-linecap="round"/>
-                                    <rect x="140" y="96" width="20" height="13" rx="4" fill="url(#rack-chrome-spot)"/>
-                                    <rect x="140" y="101.4" width="20" height="2" rx="1" fill="rgba(40,30,20,.4)"/>
+                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="3.4" stroke-linecap="round"/>
+                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-spot)"/>
+                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-spot)"/>
+                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -1234,6 +813,29 @@
                                     <img class="rack-img" data-layer="base" alt="" aria-hidden="true" draggable="false">
                                     <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">
                                 </span>
+                            </div>
+
+                            
+                            <div class="rack-spot-tags"
+                                 x-show="activeItem && activeItem.colors.length > 1"
+                                 role="group"
+                                 aria-label="Colour">
+                                <template x-for="(color, cIndex) in (activeItem ? activeItem.colors : [])"
+                                          :key="(activeItem ? activeItem.id : '') + '-tag-' + color.id">
+                                    <button type="button"
+                                            class="rack-tag"
+                                            :class="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'is-selected' : ''"
+                                            :style="`--tag-color: ${color.hex || '#d9cfc0'}; --tag-ink: ${tagInk(color.hex)}; --drop: ${72 + (cIndex % 3) * 24}px;`"
+                                            @click.stop="selectColor(activeItem.id, color.id)"
+                                            :aria-pressed="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'true' : 'false'"
+                                            :aria-label="color.name">
+                                        <span class="rack-tag-string" aria-hidden="true"></span>
+                                        <span class="rack-tag-paper">
+                                            <span class="rack-tag-hole" aria-hidden="true"></span>
+                                            <span class="rack-tag-text" x-text="(color.name || '').toUpperCase()"></span>
+                                        </span>
+                                    </button>
+                                </template>
                             </div>
                         </div>
 
@@ -1249,20 +851,8 @@
                                 </p>
                             </div>
 
-                            <div class="rack-spot-controls">
-                                <div class="rack-spot-swatches" x-show="activeItem && activeItem.colors.length > 1"
-                                     role="group" aria-label="Colour">
-                                    <template x-for="color in (activeItem ? activeItem.colors : [])" :key="(activeItem ? activeItem.id : '') + '-' + color.id">
-                                        <button type="button" class="rack-swatch"
-                                                @click="selectColor(activeItem.id, color.id)"
-                                                :class="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'is-on' : ''"
-                                                :style="'--sw: ' + (color.hex || '#ccc')"
-                                                :aria-label="color.name"
-                                                :aria-pressed="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'true' : 'false'"></button>
-                                    </template>
-                                </div>
-
-                                <div class="rack-seg" x-show="hasBack(activeItem)" role="group" aria-label="Garment side">
+                            <div class="rack-spot-controls" x-show="hasBack(activeItem)">
+                                <div class="rack-seg" role="group" aria-label="Garment side">
                                     <span class="rack-seg-thumb" :class="activeItem && sideFor(activeItem.id) === 'back' ? 'is-back' : ''" aria-hidden="true"></span>
                                     <button type="button" @click="activeItem && setSide(activeItem.id, 'front')"
                                             :class="activeItem && sideFor(activeItem.id) === 'front' ? 'is-on' : ''"
@@ -2362,7 +1952,7 @@
             <p class="mt-3 max-w-md text-sm leading-relaxed text-[#a8947a]">Early access, styling notes and private sales</p>
         </div>
         <form method="POST" action="/BRADA/newsletter" class="flex flex-col gap-3 sm:flex-row">
-            <input type="hidden" name="_token" value="eIRpytx8XWnHYDjDE8hVVJIFLJaiKC8Gpv3cNsvE" autocomplete="off">            <input type="email" name="email" required placeholder="Your email address"
+            <input type="hidden" name="_token" value="FrLCi6Pgi6VkymEvuUf4MzVDw6sRbBrLjwZqUMuN" autocomplete="off">            <input type="email" name="email" required placeholder="Your email address"
                    aria-label="Your email address"
                    class="min-w-0 flex-1 border border-[#4c3b2b] bg-[#180f09] px-4 py-3 text-sm text-[#efe4d1] placeholder:text-[#8a7a63] focus:border-accent focus:ring-1 focus:ring-accent">
             <button type="submit" class="shrink-0 bg-accent px-7 py-3 text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-accent-fg transition hover:bg-[#c9a26a]">Subscribe</button>
@@ -2430,7 +2020,7 @@
             <p class="eyebrow mb-5">Join the list</p>
             <p class="text-sm leading-relaxed text-[#a8947a]">Early access to new pieces, styling notes and private sales.</p>
             <form method="POST" action="/BRADA/newsletter" class="mt-5 flex gap-2">
-                <input type="hidden" name="_token" value="eIRpytx8XWnHYDjDE8hVVJIFLJaiKC8Gpv3cNsvE" autocomplete="off">                <input type="email" name="email" required placeholder="Your email address"
+                <input type="hidden" name="_token" value="FrLCi6Pgi6VkymEvuUf4MzVDw6sRbBrLjwZqUMuN" autocomplete="off">                <input type="email" name="email" required placeholder="Your email address"
                        aria-label="Your email address"
                        class="min-w-0 flex-1 border border-[#4c3b2b] bg-[#180f09] px-3 py-2.5 text-sm text-[#efe4d1] placeholder:text-[#8a7a63] focus:border-accent focus:ring-1 focus:ring-accent">
                 <button type="submit" class="shrink-0 bg-accent px-4 py-2.5 text-[0.76rem] font-semibold uppercase tracking-[0.12em] text-accent-fg transition hover:bg-[#c9a26a]">Subscribe</button>
