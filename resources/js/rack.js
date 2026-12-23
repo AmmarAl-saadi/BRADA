@@ -642,11 +642,14 @@ export default function rackRack(items = [], labels = {}) {
 
             this.selectedVariantByItemId[itemId] = color.id;
 
-            // A colourway without a back image drops back to the front view.
-            if (!this.backUrl(item, color)) this.sideByItemId[itemId] = 'front';
-
+            // A colourway without a back image drops immediately back to the front view.
             const front = this.frontUrl(item, color);
             const back = this.backUrl(item, color);
+            if (!back && this.sideByItemId[itemId] === 'back') {
+                this.sideByItemId[itemId] = 'front';
+                this.syncFlip(itemId);
+            }
+
             this.shown[itemId] = front;
             this.switchImages(itemId, { front, back, animate: true });
         },

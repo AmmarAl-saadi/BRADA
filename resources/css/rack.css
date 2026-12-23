@@ -943,7 +943,15 @@ body.rack-lock {
 /* ---- Narrow screens ---------------------------------------------- */
 @media (max-width: 640px) {
     .rack-stage.is-ready {
-        perspective-origin: 50% 24%;
+        --rack-card: min(62vw, 250px);
+        height: clamp(27.5rem, 68vh, 33rem);
+        perspective-origin: 50% 30%;
+    }
+
+    .rack-rail {
+        top: 4.5rem;
+        left: 4%;
+        right: 4%;
     }
 
     .rack-card {
@@ -951,13 +959,19 @@ body.rack-lock {
     }
 
     .rack-stage.is-ready .rack-item {
-        top: 3.5rem;
+        top: 6.2rem;
+    }
+
+    .rack-floor-shadow {
+        bottom: 5.2rem;
+        width: 78vw;
+        height: 1.8rem;
     }
 
     .rack-spot-tags {
-        top: 0.4rem;
+        top: 1.1rem;
         inset-inline-start: auto;
-        inset-inline-end: 0.2rem;
+        inset-inline-end: 0.55rem;
         gap: 0.35rem;
     }
 
@@ -977,11 +991,12 @@ body.rack-lock {
     }
 
     .rack-arrow {
-        top: 0.35rem;
-        width: 2.15rem;
-        height: 2.15rem;
+        top: 0.75rem;
+        width: 2.35rem;
+        height: 2.35rem;
         transform: none;
-        background: rgba(255, 255, 255, 0.72);
+        opacity: 0.72;
+        background: rgba(255, 255, 255, 0.78);
     }
 
     .rack-arrow--left {
@@ -993,12 +1008,12 @@ body.rack-lock {
     }
 
     .rack-readout {
-        bottom: 0.65rem;
-        min-height: 5.4rem;
+        bottom: 0.85rem;
+        min-height: 4.1rem;
     }
 
     .rack-counter {
-        top: 0.75rem;
+        top: 1.15rem;
         bottom: auto;
         inset-inline-start: auto;
         left: 50%;
@@ -1016,26 +1031,35 @@ body.rack-lock {
     }
 
     .rack-spot-ui {
-        padding: 3.4rem 3rem 1rem;
+        width: 100%;
+        box-sizing: border-box;
+        justify-items: center;
+        padding: 4.2rem 1.25rem 1.25rem;
+    }
+
+    .rack-spot-media,
+    .rack-spot-bar {
+        width: 100%;
     }
 
     .rack-spot-arrow {
-        top: 36%;
-        width: 2.6rem;
-        height: 2.6rem;
+        top: 40%;
+        width: 2.5rem;
+        height: 2.5rem;
     }
 
     .rack-spot-arrow--left {
-        left: 0.35rem;
+        left: 0.5rem;
     }
 
     .rack-spot-arrow--right {
-        right: 0.35rem;
+        right: 0.5rem;
     }
 
     .rack-spot-flip {
-        height: min(100%, 52vh);
-        margin-top: 1.8rem;
+        height: min(100%, 48vh);
+        max-width: 72vw;
+        margin-top: 1.6rem;
     }
 
     .rack-spot-bar {
@@ -1048,8 +1072,10 @@ body.rack-lock {
     }
 
     .rack-spot-close {
-        top: 0.8rem;
-        inset-inline-end: 0.9rem;
+        top: 0.6rem;
+        inset-inline-end: 0.75rem;
+        min-height: 44px;
+        padding: 0.5rem 0.6rem;
     }
 }
 
