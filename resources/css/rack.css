@@ -87,6 +87,13 @@
     pointer-events: none;
 }
 
+@media (max-width: 1180px) {
+    .rack-rail {
+        left: 4%;
+        right: 4%;
+    }
+}
+
 .rack-rail-pipe {
     position: absolute;
     inset: 0;

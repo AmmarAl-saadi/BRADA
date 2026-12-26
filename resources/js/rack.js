@@ -53,6 +53,7 @@ export default function rackRack(items = [], labels = {}) {
         clock: 0,
         dirSign: 1,
         stageW: 1200,
+        railW: 840,
         cardW: 260,
         isMobile: false,
         reducedMotion: false,
@@ -411,6 +412,8 @@ export default function rackRack(items = [], labels = {}) {
         measure() {
             const stage = this.$refs.stage;
             this.stageW = stage ? stage.clientWidth || 1200 : 1200;
+            const railEl = stage?.querySelector('.rack-rail');
+            this.railW = railEl ? railEl.offsetWidth || this.stageW * 0.72 : this.stageW * 0.72;
             this.isMobile = this.stageW < 768;
             const reference = this.els[0]?.querySelector('.rack-card');
             this.cardW = reference ? reference.offsetWidth || 260 : 260;
@@ -423,37 +426,52 @@ export default function rackRack(items = [], labels = {}) {
             const mid = (n - 1) / 2;
             const open = this.openIndex;
 
-            // Tight shoulder-to-shoulder packed width so even outer garments #0 & #6 stay comfortably inside the frame
-            const railAvail = Math.min(this.stageW * 0.66, 840);
-            const baseStep = clamp(railAvail / Math.max(n + 2.2, 7.2), 56, 76);
-            const openExtra = clamp(this.cardW * 0.39, 90, 118);
+            // Measure exact inner clearance between the two chrome end brackets so no hook can ever hang off the rail
+            const safeHalf = Math.max(140, this.railW / 2 - 28);
+            const hasOpen = open !== null && open >= 0 && open < n;
 
-            let x = (i - mid) * baseStep;
-            let rot = 64; // lush 3/4 side profile facing gently inward
-            let z = -10;
+            // Reserve comfortable width for the opened front-facing garment (clamped to rail width on narrow tablets)
+            const rawOpenExtra = clamp(this.cardW * 0.39, 76, 118);
+            const maxOpenExtra = Math.max(36, safeHalf * 0.34);
+            const openExtra = hasOpen ? Math.min(rawOpenExtra, maxOpenExtra) : 0;
+
+            // Pack resting garments strictly inside the remaining inner rail span
+            const availForSteps = hasOpen ? Math.max(80, safeHalf * 2 - openExtra * 2) : safeHalf * 2;
+            const maxStepByRail = n > 1 ? availForSteps / (n - 1) : 76;
+            const baseStep = clamp(maxStepByRail, 28, 76);
+
+            // Compute raw slot position for any index `k`
+            const rawX = (k) => {
+                let x = (k - mid) * baseStep;
+                if (hasOpen && k !== open) {
+                    x += (k < open ? -1 : 1) * openExtra;
+                }
+                return x;
+            };
+
+            // Center-shift the cluster when an edge garment opens, guaranteeing [minX, maxX] ⊆ [-safeHalf, +safeHalf]
+            const minRaw = rawX(0);
+            const maxRaw = rawX(n - 1);
+            let groupShift = hasOpen ? (mid - open) * (baseStep * 0.22) : 0;
+            if (minRaw + groupShift < -safeHalf) groupShift = -safeHalf - minRaw;
+            if (maxRaw + groupShift > safeHalf) groupShift = safeHalf - maxRaw;
+
+            const x = clamp(rawX(i) + groupShift, -safeHalf, safeHalf);
+            let rot = 62;
+            let z = 0;
             let s = 0.96;
 
-            if (open !== null && open >= 0 && open < n) {
+            if (hasOpen) {
                 if (i === open) {
-                    // Gently shift the whole group slightly so outer #0 and #6 stay completely unoccluded
-                    const edgeComp = (mid - open) * (baseStep * 0.22);
-                    x += edgeComp;
                     rot = 0;
                     z = 85;
                     s = 1.04;
                 } else {
-                    const edgeComp = (mid - open) * (baseStep * 0.22);
                     const side = i < open ? -1 : 1;
-                    x += edgeComp + side * openExtra;
                     rot = side < 0 ? 64 : -64;
                     z = -18;
                     s = 0.95;
                 }
-            } else {
-                // Resting state: every garment angled cleanly in uniform 3/4 profile (like video frame_009!)
-                rot = 62;
-                z = 0;
-                s = 0.96;
             }
 
             return { x: x * dir, rot: rot * dir, z, s };
