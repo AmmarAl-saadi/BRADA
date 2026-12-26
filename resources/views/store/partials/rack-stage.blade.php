@@ -128,20 +128,14 @@
                             <div class="rack-hanger" aria-hidden="true">
                                 <svg viewBox="0 0 80 56" focusable="false" aria-hidden="true">
                                     <defs>
-                                        <linearGradient id="rack-wood-{{ $index }}" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#8b4d2a"/>
-                                            <stop offset="1" stop-color="#4e2612"/>
-                                        </linearGradient>
                                         <linearGradient id="rack-chrome-{{ $index }}" x1="0" y1="0" x2="1" y2="1">
                                             <stop offset="0" stop-color="#d4cfc7"/>
                                             <stop offset=".45" stop-color="#6b665f"/>
                                             <stop offset="1" stop-color="#2d2926"/>
                                         </linearGradient>
                                     </defs>
-                                    {{-- Short, snug boutique hook seated right over the chrome bar --}}
-                                    <path d="M40 31 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="2.6" stroke-linecap="round"/>
-                                    {{-- Compact mahogany collar peak hidden snugly inside the neckline --}}
-                                    <path d="M40 30 C32 30 24 35 16 46 L64 46 C56 35 48 30 40 30 Z" fill="url(#rack-wood-{{ $index }})"/>
+                                    {{-- Minimal brushed-chrome hook seated cleanly behind the neckline --}}
+                                    <path d="M40 46 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="2.6" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
@@ -254,18 +248,13 @@
                                 <div class="rack-spot-hanger" aria-hidden="true">
                                     <svg viewBox="0 0 80 56" focusable="false" aria-hidden="true">
                                         <defs>
-                                            <linearGradient id="rack-wood-spot" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="0" stop-color="#8b4d2a"/>
-                                                <stop offset="1" stop-color="#4e2612"/>
-                                            </linearGradient>
                                             <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
                                                 <stop offset="0" stop-color="#d4cfc7"/>
                                                 <stop offset=".45" stop-color="#6b665f"/>
                                                 <stop offset="1" stop-color="#2d2926"/>
                                             </linearGradient>
                                         </defs>
-                                        <path d="M40 31 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="2.6" stroke-linecap="round"/>
-                                        <path d="M40 30 C32 30 24 35 16 46 L64 46 C56 35 48 30 40 30 Z" fill="url(#rack-wood-spot)"/>
+                                        <path d="M40 48 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="2.6" stroke-linecap="round"/>
                                     </svg>
                                 </div>
                                 <span class="rack-face rack-face--front" data-face="front">
