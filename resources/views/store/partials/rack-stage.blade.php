@@ -126,33 +126,28 @@
                     <article class="rack-item" data-rack-index="{{ $index }}">
                         <div class="rack-swing">
                             <div class="rack-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
+                                <svg viewBox="0 0 80 56" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-wood-{{ $index }}" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0" stop-color="#a87446"/>
-                                            <stop offset=".55" stop-color="#764b25"/>
-                                            <stop offset="1" stop-color="#4e2f16"/>
+                                            <stop offset="0" stop-color="#8b4d2a"/>
+                                            <stop offset="1" stop-color="#4e2612"/>
                                         </linearGradient>
                                         <linearGradient id="rack-chrome-{{ $index }}" x1="0" y1="0" x2="1" y2="1">
                                             <stop offset="0" stop-color="#d4cfc7"/>
-                                            <stop offset=".38" stop-color="#6b665f"/>
-                                            <stop offset=".68" stop-color="#b8b3ab"/>
-                                            <stop offset="1" stop-color="#35312d"/>
+                                            <stop offset=".45" stop-color="#6b665f"/>
+                                            <stop offset="1" stop-color="#2d2926"/>
                                         </linearGradient>
                                     </defs>
-                                    {{-- Slim steel swivel hook anchored to the rail (no protruding wooden wings outside the collar) --}}
-                                    <path d="M60 72 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="3.4" stroke-linecap="round"/>
-                                    <rect x="55.5" y="67" width="9" height="8" rx="2.5" fill="url(#rack-chrome-{{ $index }})"/>
-                                    {{-- Subtle inner wooden neck block tucked strictly behind the collar opening --}}
-                                    <path d="M60 73 C48 73 36 80 26 98 L94 98 C84 80 72 73 60 73 Z" fill="url(#rack-wood-{{ $index }})"/>
-                                    <path d="M60 76 C50 76 40 82 32 95" fill="none" stroke="rgba(255,238,212,0.32)" stroke-width="1.6" stroke-linecap="round"/>
+                                    {{-- Short, snug boutique hook seated right over the chrome bar --}}
+                                    <path d="M40 31 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="2.6" stroke-linecap="round"/>
+                                    {{-- Compact mahogany collar peak hidden snugly inside the neckline --}}
+                                    <path d="M40 30 C32 30 24 35 16 46 L64 46 C56 35 48 30 40 30 Z" fill="url(#rack-wood-{{ $index }})"/>
                                 </svg>
                             </div>
 
                             <button type="button" class="rack-card"
                                     @click="onItemClick({{ $index }})"
                                     @pointerenter="onItemEnter({{ $index }}, $event)"
-                                    @pointerleave="onItemLeave({{ $index }}, $event)"
                                     @focus="onItemFocus({{ $index }})"
                                     aria-label="{{ $item['title'] }}">
                                 <span class="rack-shadow" aria-hidden="true"></span>
@@ -190,23 +185,21 @@
                     <x-icon name="chevron-right" :size="20" />
                 </button>
 
-                {{-- Below-rail readout: quiet gallery label + centered pill CTA. --}}
+                {{-- Below-rail readout: caption tracks directly under the opened garment, CTA stays centered like the video. --}}
                 <div class="rack-readout" aria-live="polite">
-                    <template x-for="item in [activeItem]" :key="item ? item.id : 'empty'">
-                        <div class="rack-readout-inner">
-                            <p class="rack-readout-line">
-                                <span x-text="item ? item.title : ''"></span>
-                                <template x-if="item && colorFor(item) && colorFor(item).name">
-                                    <span> &mdash; <span x-text="colorFor(item).name"></span></span>
-                                </template>
-                            </p>
-                            <div class="rack-readout-actions">
-                                <button type="button" class="rack-cta" data-no-drag @click.stop="openSpotlight()">
-                                    <span x-text="labels.see"></span>
-                                </button>
-                            </div>
+                    <div class="rack-readout-inner">
+                        <p class="rack-readout-line" x-ref="caption">
+                            <span x-text="activeItem ? activeItem.title : ''"></span>
+                            <template x-if="activeItem && colorFor(activeItem) && colorFor(activeItem).name">
+                                <span> &mdash; <span x-text="colorFor(activeItem).name"></span></span>
+                            </template>
+                        </p>
+                        <div class="rack-readout-actions">
+                            <button type="button" class="rack-cta" data-no-drag @click.stop="openSpotlight()">
+                                <span x-text="labels.see"></span>
+                            </button>
                         </div>
-                    </template>
+                    </div>
                 </div>
 
                 <p class="rack-counter" dir="ltr" x-text="counterText">{{ sprintf('%02d / %02d', count($rackItems) > 2 ? (int) floor((count($rackItems) - 1) / 2) + 1 : 1, count($rackItems)) }}</p>
@@ -257,22 +250,24 @@
                         </button>
 
                         <div class="rack-spot-media">
-                            <div class="rack-spot-hanger" aria-hidden="true">
-                                <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
-                                    <defs>
-                                        <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#d4cfc7"/>
-                                            <stop offset=".38" stop-color="#6b665f"/>
-                                            <stop offset=".68" stop-color="#b8b3ab"/>
-                                            <stop offset="1" stop-color="#35312d"/>
-                                        </linearGradient>
-                                    </defs>
-                                    {{-- Clean steel hook stem that runs deep behind the collar so it never floats --}}
-                                    <path d="M60 116 V34 C60 24 60 18 60 14 C60 6 65.5 2.5 72 2.5 C78.5 2.5 83.5 7.5 83.5 14 C83.5 20.5 79 25.5 72.5 25.5 C69 25.5 66 23.5 64 21" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="3.6" stroke-linecap="round"/>
-                                </svg>
-                            </div>
-
                             <div class="rack-spot-flip" data-flip>
+                                <div class="rack-spot-hanger" aria-hidden="true">
+                                    <svg viewBox="0 0 80 56" focusable="false" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="rack-wood-spot" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0" stop-color="#8b4d2a"/>
+                                                <stop offset="1" stop-color="#4e2612"/>
+                                            </linearGradient>
+                                            <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0" stop-color="#d4cfc7"/>
+                                                <stop offset=".45" stop-color="#6b665f"/>
+                                                <stop offset="1" stop-color="#2d2926"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="M40 31 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="2.6" stroke-linecap="round"/>
+                                        <path d="M40 30 C32 30 24 35 16 46 L64 46 C56 35 48 30 40 30 Z" fill="url(#rack-wood-spot)"/>
+                                    </svg>
+                                </div>
                                 <span class="rack-face rack-face--front" data-face="front">
                                     <img class="rack-img" data-layer="base" alt="" draggable="false">
                                     <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">

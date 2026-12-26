@@ -39,21 +39,7 @@ class HomeController
             SectionType::Hero => [
                 'banners' => Banner::visible()->where('placement', 'home_hero')->get(),
                 'categories' => Category::active()->roots()->orderBy('position')->limit(8)->get(),
-                'products' => Product::published()
-                    ->whereNotIn('slug', [
-                        'suede-loafers',
-                        'court-leather-low',
-                        'onyx-sculpt-runner',
-                        'desert-suede-chukka',
-                        'cobalt-high-top',
-                        'stone-knit-trainer',
-                        'ivory-heritage-low',
-                    ])
-                    ->with(['images', 'category', 'variants.color'])
-                    ->latest('published_at')
-                    ->latest('id')
-                    ->limit(8)
-                    ->get(),
+                'products' => $this->buildRackProducts(),
             ],
             SectionType::Lookbook => [
                 'looks' => $this->buildLooks(),
@@ -125,6 +111,35 @@ class HomeController
             ],
             default => [],
         };
+    }
+
+    /**
+     * Curate 7 cohesive upperwear & outerwear silhouettes for the physical boutique rail
+     * (uniform hanging length and rich colour rhythm across the chrome bar).
+     */
+    protected function buildRackProducts()
+    {
+        $slugs = [
+            'wool-wrap-coat',
+            'cashmere-crewneck',
+            'charcoal-two-piece-suit',
+            'poplin-oversized-shirt',
+            'silk-knit-polo',
+            'linen-blazer',
+            'merino-cardigan',
+        ];
+
+        $bySlug = Product::published()
+            ->whereIn('slug', $slugs)
+            ->with(['images', 'category', 'variants.color'])
+            ->get()
+            ->keyBy('slug');
+
+        $ordered = collect($slugs)->map(fn (string $slug) => $bySlug->get($slug))->filter()->values();
+
+        return $ordered->isNotEmpty()
+            ? $ordered
+            : Product::published()->with(['images', 'category', 'variants.color'])->limit(7)->get();
     }
 
     /**

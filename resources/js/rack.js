@@ -1,41 +1,25 @@
 /**
- * Boutique 3D clothing rail with a quick-view spotlight.
+ * Physical boutique 3D clothing rail — faithful to the reference video.
  *
- * State
- *   activeIndex                - garment currently pulled out to the camera
- *   selectedVariantByItemId    - colour chosen per garment (item id -> colour id)
- *   sideByItemId               - 'front' | 'back' per garment
- *   pos / velocity             - spring-driven rail position (float index)
+ * Desktop behaviour (>= 768px):
+ *   Every garment owns a fixed home slot on the chrome bar, hanging at a
+ *   lush ~62deg side profile when resting. Gliding the cursor across the rail
+ *   (or slow idle auto-peek when untouched) opens the targeted garment RIGHT
+ *   IN ITS OWN SLOT (rotateY -> 0deg) while neighbouring garments smoothly
+ *   part left and right with spring physics and the caption tracks directly
+ *   underneath the opened garment.
  *
- * Layout: every garment sits on a perspective rail. Its transform is derived
- * from its offset to `pos`: the centre piece faces the camera, neighbours turn
- * into a 3/4 side profile and part sideways to give the active piece room.
- * Transform origin is the top centre (hanger hook), so sway pivots from the rail.
- *
- * Images: base + wipe layers per face. A colour change sweeps the new image
- * down over the old one with clip-path. The back face shows the back image and
- * the flip shares its rotation with the hanger so it stays hooked on the rail.
+ * Mobile behaviour (< 768px):
+ *   Centers the active garment cleanly with touch swipe and top arrows.
  */
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const smooth = (value) => {
-    const t = clamp(value, 0, 1);
-    return t * t * (3 - 2 * t);
-};
 
-const SPRING_STIFFNESS = 220;
-const SPRING_DAMPING = 25;
+const SPRING_K = 240;
+const SPRING_D = 26;
 const SPRING_STEP = 0.008;
 const WIPE_MS = 520;
-const AUTO_SCROLL_MS = 3200;
-const SIDE_TILT = 56; // degrees of side-profile turn for neighbours
+const AUTO_PEEK_MS = 2800;
 
-// Hanger geometry (must match the compact SVG viewBox 120 x 120 in rack-stage.blade.php).
-const HANGER_VIEW_W = 120;
-const HANGER_RAIL_Y = 14; // svg y at the centre of the hook loop, where the rail passes
-const HANGER_APEX_Y = 78; // svg y where the inner wood neck tucks inside the collar
-const hangerCache = new Map();
-
-/** Pick readable ink colour for a hanging paper tag background hex. */
 function tagInkFor(hex) {
     const clean = String(hex || '').replace('#', '').trim();
     const full = clean.length === 3
@@ -49,108 +33,40 @@ function tagInkFor(hex) {
     return luminance > 0.58 ? '#201811' : '#fbf6ec';
 }
 
-/**
- * Measure a 4:5 garment cutout: how wide it is across the shoulders (fraction
- * of the canvas) and where its top edge sits (fraction of the height). The
- * hanger uses the top edge so its wooden neck lands on the collar and its hook
- * still loops over the rail.
- */
-function measureHanger(url) {
-    const fallback = { frac: 0.72, top: 0.05 };
-    if (!url) return Promise.resolve(fallback);
-    if (hangerCache.has(url)) return hangerCache.get(url);
-
-    const promise = new Promise((resolve) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.onload = () => {
-            try {
-                const w = 120;
-                const h = 150;
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                ctx.drawImage(img, 0, 0, w, h);
-                const data = ctx.getImageData(0, 0, w, h).data;
-                const shoulderFrom = Math.round(h * 0.1);
-                const shoulderTo = Math.round(h * 0.36);
-                let widest = 0;
-                let topRow = -1;
-                for (let y = 0; y < h; y++) {
-                    let first = -1;
-                    let last = -1;
-                    for (let x = 0; x < w; x++) {
-                        if (data[(y * w + x) * 4 + 3] > 60) {
-                            if (first < 0) first = x;
-                            last = x;
-                        }
-                    }
-                    if (first >= 0) {
-                        if (topRow < 0) topRow = y;
-                        if (y >= shoulderFrom && y <= shoulderTo) {
-                            widest = Math.max(widest, last - first + 1);
-                        }
-                    }
-                }
-                resolve({
-                    frac: widest > 0 ? clamp(widest / w, 0.44, 0.96) : fallback.frac,
-                    top: topRow >= 0 ? topRow / h : fallback.top,
-                });
-            } catch (error) {
-                resolve(fallback);
-            }
-        };
-        img.onerror = () => resolve(fallback);
-        img.src = url;
-    });
-
-    hangerCache.set(url, promise);
-
-    return promise;
-}
-
-// Vertical reach of the hanger from the rail loop down to the wooden neck.
-const HANGER_DROP = HANGER_APEX_Y - HANGER_RAIL_Y;
-
 export default function rackRack(items = [], labels = {}) {
     return {
         items,
         labels,
-        activeIndex: 0,
+        activeIndex: items.length > 2 ? Math.floor(items.length / 2) : 0,
+        openIndex: items.length > 2 ? Math.floor(items.length / 2) : 0, // null = all folded in side profile
         selectedVariantByItemId: {},
         sideByItemId: {},
         spotlight: false,
         uid: '',
 
-        // Non-reactive physics and DOM state.
-        pos: 0,
-        velocity: 0,
+        // Per-item spring physics state (desktop accordion) + mobile rail pos
+        springs: [],
+        mPos: 0,
+        mVel: 0,
         rafId: null,
         lastTime: 0,
         clock: 0,
         dirSign: 1,
-        spacing: 200,
-        partGap: 120,
-        cardWidth: 280,
+        stageW: 1200,
+        cardW: 260,
+        isMobile: false,
         reducedMotion: false,
         els: [],
         drag: null,
         suppressClick: false,
-        wheelAccum: 0,
-        wheelTimer: null,
         resizeObserver: null,
         motionQuery: null,
-        hoverTimer: null,
-        hoverIndex: null,
-        hoverCooldown: 0,
         hoveringStage: false,
         autoDir: 1,
         autoTimer: null,
         wipeTimers: {},
         wipeBusy: {},
         shown: {},
-        hangerFrac: {},
 
         init() {
             this.uid = 'rack-' + Math.random().toString(36).slice(2, 8);
@@ -159,9 +75,9 @@ export default function rackRack(items = [], labels = {}) {
             this.reducedMotion = this.motionQuery.matches;
             this.onMotionChange = (event) => {
                 this.reducedMotion = event.matches;
-                if (this.reducedMotion) this.stopAutoScroll();
-                else this.startAutoScroll();
-                this.render(0);
+                if (this.reducedMotion) this.stopAutoPeek();
+                else this.startAutoPeek();
+                this.snapAll();
             };
             this.motionQuery.addEventListener?.('change', this.onMotionChange);
 
@@ -176,83 +92,42 @@ export default function rackRack(items = [], labels = {}) {
                 this.shown[item.id] = this.frontUrl(item, first);
             }
 
-            // Start centered on the middle piece so both sides of the rail are full on first load.
-            if (this.items.length > 2) {
-                this.activeIndex = Math.floor((this.items.length - 1) / 2);
-            }
-
+            this.mPos = this.activeIndex;
             this.measure();
-            this.pos = this.activeIndex;
-            this.render(0);
-            this.refreshAllHangers();
+            this.springs = this.items.map((_, i) => {
+                const t = this.targetFor(i);
+                return { x: t.x, vx: 0, rot: t.rot, vrot: 0, z: t.z, vz: 0, s: t.s, vs: 0 };
+            });
 
-            // Paint initial images once Alpine has processed the teleported modal.
+            this.render(0);
+
             this.$nextTick(() => this.paintItem(this.activeItem?.id, { includeModal: true }));
 
             this.resizeObserver = new ResizeObserver(() => {
                 this.measure();
-                this.render(0);
+                this.snapAll();
             });
             this.resizeObserver.observe(stage);
 
             this.lastTime = performance.now();
             this.rafId = requestAnimationFrame((now) => this.tick(now));
-            this.startAutoScroll();
+            this.startAutoPeek();
         },
 
         destroy() {
             if (this.rafId) cancelAnimationFrame(this.rafId);
             this.resizeObserver?.disconnect();
             this.motionQuery?.removeEventListener?.('change', this.onMotionChange);
-            clearTimeout(this.wheelTimer);
-            clearTimeout(this.hoverTimer);
-            this.stopAutoScroll();
+            this.stopAutoPeek();
             for (const key of Object.keys(this.wipeTimers)) clearTimeout(this.wipeTimers[key]);
             document.body.classList.remove('rack-lock');
-        },
-
-        // ---- Slow auto-scroll (pauses on hover, drag, focus, spotlight) ---
-
-        startAutoScroll(delay = AUTO_SCROLL_MS) {
-            this.stopAutoScroll();
-            if (this.reducedMotion || this.items.length < 2) return;
-            this.autoTimer = setTimeout(() => {
-                this.autoTimer = null;
-                if (this.spotlight || this.drag || this.hoveringStage || document.hidden || this.reducedMotion) {
-                    this.startAutoScroll(1200);
-                    return;
-                }
-                const last = this.items.length - 1;
-                if (this.activeIndex >= last) this.autoDir = -1;
-                else if (this.activeIndex <= 0) this.autoDir = 1;
-                this.goTo(this.activeIndex + this.autoDir);
-                this.startAutoScroll(AUTO_SCROLL_MS);
-            }, delay);
-        },
-
-        stopAutoScroll() {
-            if (this.autoTimer) {
-                clearTimeout(this.autoTimer);
-                this.autoTimer = null;
-            }
-        },
-
-        onStageEnter(event) {
-            if (event.pointerType && event.pointerType !== 'mouse') return;
-            this.hoveringStage = true;
-            this.stopAutoScroll();
-        },
-
-        onStageLeave(event) {
-            if (event.pointerType && event.pointerType !== 'mouse') return;
-            this.hoveringStage = false;
-            this.startAutoScroll(2200);
         },
 
         // ---- Derived data -------------------------------------------------
 
         get activeItem() {
-            return this.items[this.activeIndex] ?? this.items[0] ?? null;
+            const idx = this.openIndex !== null ? this.openIndex : this.activeIndex;
+            return this.items[idx] ?? this.items[0] ?? null;
         },
 
         get canPrev() {
@@ -264,10 +139,10 @@ export default function rackRack(items = [], labels = {}) {
         },
 
         get counterText() {
+            const idx = this.openIndex !== null ? this.openIndex : this.activeIndex;
             const template = this.labels.counter || ':current / :total';
-
             return template
-                .replace(':current', String(this.activeIndex + 1).padStart(2, '0'))
+                .replace(':current', String(idx + 1).padStart(2, '0'))
                 .replace(':total', String(this.items.length).padStart(2, '0'));
         },
 
@@ -281,66 +156,45 @@ export default function rackRack(items = [], labels = {}) {
 
         colorById(item, colorId) {
             if (!item || colorId === null || colorId === undefined) return null;
-
             return (item.colors || []).find((color) => String(color.id) === String(colorId)) || null;
         },
 
         colorFor(item) {
             if (!item) return null;
-
             return this.colorById(item, this.selectedVariantByItemId[item.id]);
         },
 
         frontUrl(item, color) {
             if (!item) return '';
-
             return (color && color.front_image) || item.front_image || '';
         },
 
         backUrl(item, color) {
             if (!item || !color) return '';
             if (color.back_image) return color.back_image;
-
-            // A single-colour product can carry one unassigned back image.
             return (item.colors || []).length <= 1 ? (item.back_image || '') : '';
         },
 
         hasBack(item) {
             if (!item) return false;
-
             return Boolean(this.backUrl(item, this.colorFor(item)));
         },
 
         sideFor(itemId) {
             const item = this.itemById(itemId);
-
             return this.sideByItemId[itemId] === 'back' && this.hasBack(item) ? 'back' : 'front';
-        },
-
-        srcFor(item, side) {
-            const color = this.colorFor(item);
-
-            if (side === 'back') return this.backUrl(item, color) || this.frontUrl(item, color);
-
-            return this.frontUrl(item, color);
         },
 
         priceFor(item) {
             if (!item || typeof item !== 'object') return '';
             const color = this.colorFor(item);
-
             return (color && color.price) || item.price || '';
-        },
-
-        priceForId(itemId) {
-            return this.priceFor(this.itemById(itemId));
         },
 
         productUrl(item) {
             if (!item || !item.url) return '#';
             const color = this.colorFor(item);
             if (!color || color.id === null || color.id === undefined) return item.url;
-
             return item.url + (item.url.includes('?') ? '&' : '?') + 'color=' + encodeURIComponent(color.id);
         },
 
@@ -358,122 +212,38 @@ export default function rackRack(items = [], labels = {}) {
         preloadAround() {
             const item = this.activeItem;
             if (!item) return;
-            this.preload(this.srcFor(item, 'front'));
+            this.preload(this.frontUrl(item, this.colorFor(item)));
             if (this.hasBack(item)) this.preload(this.backUrl(item, this.colorFor(item)));
-
             for (const offset of [-1, 1]) {
                 const neighbour = this.items[this.activeIndex + offset];
-                if (neighbour) this.preload(this.srcFor(neighbour, 'front'));
+                if (neighbour) this.preload(this.frontUrl(neighbour, this.colorFor(neighbour)));
             }
         },
 
-        // ---- Hangers -------------------------------------------------------
+        // ---- Slow in-place auto-peek (opens garments in place until hovered) ----
 
-        /** Size and hook the wooden hanger of one garment from its cutout. */
-        applyHanger(index, url) {
-            const el = this.els[index];
-            const card = el?.querySelector('.rack-card');
-            if (!el || !card || !url) return;
-
-            const paint = (m) => {
-                const cw = card.offsetWidth || this.cardWidth;
-                const ch = card.offsetHeight || cw * 1.25;
-                if (!cw) return;
-
-                const stage = this.$refs.stage;
-                const rail = stage.querySelector('.rack-rail');
-                const stageRect = stage.getBoundingClientRect();
-                const railRect = rail?.getBoundingClientRect();
-                const railCenter = railRect ? railRect.top - stageRect.top + railRect.height / 2 : 42;
-
-                // Keep the hook anchored to the rail and the compact wooden neck
-                // hidden strictly behind the collar (zero wings sticking out).
-                const collarGap = el.offsetTop + card.offsetTop + m.top * ch + 14 - railCenter;
-                let scale = clamp(collarGap / HANGER_DROP, 0.38, 1.05);
-                const w = clamp(scale * HANGER_VIEW_W, 0.22 * cw, 0.34 * cw);
-                scale = w / HANGER_VIEW_W;
-
-                const top = railCenter - HANGER_RAIL_Y * scale - el.offsetTop;
-                el.style.setProperty('--hanger-w', w.toFixed(1) + 'px');
-                el.style.setProperty('--hanger-top', top.toFixed(1) + 'px');
-            };
-
-            const cached = this.hangerFrac[url];
-            if (cached) {
-                paint(cached);
-                return;
-            }
-
-            measureHanger(url).then((m) => {
-                this.hangerFrac[url] = m;
-                paint(m);
-            });
-        },
-
-        refreshAllHangers() {
-            for (let i = 0; i < this.els.length; i++) {
-                const item = this.items[i];
-                if (item) this.applyHanger(i, this.shown[item.id] || this.frontUrl(item, this.colorFor(item)));
-            }
-        },
-
-        /** Place the spotlight hanger behind the enlarged garment. */
-        positionSpotHanger(m) {
-            const spot = document.getElementById(this.uid + '-spot');
-            if (!spot) return;
-            const flip = spot.querySelector('.rack-spot-flip');
-            const hanger = spot.querySelector('.rack-spot-hanger');
-            if (!flip || !hanger) return;
-
-            const fw = flip.offsetWidth;
-            const fh = flip.offsetHeight;
-            if (!fw || !fh) {
-                if (this.spotlight) {
-                    setTimeout(() => {
-                        if (this.spotlight) this.positionSpotHanger(m);
-                    }, 60);
+        startAutoPeek(delay = AUTO_PEEK_MS) {
+            this.stopAutoPeek();
+            if (this.reducedMotion || this.items.length < 2) return;
+            this.autoTimer = setTimeout(() => {
+                this.autoTimer = null;
+                if (this.spotlight || this.drag || this.hoveringStage || document.hidden || this.reducedMotion) {
+                    this.startAutoPeek(1200);
+                    return;
                 }
-                return;
+                const last = this.items.length - 1;
+                if (this.activeIndex >= last) this.autoDir = -1;
+                else if (this.activeIndex <= 0) this.autoDir = 1;
+                this.goTo(this.activeIndex + this.autoDir);
+                this.startAutoPeek(AUTO_PEEK_MS);
+            }, delay);
+        },
+
+        stopAutoPeek() {
+            if (this.autoTimer) {
+                clearTimeout(this.autoTimer);
+                this.autoTimer = null;
             }
-
-            const w = clamp(m.frac * 0.30, 0.18, 0.24) * fw;
-            const scale = w / HANGER_VIEW_W;
-            const left = flip.offsetLeft + fw / 2 - w / 2;
-            // Seat the long hook stem deep behind the collar so it never floats on any colorway or viewport.
-            const top = flip.offsetTop + fh * (m.top + 0.085) - 108 * scale;
-            hanger.style.width = w.toFixed(1) + 'px';
-            hanger.style.left = left.toFixed(1) + 'px';
-            hanger.style.top = top.toFixed(1) + 'px';
-        },
-
-        applySpotHanger(itemId, url) {
-            if (!url || !this.spotlight || String(this.activeItem?.id) !== String(itemId)) return;
-            const cached = this.hangerFrac[url];
-            if (cached) {
-                this.positionSpotHanger(cached);
-                return;
-            }
-            measureHanger(url).then((m) => {
-                this.hangerFrac[url] = m;
-                this.applySpotHanger(itemId, url);
-            });
-        },
-
-        refreshHangers(itemId, url) {
-            const index = this.itemIndex(itemId);
-            if (index >= 0) this.applyHanger(index, url);
-            this.applySpotHanger(itemId, url);
-        },
-
-        onWindowResize() {
-            this.measure();
-            if (!this.spotlight) return;
-            const item = this.activeItem;
-            if (!item) return;
-            const url = this.frontUrl(item, this.colorFor(item));
-            const cached = this.hangerFrac[url];
-            if (cached) this.positionSpotHanger(cached);
-            else this.applySpotHanger(item.id, url);
         },
 
         // ---- Image layers, vertical wipe and flip -------------------------
@@ -488,14 +258,11 @@ export default function rackRack(items = [], labels = {}) {
                     if (base) layers.push({ side: face.dataset.face, base, wipe });
                 });
             };
-
             const index = this.itemIndex(itemId);
             if (index >= 0) collect(this.els[index]);
-
             if (includeModal && this.spotlight && String(this.activeItem?.id) === String(itemId)) {
                 collect(document.getElementById(this.uid + '-spot'));
             }
-
             return layers;
         },
 
@@ -530,26 +297,18 @@ export default function rackRack(items = [], labels = {}) {
             }
         },
 
-        /**
-         * Set the settled images for an item without animating (initial paint,
-         * cycling the spotlight, closing it).
-         */
         paintItem(itemId, { includeModal = true } = {}) {
             const item = this.itemById(itemId);
             if (!item) return;
-
             const color = this.colorFor(item);
             const front = this.frontUrl(item, color);
             const back = this.backUrl(item, color);
-
             for (const { side, base, wipe } of this.itemLayers(itemId, { includeModal })) {
                 const key = itemId + ':' + side;
                 this.resetLayer(key, base, wipe, side === 'back' ? back : front);
             }
-
             this.shown[itemId] = front;
             this.syncFlip(itemId);
-            this.refreshHangers(itemId, front);
         },
 
         finishWipe(key, base, wipe, url) {
@@ -568,17 +327,9 @@ export default function rackRack(items = [], labels = {}) {
             }
         },
 
-        /**
-         * Cross-layer the previous and next image per face and sweep the new one
-         * down with clip-path. If a wipe is still running, it is committed first
-         * so rapid clicks never leave a half-revealed or blank layer.
-         */
         switchImages(itemId, { front, back, animate = true }) {
             const item = this.itemById(itemId);
             if (!item) return;
-
-            this.refreshHangers(itemId, front);
-
             for (const { side, base, wipe } of this.itemLayers(itemId)) {
                 const key = itemId + ':' + side;
                 const nextUrl = side === 'back' ? back : front;
@@ -600,16 +351,13 @@ export default function rackRack(items = [], labels = {}) {
                 }
 
                 base.style.visibility = '';
-
                 if (wasBusy && wipe?.dataset.target) {
-                    // Commit the in-flight target, then start the next wipe from it.
                     base.src = wipe.dataset.target;
                 } else if (!base.getAttribute('src')) {
                     base.src = nextUrl;
                 }
 
                 const currentUrl = base.getAttribute('src') || '';
-
                 if (!animate || this.reducedMotion || !wipe || currentUrl === nextUrl) {
                     base.src = nextUrl;
                     if (wipe) wipe.dataset.target = '';
@@ -622,14 +370,13 @@ export default function rackRack(items = [], labels = {}) {
                 wipe.dataset.target = nextUrl;
                 wipe.style.transition = 'none';
                 wipe.style.clipPath = 'inset(0 0 100% 0)';
-                void wipe.offsetWidth; // flush the hidden start state
+                void wipe.offsetWidth;
                 wipe.style.transition = '';
                 wipe.style.clipPath = 'inset(0 0 0 0)';
                 wipe.classList.add('is-wiping');
                 this.wipeBusy[key] = true;
                 this.wipeTimers[key] = setTimeout(() => this.finishWipe(key, base, wipe, nextUrl), WIPE_MS + 70);
             }
-
             this.syncFlip(itemId);
         },
 
@@ -637,20 +384,15 @@ export default function rackRack(items = [], labels = {}) {
             const item = this.itemById(itemId);
             if (!item) return;
             if (String(this.selectedVariantByItemId[itemId]) === String(colorId)) return;
-
             const color = this.colorById(item, colorId);
             if (!color) return;
-
             this.selectedVariantByItemId[itemId] = color.id;
-
-            // A colourway without a back image drops immediately back to the front view.
             const front = this.frontUrl(item, color);
             const back = this.backUrl(item, color);
             if (!back && this.sideByItemId[itemId] === 'back') {
                 this.sideByItemId[itemId] = 'front';
                 this.syncFlip(itemId);
             }
-
             this.shown[itemId] = front;
             this.switchImages(itemId, { front, back, animate: true });
         },
@@ -664,95 +406,237 @@ export default function rackRack(items = [], labels = {}) {
             this.syncFlip(itemId);
         },
 
-        // ---- Layout -------------------------------------------------------
+        // ---- Fixed-Rail Accordion Geometry (exact video look!) ------------
 
         measure() {
             const stage = this.$refs.stage;
-            const width = stage.clientWidth || 1;
+            this.stageW = stage ? stage.clientWidth || 1200 : 1200;
+            this.isMobile = this.stageW < 768;
             const reference = this.els[0]?.querySelector('.rack-card');
-            const cardWidth = reference ? reference.offsetWidth : Math.min(width * 0.62, 292);
-
-            this.cardWidth = cardWidth || 260;
-            // Tight physical boutique cluster: unfocused pieces angle sharply into
-            // side profile and part outward smoothly when the active garment faces forward.
-            this.spacing = this.cardWidth * 0.24;
-            this.partGap = this.cardWidth * 0.40;
-
-            if (this.els.length) this.refreshAllHangers();
+            this.cardW = reference ? reference.offsetWidth || 260 : 260;
         },
 
-        render(now = 0) {
+        /** Compute exact fixed-rail accordion slot for garment `i` on desktop. */
+        targetFor(i) {
+            const n = this.items.length;
             const dir = this.dirSign;
-            const spacing = this.spacing;
-            const gap = this.partGap;
+            const mid = (n - 1) / 2;
+            const open = this.openIndex;
+
+            // Tight shoulder-to-shoulder packed width like a real boutique bar
+            const railAvail = Math.min(this.stageW * 0.72, 920);
+            const baseStep = clamp(railAvail / Math.max(n + 2.1, 7), 62, 82);
+            const openExtra = clamp(this.cardW * 0.42, 96, 126);
+
+            let x = (i - mid) * baseStep;
+            let rot = 64; // lush 3/4 side profile facing gently inward
+            let z = -10;
+            let s = 0.96;
+
+            if (open !== null && open >= 0 && open < n) {
+                if (i === open) {
+                    // Gently shift the whole group slightly so even outer #0 and #6 stay balanced inside the rail
+                    const edgeComp = (mid - open) * (baseStep * 0.14);
+                    x += edgeComp;
+                    rot = 0;
+                    z = 85;
+                    s = 1.04;
+                } else {
+                    const edgeComp = (mid - open) * (baseStep * 0.14);
+                    const side = i < open ? -1 : 1;
+                    x += edgeComp + side * openExtra;
+                    rot = side < 0 ? 64 : -64;
+                    z = -18;
+                    s = 0.95;
+                }
+            } else {
+                // Resting state: every garment angled cleanly in uniform 3/4 profile (like video frame_009!)
+                rot = 62;
+                z = 0;
+                s = 0.96;
+            }
+
+            return { x: x * dir, rot: rot * dir, z, s };
+        },
+
+        snapAll() {
+            for (let i = 0; i < this.springs.length; i++) {
+                const t = this.targetFor(i);
+                this.springs[i] = { x: t.x, vx: 0, rot: t.rot, vrot: 0, z: t.z, vz: 0, s: t.s, vs: 0 };
+            }
+            this.mPos = this.activeIndex;
+            this.mVel = 0;
+            this.render(0);
+        },
+
+        tick(now) {
+            const dt = Math.min(0.032, Math.max(0.001, (now - this.lastTime) / 1000));
+            this.lastTime = now;
+            this.clock += dt;
+
+            const steps = Math.max(1, Math.ceil(dt / SPRING_STEP));
+            const h = dt / steps;
+
+            if (this.isMobile) {
+                if (!this.drag) {
+                    for (let k = 0; k < steps; k++) {
+                        const a = -SPRING_K * (this.mPos - this.activeIndex) - SPRING_D * this.mVel;
+                        this.mVel += a * h;
+                        this.mPos += this.mVel * h;
+                    }
+                    if (Math.abs(this.mPos - this.activeIndex) < 0.001 && Math.abs(this.mVel) < 0.01) {
+                        this.mPos = this.activeIndex;
+                        this.mVel = 0;
+                    }
+                }
+            } else {
+                for (let i = 0; i < this.springs.length; i++) {
+                    const st = this.springs[i];
+                    const t = this.targetFor(i);
+                    for (let k = 0; k < steps; k++) {
+                        st.vx += (-SPRING_K * (st.x - t.x) - SPRING_D * st.vx) * h;
+                        st.x += st.vx * h;
+                        st.vrot += (-SPRING_K * (st.rot - t.rot) - SPRING_D * st.vrot) * h;
+                        st.rot += st.vrot * h;
+                        st.vz += (-SPRING_K * (st.z - t.z) - SPRING_D * st.vz) * h;
+                        st.z += st.vz * h;
+                        st.vs += (-SPRING_K * (st.s - t.s) - SPRING_D * st.vs) * h;
+                        st.s += st.vs * h;
+                    }
+                }
+            }
+
+            this.render(now);
+            this.rafId = requestAnimationFrame((next) => this.tick(next));
+        },
+
+        render() {
+            const dir = this.dirSign;
             const swayOn = !this.reducedMotion;
-            const swing = swayOn ? clamp(-this.velocity * 0.9, -6, 6) : 0;
             const t = this.clock;
+            const captionEl = this.$refs.caption;
 
-            const stage = this.$refs.stage;
-            const rail = stage?.querySelector('.rack-rail');
-            const railHalf = rail ? Math.max(120, rail.offsetWidth / 2 - 18) : 9999;
+            if (this.isMobile) {
+                const spacing = this.cardW * 0.44;
+                const gap = this.cardW * 0.34;
+                const rail = this.$refs.stage?.querySelector('.rack-rail');
+                const railHalf = rail ? Math.max(120, rail.offsetWidth / 2 - 14) : 9999;
 
+                for (let i = 0; i < this.els.length; i++) {
+                    const el = this.els[i];
+                    const swingEl = el.querySelector('.rack-swing');
+                    if (!swingEl) continue;
+                    const offset = i - this.mPos;
+                    const abs = Math.abs(offset);
+                    const sign = offset > 0 ? 1 : -1;
+                    const near = clamp(1 - abs, 0, 1);
+                    const x = (offset * spacing + sign * gap * Math.min(abs, 1)) * dir;
+                    const tilt = abs < 0.001 ? 0 : -dir * sign * Math.min(68, abs * 58);
+                    const z = 80 * near - Math.min(abs, 3) * 28;
+                    const scale = 1.02 - Math.min(abs, 2.5) * 0.05;
+                    const edgeFade = clamp((railHalf - Math.abs(x)) / 32, 0, 1);
+                    const hidden = Math.abs(x) > railHalf || abs > 3.2;
+
+                    el.style.zIndex = String(100 - Math.round(abs * 10));
+                    el.style.pointerEvents = hidden ? 'none' : 'auto';
+                    el.classList.toggle('is-active', i === this.activeIndex);
+                    swingEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+                    swingEl.style.opacity = hidden ? '0' : edgeFade.toFixed(3);
+                    swingEl.style.setProperty('--garment-b', (0.92 + near * 0.08).toFixed(3));
+                }
+                if (captionEl) captionEl.style.transform = 'translateX(0px)';
+                return;
+            }
+
+            // Desktop: true fixed boutique rail accordion!
             for (let i = 0; i < this.els.length; i++) {
                 const el = this.els[i];
                 const swingEl = el.querySelector('.rack-swing');
-                if (!swingEl) continue;
+                const st = this.springs[i];
+                if (!swingEl || !st) continue;
 
-                const offset = i - this.pos;
-                const abs = Math.abs(offset);
-                const sign = offset > 0 ? 1 : -1;
-                const near = smooth(1 - abs); // 1 at the centre, 0 at neighbours
-
-                // Video-style cluster: neighbours hang nearly sideways along the rail
-                // and smoothly part left/right when the active piece turns to face forward.
-                const part = sign * gap * smooth(clamp(abs, 0, 1));
-
-                const x = (offset * spacing + part) * dir;
-                const pastRail = Math.abs(x) > railHalf;
-                const hidden = abs > 5.5 || pastRail;
-                const tiltAbs = abs < 1 ? abs * 74 : Math.min(82, 74 + (abs - 1) * 2.5);
-                const tilt = abs < 0.0001 ? 0 : -dir * sign * tiltAbs;
-                const z = 95 * near - Math.min(abs, 4) * 18;
-                const scale = 1.04 - Math.min(abs, 3.5) * 0.032;
-                const brightness = 0.9 + near * 0.12;
+                const isOpen = this.openIndex === i;
                 const sway = swayOn
-                    ? Math.sin(t * 1.1 + i * 1.9) * 0.55 * (1 - near * 0.92)
-                      + swing * (0.16 + 0.84 * (1 - near * 0.8))
+                    ? Math.sin(t * 1.15 + i * 1.7) * (isOpen ? 0.25 : 0.45) + clamp(-st.vx * 0.0045, -4, 4)
                     : 0;
-                const edgeFade = clamp((railHalf - Math.abs(x)) / 36, 0, 1);
-                const opacity = hidden ? 0 : clamp(1 - Math.max(0, abs - 4.2) * 0.6, 0.25, 1) * edgeFade;
-                el.style.zIndex = String(100 - Math.round(abs * 10));
-                el.style.pointerEvents = hidden ? 'none' : 'auto';
-                el.classList.toggle('is-active', i === this.activeIndex);
+                const openFactor = clamp(1 - Math.abs(st.rot) / 62, 0, 1);
+                const zIdx = isOpen ? 90 : 40 - Math.abs(i - (this.openIndex ?? Math.floor(this.items.length / 2)));
 
+                el.style.zIndex = String(zIdx);
+                el.style.pointerEvents = 'auto';
+                el.classList.toggle('is-active', isOpen);
                 swingEl.style.transform =
-                    `translate3d(${x.toFixed(2)}px, 0, ${z.toFixed(1)}px) ` +
-                    `rotateY(${tilt.toFixed(2)}deg) scale(${scale.toFixed(3)}) rotateZ(${sway.toFixed(2)}deg)`;
-                swingEl.style.opacity = opacity.toFixed(3);
-                swingEl.style.setProperty('--shadow-o', (0.14 + near * 0.18).toFixed(3));
-                swingEl.style.setProperty('--garment-b', brightness.toFixed(3));
+                    `translate3d(${st.x.toFixed(2)}px, 0, ${st.z.toFixed(1)}px) ` +
+                    `rotateY(${st.rot.toFixed(2)}deg) scale(${st.s.toFixed(3)}) rotateZ(${sway.toFixed(2)}deg)`;
+                swingEl.style.opacity = '1';
+                swingEl.style.setProperty('--garment-b', (0.93 + openFactor * 0.07).toFixed(3));
+            }
 
-                const card = el.querySelector('.rack-card');
-                if (card) {
-                    card.tabIndex = i === this.activeIndex ? 0 : -1;
-                    card.setAttribute('aria-hidden', i === this.activeIndex ? 'false' : 'true');
-                }
+            // Track the quiet garment label directly underneath whichever piece is open!
+            if (captionEl) {
+                const open = this.openIndex;
+                const st = open !== null ? this.springs[open] : null;
+                const shiftX = st ? clamp(st.x, -(this.stageW * 0.34), this.stageW * 0.34) : 0;
+                captionEl.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
+                captionEl.style.opacity = open !== null ? '1' : '0';
             }
         },
 
-        // ---- Navigation ---------------------------------------------------
+        // ---- Pointer hover (instant boutique feel!) & navigation ----------
+
+        onStageEnter(event) {
+            if (event.pointerType && event.pointerType !== 'mouse') return;
+            this.hoveringStage = true;
+            this.stopAutoPeek();
+        },
+
+        onStageLeave(event) {
+            if (event.pointerType && event.pointerType !== 'mouse') return;
+            this.hoveringStage = false;
+            if (!this.isMobile && !this.spotlight) {
+                // Fold all garments back into clean resting side-profile (like video frame_009!)
+                this.openIndex = null;
+            }
+            this.startAutoPeek(2400);
+        },
+
+        onItemEnter(index, event) {
+            if (this.spotlight || this.drag || this.isMobile) return;
+            if (event.pointerType && event.pointerType !== 'mouse') return;
+            this.hoveringStage = true;
+            this.stopAutoPeek();
+            this.activeIndex = index;
+            this.openIndex = index;
+        },
+
+        onItemFocus(index) {
+            if (this.spotlight || this.drag) return;
+            this.activeIndex = index;
+            this.openIndex = index;
+        },
+
+        onItemClick(index) {
+            if (this.suppressClick) return;
+            if (this.isMobile && index !== this.activeIndex) {
+                this.goTo(index);
+                return;
+            }
+            this.activeIndex = index;
+            this.openIndex = index;
+            this.openSpotlight();
+        },
 
         step(delta) {
             this.goTo(this.activeIndex + delta);
         },
 
-        goTo(index, { animate = true } = {}) {
+        goTo(index) {
             const target = clamp(index, 0, this.items.length - 1);
             const changed = target !== this.activeIndex;
             const previous = this.items[this.activeIndex];
             this.activeIndex = target;
+            this.openIndex = target;
 
-            // A garment you step away from returns to its front view.
             if (changed && previous && this.sideByItemId[previous.id] === 'back') {
                 this.sideByItemId[previous.id] = 'front';
                 this.syncFlip(previous.id);
@@ -763,50 +647,13 @@ export default function rackRack(items = [], labels = {}) {
                 this.$nextTick(() => {
                     const item = this.activeItem;
                     if (item) this.paintItem(item.id);
-                    const dialog = document.getElementById(this.uid + '-spot');
-                    if (dialog) dialog.scrollTop = 0;
                 });
             }
 
-            if (this.reducedMotion || !animate) {
-                this.pos = target;
-                this.velocity = 0;
-                this.render(0);
-
-                return;
-            }
-        },
-
-        tick(now) {
-            const dt = Math.min(0.032, Math.max(0.001, (now - this.lastTime) / 1000));
-            this.lastTime = now;
-            this.clock += dt;
-
-            const target = this.activeIndex;
-            const moving = Math.abs(this.pos - target) > 0.0005 || Math.abs(this.velocity) > 0.01;
-
-            if (moving && !this.drag) {
-                const steps = Math.max(1, Math.ceil(dt / SPRING_STEP));
-                const h = dt / steps;
-
-                for (let i = 0; i < steps; i++) {
-                    const accel = -SPRING_STIFFNESS * (this.pos - target) - SPRING_DAMPING * this.velocity;
-                    this.velocity += accel * h;
-                    this.pos += this.velocity * h;
-                }
-
-                if (Math.abs(this.pos - target) < 0.0015 && Math.abs(this.velocity) < 0.02) {
-                    this.pos = target;
-                    this.velocity = 0;
-                }
-            }
-
-            this.render(now);
-            this.rafId = requestAnimationFrame((next) => this.tick(next));
+            if (this.reducedMotion) this.snapAll();
         },
 
         onArrow(side, event) {
-            if (event?.defaultPrevented) return;
             event?.preventDefault();
             event?.stopPropagation();
             this.step(side * this.dirSign);
@@ -814,102 +661,24 @@ export default function rackRack(items = [], labels = {}) {
 
         onKeydown(event) {
             if (this.spotlight) return;
-
-            if (event.key === 'ArrowLeft') {
-                this.onArrow(-1, event);
-            } else if (event.key === 'ArrowRight') {
-                this.onArrow(1, event);
-            }
+            if (event.key === 'ArrowLeft') this.onArrow(-1, event);
+            else if (event.key === 'ArrowRight') this.onArrow(1, event);
         },
 
-        onWheel(event) {
-            if (this.spotlight || this.items.length < 2) return;
-            if (Math.abs(event.deltaX) < Math.abs(event.deltaY) * 1.2) return;
+        onWheel() {},
 
-            event.preventDefault();
-            this.wheelAccum += event.deltaX * this.dirSign;
-
-            if (this.wheelTimer) clearTimeout(this.wheelTimer);
-            this.wheelTimer = setTimeout(() => {
-                this.wheelAccum = 0;
-            }, 140);
-
-            if (Math.abs(this.wheelAccum) > 30) {
-                const direction = this.wheelAccum > 0 ? 1 : -1;
-                this.wheelAccum = 0;
-                this.step(direction);
-            }
-        },
-
-        // ---- Hover / focus ------------------------------------------------
-
-        /**
-         * Pull a neighbour out only when the pointer comes to rest on it.
-         * Moving the pointer across a garment toward the colour tags (or to the
-         * arrows) must never switch the rail by accident.
-         */
-        onItemEnter(index, event) {
-            if (this.spotlight || this.drag || this.suppressClick) return;
-            if (event.pointerType && event.pointerType !== 'mouse') return;
-
-            this.hoverIndex = index;
-            clearTimeout(this.hoverTimer);
-            if (index === this.activeIndex) return;
-            if (performance.now() < this.hoverCooldown) return;
-
-            this.hoverTimer = setTimeout(() => {
-                if (this.drag || this.spotlight || this.hoverIndex !== index) return;
-                if (this.suppressClick) return;
-                this.hoverCooldown = performance.now() + 120;
-                this.goTo(index);
-            }, 55);
-        },
-
-        onItemLeave(index, event) {
-            if (event.pointerType && event.pointerType !== 'mouse') return;
-            if (this.hoverIndex === index) {
-                this.hoverIndex = null;
-            }
-            clearTimeout(this.hoverTimer);
-        },
-
-        /**
-         * Hover intent: every pointer move inside a card restarts the dwell
-         * timer, so the rail only switches when the pointer truly comes to rest.
-         */
-        trackHoverMove() {
-            const index = this.hoverIndex;
-            if (index === null || index === this.activeIndex) return;
-
-            clearTimeout(this.hoverTimer);
-            this.hoverTimer = setTimeout(() => {
-                if (this.drag || this.spotlight || this.hoverIndex !== index || this.suppressClick) return;
-                this.hoverCooldown = performance.now() + 120;
-                this.goTo(index);
-            }, 55);
-        },
-
-        onItemFocus(index) {
-            if (this.spotlight || this.drag) return;
-            if (index !== this.activeIndex) this.goTo(index);
-        },
-
-        // ---- Pointer drag with momentum -----------------------------------
+        // ---- Mobile touch swipe -------------------------------------------
 
         onPointerDown(event) {
-            if (this.spotlight || this.items.length < 2) return;
-            if (event.pointerType === 'mouse' && event.button !== 0) return;
+            if (!this.isMobile || this.spotlight || this.items.length < 2) return;
             if (event.target.closest?.('[data-no-drag]')) return;
-
-            clearTimeout(this.hoverTimer);
-            this.hoverIndex = null;
-
+            this.stopAutoPeek();
             this.drag = {
                 id: event.pointerId,
                 startX: event.clientX,
                 startY: event.clientY,
-                startPos: this.pos,
-                lastPos: this.pos,
+                startPos: this.mPos,
+                lastPos: this.mPos,
                 lastTime: performance.now(),
                 locked: false,
             };
@@ -917,89 +686,44 @@ export default function rackRack(items = [], labels = {}) {
 
         onPointerMove(event) {
             const drag = this.drag;
-            if (!drag || event.pointerId !== drag.id) {
-                if (!drag && event.pointerType === 'mouse') this.trackHoverMove(event);
-                return;
-            }
-
+            if (!drag || event.pointerId !== drag.id) return;
             const dx = event.clientX - drag.startX;
             const dy = event.clientY - drag.startY;
-
             if (!drag.locked) {
                 if (Math.abs(dx) < 7 && Math.abs(dy) < 7) return;
-
-                // A mostly vertical gesture is a page scroll, not a rail drag.
                 if (Math.abs(dy) > Math.abs(dx)) {
                     this.drag = null;
-
                     return;
                 }
-
                 drag.locked = true;
-                this.velocity = 0;
-
-                try {
-                    this.$refs.stage.setPointerCapture(event.pointerId);
-                } catch (error) {
-                    // Pointer capture is optional; the drag still works inside the stage.
-                }
-                this.$refs.stage.classList.add('is-dragging');
+                this.mVel = 0;
+                try { this.$refs.stage.setPointerCapture(event.pointerId); } catch {}
             }
-
-            const unit = Math.max(160, this.cardWidth * 0.82);
+            const unit = Math.max(140, this.cardW * 0.78);
             const now = performance.now();
             const dt = Math.max(8, now - drag.lastTime) / 1000;
-            const nextPos = clamp(
-                drag.startPos - (dx * this.dirSign) / unit,
-                -0.35,
-                this.items.length - 1 + 0.35,
-            );
-            const instant = (nextPos - drag.lastPos) / dt;
-
-            this.velocity = clamp(this.velocity * 0.6 + instant * 0.4, -14, 14);
+            const nextPos = clamp(drag.startPos - (dx * this.dirSign) / unit, -0.35, this.items.length - 1 + 0.35);
+            this.mVel = clamp(this.mVel * 0.6 + ((nextPos - drag.lastPos) / dt) * 0.4, -12, 12);
             drag.lastPos = nextPos;
             drag.lastTime = now;
-            this.pos = nextPos;
-            this.render(now);
+            this.mPos = nextPos;
         },
 
         onPointerUp(event) {
             const drag = this.drag;
             if (!drag || event.pointerId !== drag.id) return;
-
             this.drag = null;
-            const stage = this.$refs.stage;
-            stage.classList.remove('is-dragging');
-            try {
-                stage.releasePointerCapture?.(event.pointerId);
-            } catch (error) {
-                // Capture may already be released by the browser.
-            }
-
+            try { this.$refs.stage.releasePointerCapture?.(event.pointerId); } catch {}
             if (!drag.locked) return;
-
-            // The browser fires a click right after the drag; swallow it once.
             this.suppressClick = true;
-            // Hover re-fires on the card under the cursor after capture is
-            // released; keep it from snapping the rail back after a drag.
-            this.hoverCooldown = performance.now() + 450;
-            clearTimeout(this.hoverTimer);
-            setTimeout(() => {
-                this.suppressClick = false;
-            }, 60);
-
-            const momentum = this.reducedMotion ? 0 : clamp(this.velocity * 0.05, -0.65, 0.65);
-            this.goTo(Math.round(this.pos + momentum));
+            setTimeout(() => { this.suppressClick = false; }, 60);
+            const momentum = this.reducedMotion ? 0 : clamp(this.mVel * 0.05, -0.6, 0.6);
+            this.goTo(Math.round(this.mPos + momentum));
         },
 
-        onItemClick(index) {
-            if (this.suppressClick) return;
-
-            if (index === this.activeIndex) {
-                this.openSpotlight();
-            } else {
-                this.goTo(index);
-            }
+        onWindowResize() {
+            this.measure();
+            this.snapAll();
         },
 
         // ---- Spotlight ----------------------------------------------------
@@ -1007,11 +731,8 @@ export default function rackRack(items = [], labels = {}) {
         openSpotlight() {
             const item = this.activeItem;
             if (!item || this.spotlight) return;
-
             this.spotlight = true;
-            this.hoverIndex = null;
-            clearTimeout(this.hoverTimer);
-            this.stopAutoScroll();
+            this.stopAutoPeek();
             document.body.classList.add('rack-lock');
             this.preloadAround();
             this.$nextTick(() => {
@@ -1022,32 +743,25 @@ export default function rackRack(items = [], labels = {}) {
 
         closeSpotlight() {
             if (!this.spotlight) return;
-
             this.spotlight = false;
             document.body.classList.remove('rack-lock');
-            this.startAutoScroll(2800);
+            this.startAutoPeek(2600);
             this.$nextTick(() => {
                 const item = this.activeItem;
                 if (item) this.paintItem(item.id, { includeModal: false });
-                const target = this.els[this.activeIndex]?.querySelector('.rack-card');
-                if (target instanceof HTMLElement) target.focus({ preventScroll: true });
             });
         },
 
         onDialogKeydown(event) {
             if (event.key !== 'Tab') return;
-
             const dialog = document.getElementById(this.uid + '-spot');
             if (!dialog) return;
-
             const focusable = Array.from(
                 dialog.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'),
             ).filter((el) => el.offsetParent !== null);
             if (!focusable.length) return;
-
             const first = focusable[0];
             const last = focusable[focusable.length - 1];
-
             if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
                 event.preventDefault();
                 last.focus();
