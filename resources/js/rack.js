@@ -1,24 +1,22 @@
 /**
- * Physical boutique 3D clothing rail — faithful to the reference video.
+ * Physical boutique 3D clothing rail — exact motion-graphic fidelity to reference video.
  *
- * Desktop behaviour (>= 768px):
- *   Every garment owns a fixed home slot on the chrome bar, hanging at a
- *   lush ~62deg side profile when resting. Gliding the cursor across the rail
- *   (or slow idle auto-peek when untouched) opens the targeted garment RIGHT
- *   IN ITS OWN SLOT (rotateY -> 0deg) while neighbouring garments smoothly
- *   part left and right with spring physics and the caption tracks directly
- *   underneath the opened garment.
- *
- * Mobile behaviour (< 768px):
- *   Centers the active garment cleanly with touch swipe and top arrows.
+ * Highlights:
+ *  - Airy 7-garment architectural steel rail where every hook stays strictly inside brackets
+ *  - Crisp ~72deg resting side-profile with spring-physics parting & velocity-coupled sway
+ *  - Caption tracks smoothly underneath whichever garment is opened; SEE AVAILABILITY stays centered
+ *  - Slow idle auto-peek when untouched; instant hover tracking on desktop; swipe on mobile
+ *  - Seamless FLIP flying zoom-to-spotlight directly from the clicked garment's live rail slot
+ *  - 60fps organic multi-crest liquid-drip SVG clipPath color wash on colorway switch
+ *  - Realistic damped pendulum swing on clicked paper hang-tags + 3D FRONT|BACK hanger flip
  */
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-const SPRING_K = 240;
-const SPRING_D = 26;
+const SPRING_K = 235;
+const SPRING_D = 25;
 const SPRING_STEP = 0.008;
-const WIPE_MS = 520;
-const AUTO_PEEK_MS = 2800;
+const WIPE_MS = 580;
+const AUTO_PEEK_MS = 3200;
 
 function tagInkFor(hex) {
     const clean = String(hex || '').replace('#', '').trim();
@@ -33,27 +31,60 @@ function tagInkFor(hex) {
     return luminance > 0.58 ? '#201811' : '#fbf6ec';
 }
 
+function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+/**
+ * Generate an organic multi-column liquid-wave SVG path in objectBoundingBox [0..1]
+ * sweeping upward from bottom hem (p=0) to collar (p=1), replicating video frame f_45.
+ */
+function buildLiquidWavePath(progress) {
+    const baseY = 1.12 - progress * 1.28; // sweeps 1.12 -> -0.16
+    const waveAmp = Math.sin(progress * Math.PI) * 0.072; // strongest mid-wash, flat at start & finish
+    const cols = 16;
+    const pts = [];
+
+    for (let i = 0; i <= cols; i++) {
+        const x = i / cols;
+        // Multi-frequency staggered organic drip wave crests (5-6 smooth undulating columns)
+        const harmonic =
+            Math.sin(x * Math.PI * 6.0 + 0.4) * 0.55 +
+            Math.sin(x * Math.PI * 11.0 - progress * 4.2) * 0.30 +
+            Math.cos(x * Math.PI * 3.0 + 1.1) * 0.15;
+        const y = clamp(baseY + harmonic * waveAmp, -0.05, 1.05);
+        pts.push(`${x.toFixed(4)},${y.toFixed(4)}`);
+    }
+
+    return `M0,1.05 L0,${pts[0].split(',')[1]} ` +
+        pts.slice(1).map((p) => `L${p}`).join(' ') +
+        ' L1,1.05 Z';
+}
+
 export default function rackRack(items = [], labels = {}) {
     return {
         items,
         labels,
         activeIndex: items.length > 2 ? Math.floor(items.length / 2) : 0,
-        openIndex: items.length > 2 ? Math.floor(items.length / 2) : 0, // null = all folded in side profile
+        openIndex: items.length > 2 ? Math.floor(items.length / 2) : 0,
         selectedVariantByItemId: {},
         sideByItemId: {},
         spotlight: false,
+        spotlightSettled: false,
+        swingingColorId: null,
         uid: '',
 
-        // Per-item spring physics state (desktop accordion) + mobile rail pos
+        // Per-item spring physics state + mobile rail pos
         springs: [],
         mPos: 0,
         mVel: 0,
         rafId: null,
+        waveRafId: null,
         lastTime: 0,
         clock: 0,
         dirSign: 1,
         stageW: 1200,
-        railW: 840,
+        railW: 860,
         cardW: 260,
         isMobile: false,
         reducedMotion: false,
@@ -65,6 +96,8 @@ export default function rackRack(items = [], labels = {}) {
         hoveringStage: false,
         autoDir: 1,
         autoTimer: null,
+        swingTimer: null,
+        closeTimer: null,
         wipeTimers: {},
         wipeBusy: {},
         shown: {},
@@ -100,8 +133,7 @@ export default function rackRack(items = [], labels = {}) {
                 return { x: t.x, vx: 0, rot: t.rot, vrot: 0, z: t.z, vz: 0, s: t.s, vs: 0 };
             });
 
-            this.render(0);
-
+            this.render();
             this.$nextTick(() => this.paintItem(this.activeItem?.id, { includeModal: true }));
 
             this.resizeObserver = new ResizeObserver(() => {
@@ -117,9 +149,12 @@ export default function rackRack(items = [], labels = {}) {
 
         destroy() {
             if (this.rafId) cancelAnimationFrame(this.rafId);
+            if (this.waveRafId) cancelAnimationFrame(this.waveRafId);
             this.resizeObserver?.disconnect();
             this.motionQuery?.removeEventListener?.('change', this.onMotionChange);
             this.stopAutoPeek();
+            clearTimeout(this.swingTimer);
+            clearTimeout(this.closeTimer);
             for (const key of Object.keys(this.wipeTimers)) clearTimeout(this.wipeTimers[key]);
             document.body.classList.remove('rack-lock');
         },
@@ -213,15 +248,17 @@ export default function rackRack(items = [], labels = {}) {
         preloadAround() {
             const item = this.activeItem;
             if (!item) return;
-            this.preload(this.frontUrl(item, this.colorFor(item)));
-            if (this.hasBack(item)) this.preload(this.backUrl(item, this.colorFor(item)));
+            for (const c of item.colors || []) {
+                this.preload(this.frontUrl(item, c));
+                if (c.back_image) this.preload(c.back_image);
+            }
             for (const offset of [-1, 1]) {
                 const neighbour = this.items[this.activeIndex + offset];
                 if (neighbour) this.preload(this.frontUrl(neighbour, this.colorFor(neighbour)));
             }
         },
 
-        // ---- Slow in-place auto-peek (opens garments in place until hovered) ----
+        // ---- Slow idle auto-peek -----------------------------------------
 
         startAutoPeek(delay = AUTO_PEEK_MS) {
             this.stopAutoPeek();
@@ -229,7 +266,7 @@ export default function rackRack(items = [], labels = {}) {
             this.autoTimer = setTimeout(() => {
                 this.autoTimer = null;
                 if (this.spotlight || this.drag || this.hoveringStage || document.hidden || this.reducedMotion) {
-                    this.startAutoPeek(1200);
+                    this.startAutoPeek(1400);
                     return;
                 }
                 const last = this.items.length - 1;
@@ -247,22 +284,22 @@ export default function rackRack(items = [], labels = {}) {
             }
         },
 
-        // ---- Image layers, vertical wipe and flip -------------------------
+        // ---- Image layers, 60fps liquid-drip wash & 3D flip ---------------
 
         itemLayers(itemId, { includeModal = true } = {}) {
             const layers = [];
-            const collect = (root) => {
+            const collect = (root, isModal) => {
                 if (!root) return;
                 root.querySelectorAll('[data-face]').forEach((face) => {
                     const base = face.querySelector('[data-layer="base"]');
                     const wipe = face.querySelector('[data-layer="wipe"]');
-                    if (base) layers.push({ side: face.dataset.face, base, wipe });
+                    if (base) layers.push({ side: face.dataset.face, base, wipe, isModal });
                 });
             };
             const index = this.itemIndex(itemId);
-            if (index >= 0) collect(this.els[index]);
+            if (index >= 0) collect(this.els[index], false);
             if (includeModal && this.spotlight && String(this.activeItem?.id) === String(itemId)) {
-                collect(document.getElementById(this.uid + '-spot'));
+                collect(document.getElementById(this.uid + '-spot'), true);
             }
             return layers;
         },
@@ -279,13 +316,18 @@ export default function rackRack(items = [], labels = {}) {
             }
         },
 
+        setWavePath(progress) {
+            const pathEl = document.getElementById(this.uid + '-wave-path');
+            if (pathEl) {
+                pathEl.setAttribute('d', buildLiquidWavePath(progress));
+            }
+        },
+
         resetLayer(key, base, wipe, url) {
             clearTimeout(this.wipeTimers[key]);
             this.wipeBusy[key] = false;
             if (wipe) {
                 wipe.classList.remove('is-wiping');
-                wipe.style.transition = 'none';
-                wipe.style.clipPath = 'inset(0 0 100% 0)';
                 wipe.dataset.target = '';
             }
             if (!base) return;
@@ -308,41 +350,30 @@ export default function rackRack(items = [], labels = {}) {
                 const key = itemId + ':' + side;
                 this.resetLayer(key, base, wipe, side === 'back' ? back : front);
             }
+            this.setWavePath(0);
             this.shown[itemId] = front;
             this.syncFlip(itemId);
-        },
-
-        finishWipe(key, base, wipe, url) {
-            this.wipeBusy[key] = false;
-            if (base) {
-                base.src = url;
-                base.style.visibility = '';
-            }
-            if (wipe) {
-                wipe.style.transition = 'none';
-                wipe.classList.remove('is-wiping');
-                wipe.style.clipPath = 'inset(0 0 100% 0)';
-                void wipe.offsetWidth;
-                wipe.style.transition = '';
-                wipe.dataset.target = '';
-            }
         },
 
         switchImages(itemId, { front, back, animate = true }) {
             const item = this.itemById(itemId);
             if (!item) return;
-            for (const { side, base, wipe } of this.itemLayers(itemId)) {
-                const key = itemId + ':' + side;
+            if (this.waveRafId) {
+                cancelAnimationFrame(this.waveRafId);
+                this.waveRafId = null;
+            }
+
+            const layers = this.itemLayers(itemId);
+            const modalWipes = [];
+
+            for (const { side, base, wipe, isModal } of layers) {
+                const key = itemId + ':' + side + (isModal ? ':m' : ':r');
                 const nextUrl = side === 'back' ? back : front;
                 const wasBusy = this.wipeBusy[key];
                 clearTimeout(this.wipeTimers[key]);
                 this.wipeBusy[key] = false;
 
-                if (wipe) {
-                    wipe.style.transition = 'none';
-                    wipe.classList.remove('is-wiping');
-                    wipe.style.clipPath = 'inset(0 0 100% 0)';
-                }
+                if (wipe) wipe.classList.remove('is-wiping');
 
                 if (!nextUrl) {
                     base.removeAttribute('src');
@@ -359,31 +390,60 @@ export default function rackRack(items = [], labels = {}) {
                 }
 
                 const currentUrl = base.getAttribute('src') || '';
-                if (!animate || this.reducedMotion || !wipe || currentUrl === nextUrl) {
+                if (!animate || this.reducedMotion || !wipe || !isModal || currentUrl === nextUrl) {
                     base.src = nextUrl;
                     if (wipe) wipe.dataset.target = '';
-                    void (wipe && wipe.offsetWidth);
-                    if (wipe) wipe.style.transition = '';
                     continue;
                 }
 
                 wipe.src = nextUrl;
                 wipe.dataset.target = nextUrl;
-                wipe.style.transition = 'none';
-                wipe.style.clipPath = 'inset(0 0 100% 0)';
-                void wipe.offsetWidth;
-                wipe.style.transition = '';
-                wipe.style.clipPath = 'inset(0 0 0 0)';
-                wipe.classList.add('is-wiping');
                 this.wipeBusy[key] = true;
-                this.wipeTimers[key] = setTimeout(() => this.finishWipe(key, base, wipe, nextUrl), WIPE_MS + 70);
+                modalWipes.push({ key, base, wipe, nextUrl });
             }
+
+            if (modalWipes.length) {
+                this.setWavePath(0);
+                modalWipes.forEach(({ wipe }) => wipe.classList.add('is-wiping'));
+                const start = performance.now();
+
+                const stepWave = (now) => {
+                    const raw = clamp((now - start) / WIPE_MS, 0, 1);
+                    const eased = easeInOutCubic(raw);
+                    this.setWavePath(eased);
+
+                    if (raw < 1) {
+                        this.waveRafId = requestAnimationFrame(stepWave);
+                    } else {
+                        this.waveRafId = null;
+                        for (const { key, base, wipe, nextUrl } of modalWipes) {
+                            this.wipeBusy[key] = false;
+                            base.src = nextUrl;
+                            wipe.classList.remove('is-wiping');
+                            wipe.dataset.target = '';
+                        }
+                        this.setWavePath(0);
+                    }
+                };
+
+                this.waveRafId = requestAnimationFrame(stepWave);
+            }
+
             this.syncFlip(itemId);
         },
 
         selectColor(itemId, colorId) {
             const item = this.itemById(itemId);
             if (!item) return;
+
+            // Play tactile damped pendulum swing on the clicked hanging tag (matches video f_28!)
+            this.swingingColorId = null;
+            clearTimeout(this.swingTimer);
+            this.$nextTick(() => {
+                this.swingingColorId = colorId;
+                this.swingTimer = setTimeout(() => { this.swingingColorId = null; }, 820);
+            });
+
             if (String(this.selectedVariantByItemId[itemId]) === String(colorId)) return;
             const color = this.colorById(item, colorId);
             if (!color) return;
@@ -407,40 +467,41 @@ export default function rackRack(items = [], labels = {}) {
             this.syncFlip(itemId);
         },
 
-        // ---- Fixed-Rail Accordion Geometry (exact video look!) ------------
+        // ---- Airy Fixed-Rail Accordion Geometry (exact video f_03/f_07) ---
 
         measure() {
             const stage = this.$refs.stage;
             this.stageW = stage ? stage.clientWidth || 1200 : 1200;
             const railEl = stage?.querySelector('.rack-rail');
-            this.railW = railEl ? railEl.offsetWidth || this.stageW * 0.72 : this.stageW * 0.72;
+            this.railW = railEl ? railEl.offsetWidth || this.stageW * 0.7 : this.stageW * 0.7;
             this.isMobile = this.stageW < 768;
             const reference = this.els[0]?.querySelector('.rack-card');
             this.cardW = reference ? reference.offsetWidth || 260 : 260;
         },
 
-        /** Compute exact fixed-rail accordion slot for garment `i` on desktop. */
+        /** Compute exact fixed-rail slot for garment `i` on desktop — airy across ~78% of rail, never out-of-bounds. */
         targetFor(i) {
             const n = this.items.length;
             const dir = this.dirSign;
             const mid = (n - 1) / 2;
             const open = this.openIndex;
 
-            // Measure exact inner clearance between the two chrome end brackets so no hook can ever hang off the rail
-            const safeHalf = Math.max(140, this.railW / 2 - 28);
+            // Exact inner clearance strictly between the two architectural end brackets
+            const safeHalf = Math.max(140, this.railW / 2 - 34);
             const hasOpen = open !== null && open >= 0 && open < n;
 
-            // Reserve comfortable width for the opened front-facing garment (clamped to rail width on narrow tablets)
-            const rawOpenExtra = clamp(this.cardW * 0.39, 76, 118);
-            const maxOpenExtra = Math.max(36, safeHalf * 0.34);
+            // Generous parting space around the opened front-facing garment
+            const rawOpenExtra = clamp(this.cardW * 0.42, 74, 128);
+            const maxOpenExtra = Math.max(40, safeHalf * 0.34);
             const openExtra = hasOpen ? Math.min(rawOpenExtra, maxOpenExtra) : 0;
 
-            // Pack resting garments strictly inside the remaining inner rail span
-            const availForSteps = hasOpen ? Math.max(80, safeHalf * 2 - openExtra * 2) : safeHalf * 2;
-            const maxStepByRail = n > 1 ? availForSteps / (n - 1) : 76;
-            const baseStep = clamp(maxStepByRail, 28, 76);
+            // Fill ~80% of the chrome rail evenly (no cramped bunching in the center!)
+            const desiredHalfSpan = safeHalf * (hasOpen ? 0.90 : 0.78);
+            const availForSteps = hasOpen
+                ? Math.max(80, desiredHalfSpan * 2 - openExtra * 2)
+                : desiredHalfSpan * 2;
+            const baseStep = n > 1 ? clamp(availForSteps / (n - 1), 30, 108) : 90;
 
-            // Compute raw slot position for any index `k`
             const rawX = (k) => {
                 let x = (k - mid) * baseStep;
                 if (hasOpen && k !== open) {
@@ -449,28 +510,27 @@ export default function rackRack(items = [], labels = {}) {
                 return x;
             };
 
-            // Center-shift the cluster when an edge garment opens, guaranteeing [minX, maxX] ⊆ [-safeHalf, +safeHalf]
             const minRaw = rawX(0);
             const maxRaw = rawX(n - 1);
-            let groupShift = hasOpen ? (mid - open) * (baseStep * 0.22) : 0;
+            let groupShift = hasOpen ? (mid - open) * (baseStep * 0.18) : 0;
             if (minRaw + groupShift < -safeHalf) groupShift = -safeHalf - minRaw;
             if (maxRaw + groupShift > safeHalf) groupShift = safeHalf - maxRaw;
 
             const x = clamp(rawX(i) + groupShift, -safeHalf, safeHalf);
-            let rot = 62;
+            let rot = 72; // crisp sculpted side-profile matching reference video
             let z = 0;
-            let s = 0.96;
+            let s = 0.98;
 
             if (hasOpen) {
                 if (i === open) {
                     rot = 0;
-                    z = 85;
-                    s = 1.04;
+                    z = 95;
+                    s = 1.05;
                 } else {
                     const side = i < open ? -1 : 1;
-                    rot = side < 0 ? 64 : -64;
+                    rot = side < 0 ? 73 : -73;
                     z = -18;
-                    s = 0.95;
+                    s = 0.97;
                 }
             }
 
@@ -484,7 +544,7 @@ export default function rackRack(items = [], labels = {}) {
             }
             this.mPos = this.activeIndex;
             this.mVel = 0;
-            this.render(0);
+            this.render();
         },
 
         tick(now) {
@@ -524,7 +584,7 @@ export default function rackRack(items = [], labels = {}) {
                 }
             }
 
-            this.render(now);
+            this.render();
             this.rafId = requestAnimationFrame((next) => this.tick(next));
         },
 
@@ -549,7 +609,7 @@ export default function rackRack(items = [], labels = {}) {
                     const sign = offset > 0 ? 1 : -1;
                     const near = clamp(1 - abs, 0, 1);
                     const x = (offset * spacing + sign * gap * Math.min(abs, 1)) * dir;
-                    const tilt = abs < 0.001 ? 0 : -dir * sign * Math.min(68, abs * 58);
+                    const tilt = abs < 0.001 ? 0 : -dir * sign * Math.min(72, abs * 60);
                     const z = 80 * near - Math.min(abs, 3) * 28;
                     const scale = 1.02 - Math.min(abs, 2.5) * 0.05;
                     const edgeFade = clamp((railHalf - Math.abs(x)) / 32, 0, 1);
@@ -560,13 +620,13 @@ export default function rackRack(items = [], labels = {}) {
                     el.classList.toggle('is-active', i === this.activeIndex);
                     swingEl.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
                     swingEl.style.opacity = hidden ? '0' : edgeFade.toFixed(3);
-                    swingEl.style.setProperty('--garment-b', (0.92 + near * 0.08).toFixed(3));
+                    swingEl.style.setProperty('--garment-b', (0.93 + near * 0.07).toFixed(3));
                 }
-                if (captionEl) captionEl.style.transform = 'translateX(0px)';
+                if (captionEl) captionEl.style.transform = 'translate3d(0px, 0, 0)';
                 return;
             }
 
-            // Desktop: true fixed boutique rail accordion!
+            // Desktop: fixed architectural chrome rail with fluid spring parting & natural pendulum sway
             for (let i = 0; i < this.els.length; i++) {
                 const el = this.els[i];
                 const swingEl = el.querySelector('.rack-swing');
@@ -575,9 +635,9 @@ export default function rackRack(items = [], labels = {}) {
 
                 const isOpen = this.openIndex === i;
                 const sway = swayOn
-                    ? Math.sin(t * 1.15 + i * 1.7) * (isOpen ? 0.25 : 0.45) + clamp(-st.vx * 0.0045, -4, 4)
+                    ? Math.sin(t * 1.1 + i * 1.55) * (isOpen ? 0.22 : 0.42) + clamp(-st.vx * 0.0055, -5.5, 5.5)
                     : 0;
-                const openFactor = clamp(1 - Math.abs(st.rot) / 62, 0, 1);
+                const openFactor = clamp(1 - Math.abs(st.rot) / 72, 0, 1);
                 const zIdx = isOpen ? 90 : 40 - Math.abs(i - (this.openIndex ?? Math.floor(this.items.length / 2)));
 
                 el.style.zIndex = String(zIdx);
@@ -587,18 +647,21 @@ export default function rackRack(items = [], labels = {}) {
                     `translate3d(${st.x.toFixed(2)}px, 0, ${st.z.toFixed(1)}px) ` +
                     `rotateY(${st.rot.toFixed(2)}deg) scale(${st.s.toFixed(3)}) rotateZ(${sway.toFixed(2)}deg)`;
                 swingEl.style.opacity = '1';
-                swingEl.style.setProperty('--garment-b', (0.93 + openFactor * 0.07).toFixed(3));
+                swingEl.style.setProperty('--garment-b', (0.94 + openFactor * 0.06).toFixed(3));
             }
 
-            // Keep the garment label cleanly centered right above the SEE AVAILABILITY pill
+            // Quiet caption tracks smoothly underneath the opened garment (clamped cleanly inside viewport!)
             if (captionEl) {
                 const open = this.openIndex;
-                captionEl.style.transform = 'translate3d(0px, 0, 0)';
-                captionEl.style.opacity = open !== null ? '1' : '0.88';
+                const st = open !== null ? this.springs[open] : null;
+                const maxShift = Math.max(0, this.railW / 2 - 110);
+                const shiftX = st ? clamp(st.x, -maxShift, maxShift) : 0;
+                captionEl.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
+                captionEl.style.opacity = open !== null ? '1' : '0';
             }
         },
 
-        // ---- Pointer hover (instant boutique feel!) & navigation ----------
+        // ---- Hover, focus, click & navigation -----------------------------
 
         onStageEnter(event) {
             if (event.pointerType && event.pointerType !== 'mouse') return;
@@ -610,10 +673,9 @@ export default function rackRack(items = [], labels = {}) {
             if (event.pointerType && event.pointerType !== 'mouse') return;
             this.hoveringStage = false;
             if (!this.isMobile && !this.spotlight) {
-                // Fold all garments back into clean resting side-profile (like video frame_009!)
                 this.openIndex = null;
             }
-            this.startAutoPeek(2400);
+            this.startAutoPeek(2600);
         },
 
         onItemEnter(index, event) {
@@ -632,7 +694,7 @@ export default function rackRack(items = [], labels = {}) {
             this.openIndex = index;
         },
 
-        onItemClick(index) {
+        onItemClick(index, event) {
             if (this.suppressClick) return;
             if (this.isMobile && index !== this.activeIndex) {
                 this.goTo(index);
@@ -640,7 +702,7 @@ export default function rackRack(items = [], labels = {}) {
             }
             this.activeIndex = index;
             this.openIndex = index;
-            this.openSpotlight();
+            this.openSpotlight(event);
         },
 
         step(delta) {
@@ -743,30 +805,95 @@ export default function rackRack(items = [], labels = {}) {
             this.snapAll();
         },
 
-        // ---- Spotlight ----------------------------------------------------
+        // ---- Seamless FLIP Flying Zoom-to-Spotlight -----------------------
+
+        sourceCardRect() {
+            const idx = this.openIndex !== null ? this.openIndex : this.activeIndex;
+            const card = this.els[idx]?.querySelector('.rack-card');
+            return card ? card.getBoundingClientRect() : null;
+        },
 
         openSpotlight() {
             const item = this.activeItem;
             if (!item || this.spotlight) return;
+            clearTimeout(this.closeTimer);
+
+            const fromRect = this.sourceCardRect();
             this.spotlight = true;
+            this.spotlightSettled = false;
             this.stopAutoPeek();
             document.body.classList.add('rack-lock');
             this.preloadAround();
+
             this.$nextTick(() => {
                 this.paintItem(item.id);
-                document.getElementById(this.uid + '-spot')?.focus();
+                const flyer = document.getElementById(this.uid + '-flyer');
+
+                if (flyer && fromRect && !this.reducedMotion) {
+                    const toRect = flyer.getBoundingClientRect();
+                    if (toRect.width > 10 && fromRect.width > 10) {
+                        const dx = (fromRect.left + fromRect.width / 2) - (toRect.left + toRect.width / 2);
+                        const dy = (fromRect.top + fromRect.height / 2) - (toRect.top + toRect.height / 2);
+                        const s = clamp(fromRect.height / toRect.height, 0.45, 1.15);
+
+                        flyer.style.transition = 'none';
+                        flyer.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+                        void flyer.offsetWidth;
+                        flyer.style.transition = 'transform 0.54s cubic-bezier(0.22, 1, 0.36, 1)';
+                        requestAnimationFrame(() => {
+                            flyer.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                            this.spotlightSettled = true;
+                        });
+                    } else {
+                        this.spotlightSettled = true;
+                    }
+                } else {
+                    this.spotlightSettled = true;
+                }
+
+                document.getElementById(this.uid + '-spot')?.focus({ preventScroll: true });
             });
         },
 
         closeSpotlight() {
             if (!this.spotlight) return;
-            this.spotlight = false;
-            document.body.classList.remove('rack-lock');
-            this.startAutoPeek(2600);
-            this.$nextTick(() => {
-                const item = this.activeItem;
-                if (item) this.paintItem(item.id, { includeModal: false });
-            });
+            clearTimeout(this.closeTimer);
+
+            const flyer = document.getElementById(this.uid + '-flyer');
+            const toRect = this.sourceCardRect();
+
+            if (flyer && toRect && !this.reducedMotion) {
+                const curRect = flyer.getBoundingClientRect();
+                if (curRect.width > 10 && toRect.width > 10) {
+                    const dx = (toRect.left + toRect.width / 2) - (curRect.left + curRect.width / 2);
+                    const dy = (toRect.top + toRect.height / 2) - (curRect.top + curRect.height / 2);
+                    const s = clamp(toRect.height / curRect.height, 0.45, 1.15);
+                    flyer.style.transition = 'transform 0.36s cubic-bezier(0.32, 0.72, 0, 1)';
+                    flyer.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+                }
+            }
+
+            this.spotlightSettled = false;
+
+            const finish = () => {
+                this.spotlight = false;
+                document.body.classList.remove('rack-lock');
+                if (flyer) {
+                    flyer.style.transition = 'none';
+                    flyer.style.transform = '';
+                }
+                this.startAutoPeek(2800);
+                this.$nextTick(() => {
+                    const item = this.activeItem;
+                    if (item) this.paintItem(item.id, { includeModal: false });
+                });
+            };
+
+            if (this.reducedMotion) {
+                finish();
+            } else {
+                this.closeTimer = setTimeout(finish, 330);
+            }
         },
 
         onDialogKeydown(event) {

@@ -9,55 +9,39 @@
     ];
     $marquee = __('rack.marquee');
 
-    // Pick readable ink for a colour tag paper.
-    $inkFor = function (?string $hex): string {
-        $hex = ltrim((string) $hex, '#');
-        if (strlen($hex) === 3) {
-            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
-        }
-        if (strlen($hex) !== 6 || ! ctype_xdigit($hex)) {
-            return '#201811';
-        }
-        $r = hexdec(substr($hex, 0, 2)) / 255;
-        $g = hexdec(substr($hex, 2, 2)) / 255;
-        $b = hexdec(substr($hex, 4, 2)) / 255;
-        $luminance = 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
-
-        return $luminance > 0.6 ? '#201811' : '#fbf6ec';
-    };
-
     foreach ($products as $product) {
         $main = $product->main_image ? media_url($product->main_image) : '';
         $productImages = $product->images ?? collect();
+        $primaryColorId = optional($productImages->firstWhere('is_main', true))->color_id
+            ?? optional($productImages->first())->color_id;
+
         $unassigned = $productImages->filter(fn ($img) => blank($img->color_id));
         $productFront = optional($unassigned->firstWhere('kind', 'front'))->path;
         $productBack = optional($unassigned->firstWhere('kind', 'back'))->path;
-        $productProfile = optional($unassigned->firstWhere('kind', 'profile'))->path;
 
         $activeVariants = $product->variants
             ->where('is_active', true)
             ->filter(fn ($variant) => $variant->color);
         $groups = $activeVariants->groupBy('color_id');
-        $colors = [];
 
+        // Guarantee the product's primary hero colorway appears first on the rail
+        if ($primaryColorId && $groups->has($primaryColorId)) {
+            $primaryGroup = $groups->pull($primaryColorId);
+            $groups = collect([$primaryColorId => $primaryGroup])->union($groups);
+        }
+
+        $colors = [];
         foreach ($groups as $colorId => $variants) {
             $variant = $variants->first();
             $images = $productImages->where('color_id', (int) $colorId)->values();
 
-            $front = optional($images->firstWhere('kind', 'front'))->path;
+            $front = optional($images->firstWhere('kind', 'front'))->path
+                ?: optional($images->first(fn ($img) => blank($img->kind) || $img->kind === 'front'))->path;
             $back = optional($images->firstWhere('kind', 'back'))->path;
-            $profile = optional($images->firstWhere('kind', 'profile'))->path;
 
-            // Legacy rows have no kind on their first image: use it as the front.
-            // Never promote a back or profile shot to the front view.
-            if (! $front) {
-                $front = optional($images->first(fn ($img) => blank($img->kind) || $img->kind === 'front'))->path;
-            }
-            // Single-colour products can use the unassigned product images.
             if ($groups->count() === 1) {
                 $front = $front ?: $productFront;
                 $back = $back ?: $productBack;
-                $profile = $profile ?: $productProfile;
             }
 
             $colors[] = [
@@ -68,7 +52,6 @@
                 'in_stock' => $variants->contains(fn ($v) => $v->stock > 0 && $v->is_active),
                 'front_image' => $front ? media_url($front) : $main,
                 'back_image' => $back ? media_url($back) : null,
-                'profile_image' => $profile ? media_url($profile) : null,
             ];
         }
 
@@ -84,7 +67,6 @@
             'sold_out' => $product->is_sold_out,
             'front_image' => $main,
             'back_image' => $productBack ? media_url($productBack) : null,
-            'profile_image' => $productProfile ? media_url($productProfile) : null,
             'colors' => $colors,
         ];
     }
@@ -98,6 +80,7 @@
              @resize.window="onWindowResize()">
 
             <div class="rack-stage" x-ref="stage"
+                 :class="{ 'is-spotlight': spotlight }"
                  tabindex="0"
                  role="region"
                  aria-roledescription="carousel"
@@ -110,7 +93,7 @@
                  @pointerleave="onStageLeave($event)"
                  @wheel="onWheel($event)">
 
-                {{-- Top chrome rail with wall-mount end brackets. --}}
+                {{-- Architectural brushed-steel rail with flanged wall-mount brackets --}}
                 <div class="rack-rail" aria-hidden="true">
                     <span class="rack-rail-pipe"></span>
                     <span class="rack-rail-bracket rack-rail-bracket--start"></span>
@@ -129,26 +112,24 @@
                                 <svg viewBox="0 0 80 56" focusable="false" aria-hidden="true">
                                     <defs>
                                         <linearGradient id="rack-chrome-{{ $index }}" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0" stop-color="#d4cfc7"/>
-                                            <stop offset=".45" stop-color="#6b665f"/>
-                                            <stop offset="1" stop-color="#2d2926"/>
+                                            <stop offset="0" stop-color="#e5e0d8"/>
+                                            <stop offset=".45" stop-color="#7c766e"/>
+                                            <stop offset="1" stop-color="#2e2a26"/>
                                         </linearGradient>
                                     </defs>
-                                    {{-- Minimal brushed-chrome hook seated cleanly behind the neckline --}}
-                                    <path d="M40 46 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="2.6" stroke-linecap="round"/>
+                                    <path d="M40 48 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-{{ $index }})" stroke-width="2.5" stroke-linecap="round"/>
                                 </svg>
                             </div>
 
                             <button type="button" class="rack-card"
-                                    @click="onItemClick({{ $index }})"
+                                    @click="onItemClick({{ $index }}, $event)"
                                     @pointerenter="onItemEnter({{ $index }}, $event)"
                                     @focus="onItemFocus({{ $index }})"
                                     aria-label="{{ $item['title'] }}">
-                                <span class="rack-shadow" aria-hidden="true"></span>
                                 <span class="rack-flip" data-flip>
                                     <span class="rack-face rack-face--front" data-face="front">
                                         <img class="rack-img" data-layer="base" src="{{ $firstFront }}" alt="{{ $item['title'] }}"
-                                             loading="{{ $index === 0 ? 'eager' : 'lazy' }}" decoding="async" draggable="false">
+                                             loading="{{ $index === 3 ? 'eager' : 'lazy' }}" decoding="async" draggable="false">
                                         <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">
                                     </span>
                                     <span class="rack-face rack-face--back" data-face="back">
@@ -162,10 +143,7 @@
                     </article>
                 @endforeach
 
-                {{-- Subtle studio floor shadow grounding the garment cluster --}}
-                <div class="rack-floor-shadow" aria-hidden="true"></div>
-
-                {{-- Side arrows: physically left / right; logical prev / next follow the page direction. --}}
+                {{-- Mobile navigation arrows (hidden on desktop to match reference video) --}}
                 <button type="button" class="rack-arrow rack-arrow--left" data-no-drag
                         @click.stop="onArrow(-1, $event)"
                         :disabled="{{ is_rtl() ? '!canNext' : '!canPrev' }}"
@@ -179,7 +157,7 @@
                     <x-icon name="chevron-right" :size="20" />
                 </button>
 
-                {{-- Below-rail readout: caption tracks directly under the opened garment, CTA stays centered like the video. --}}
+                {{-- Below-rail readout: quiet caption tracking under opened garment + centered SEE AVAILABILITY --}}
                 <div class="rack-readout" aria-live="polite">
                     <div class="rack-readout-inner">
                         <p class="rack-readout-line" x-ref="caption">
@@ -189,7 +167,7 @@
                             </template>
                         </p>
                         <div class="rack-readout-actions">
-                            <button type="button" class="rack-cta" data-no-drag @click.stop="openSpotlight()">
+                            <button type="button" class="rack-cta" data-no-drag @click.stop="openSpotlight($event)">
                                 <span x-text="labels.see"></span>
                             </button>
                         </div>
@@ -199,30 +177,46 @@
                 <p class="rack-counter" dir="ltr" x-text="counterText">{{ sprintf('%02d / %02d', count($rackItems) > 2 ? (int) floor((count($rackItems) - 1) / 2) + 1 : 1, count($rackItems)) }}</p>
             </div>
 
-            {{-- Thin marquee ticker under the rail. --}}
+            {{-- Continuous marquee ticker bar at bottom of the rack --}}
             <div class="rack-marquee" aria-hidden="true">
                 <div class="rack-marquee-track">
+                    <span>{{ $marquee }}</span>
+                    <span>{{ $marquee }}</span>
                     <span>{{ $marquee }}</span>
                     <span>{{ $marquee }}</span>
                 </div>
             </div>
 
-            {{-- Quick-view spotlight over the live rail. --}}
+            {{-- Seamless Flying Spotlight View over blurred live rail --}}
             <template x-teleport="body">
                 <div x-show="spotlight" x-cloak
                      class="rack-spot"
+                     :class="{ 'is-settled': spotlightSettled }"
                      role="dialog" aria-modal="true"
                      :aria-label="activeItem ? activeItem.title : ''"
                      @keydown.escape.window="closeSpotlight()"
-                     @keydown="onDialogKeydown($event)"
-                     x-transition:enter="rack-spot-t"
-                     x-transition:enter-start="rack-spot-t--enter"
-                     x-transition:enter-end="rack-spot-t--in"
-                     x-transition:leave="rack-spot-t"
-                     x-transition:leave-start="rack-spot-t--in"
-                     x-transition:leave-end="rack-spot-t--leave">
+                     @keydown="onDialogKeydown($event)">
 
-                    <div class="rack-spot-backdrop" @click="closeSpotlight()" aria-hidden="true"></div>
+                    {{-- Hidden SVG clipPath animated at 60fps for organic liquid-drip color wash --}}
+                    <svg class="rack-clip-defs" width="0" height="0" aria-hidden="true" focusable="false">
+                        <defs>
+                            <clipPath :id="uid + '-wave'" clipPathUnits="objectBoundingBox">
+                                <path :id="uid + '-wave-path'" d="M0,1 L1,1 L1,1 L0,1 Z"></path>
+                            </clipPath>
+                        </defs>
+                    </svg>
+
+                    {{-- Blurred live rail backdrop with soft blurred garment silhouettes --}}
+                    <div class="rack-spot-backdrop" @click="closeSpotlight()" aria-hidden="true">
+                        <div class="rack-spot-ghosts">
+                            @foreach($rackItems as $gIdx => $gItem)
+                                @php($gImg = ($gItem['colors'][0]['front_image'] ?? '') ?: $gItem['front_image'])
+                                <img src="{{ $gImg }}" alt="" loading="lazy" decoding="async"
+                                     class="rack-spot-ghost"
+                                     :class="activeIndex === {{ $gIdx }} ? 'is-current' : ''">
+                            @endforeach
+                        </div>
+                    </div>
 
                     <div :id="uid + '-spot'" tabindex="-1" class="rack-spot-ui">
                         <button type="button" class="rack-spot-close" @click.stop="closeSpotlight()" aria-label="{{ __('rack.close') }}">
@@ -234,40 +228,46 @@
                                 @click.stop="onArrow(-1, $event)"
                                 :disabled="{{ is_rtl() ? '!canNext' : '!canPrev' }}"
                                 aria-label="{{ is_rtl() ? __('rack.next') : __('rack.prev') }}">
-                            <x-icon name="chevron-left" :size="22" />
+                            <x-icon name="chevron-left" :size="18" />
                         </button>
                         <button type="button" class="rack-spot-arrow rack-spot-arrow--right"
                                 @click.stop="onArrow(1, $event)"
                                 :disabled="{{ is_rtl() ? '!canPrev' : '!canNext' }}"
                                 aria-label="{{ is_rtl() ? __('rack.prev') : __('rack.next') }}">
-                            <x-icon name="chevron-right" :size="22" />
+                            <x-icon name="chevron-right" :size="18" />
                         </button>
 
                         <div class="rack-spot-media">
-                            <div class="rack-spot-flip" data-flip>
-                                <div class="rack-spot-hanger" aria-hidden="true">
-                                    <svg viewBox="0 0 80 56" focusable="false" aria-hidden="true">
-                                        <defs>
-                                            <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
-                                                <stop offset="0" stop-color="#d4cfc7"/>
-                                                <stop offset=".45" stop-color="#6b665f"/>
-                                                <stop offset="1" stop-color="#2d2926"/>
-                                            </linearGradient>
-                                        </defs>
-                                        <path d="M40 48 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="2.6" stroke-linecap="round"/>
-                                    </svg>
+                            <div class="rack-spot-flyer" :id="uid + '-flyer'">
+                                <div class="rack-spot-flip" data-flip>
+                                    <div class="rack-spot-hanger" aria-hidden="true">
+                                        <svg viewBox="0 0 80 56" focusable="false" aria-hidden="true">
+                                            <defs>
+                                                <linearGradient id="rack-chrome-spot" x1="0" y1="0" x2="1" y2="1">
+                                                    <stop offset="0" stop-color="#e5e0d8"/>
+                                                    <stop offset=".45" stop-color="#7c766e"/>
+                                                    <stop offset="1" stop-color="#2e2a26"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <path d="M40 48 V15 C40 9.5 43.2 6.5 47.2 6.5 C51.2 6.5 54 9.5 54 13.5 C54 17 51.4 19.6 47.8 19.6 C45.5 19.6 43.8 18.5 42.6 17" fill="none" stroke="url(#rack-chrome-spot)" stroke-width="2.5" stroke-linecap="round"/>
+                                        </svg>
+                                    </div>
+                                    <span class="rack-face rack-face--front" data-face="front">
+                                        <img class="rack-img" data-layer="base" alt="" draggable="false">
+                                        <img class="rack-img rack-img--wipe" data-layer="wipe"
+                                             :style="`clip-path: url(#${uid}-wave); -webkit-clip-path: url(#${uid}-wave);`"
+                                             alt="" aria-hidden="true" draggable="false">
+                                    </span>
+                                    <span class="rack-face rack-face--back" data-face="back">
+                                        <img class="rack-img" data-layer="base" alt="" aria-hidden="true" draggable="false">
+                                        <img class="rack-img rack-img--wipe" data-layer="wipe"
+                                             :style="`clip-path: url(#${uid}-wave); -webkit-clip-path: url(#${uid}-wave);`"
+                                             alt="" aria-hidden="true" draggable="false">
+                                    </span>
                                 </div>
-                                <span class="rack-face rack-face--front" data-face="front">
-                                    <img class="rack-img" data-layer="base" alt="" draggable="false">
-                                    <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">
-                                </span>
-                                <span class="rack-face rack-face--back" data-face="back">
-                                    <img class="rack-img" data-layer="base" alt="" aria-hidden="true" draggable="false">
-                                    <img class="rack-img rack-img--wipe" data-layer="wipe" alt="" aria-hidden="true" draggable="false">
-                                </span>
                             </div>
 
-                            {{-- Iconic hanging paper colorway tags inside the spotlight modal --}}
+                            {{-- Compact die-cut retail hang-tags right beside the garment's shoulder --}}
                             <div class="rack-spot-tags"
                                  x-show="activeItem && activeItem.colors.length > 1"
                                  role="group"
@@ -276,8 +276,11 @@
                                           :key="(activeItem ? activeItem.id : '') + '-tag-' + color.id">
                                     <button type="button"
                                             class="rack-tag"
-                                            :class="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'is-selected' : ''"
-                                            :style="`--tag-color: ${color.hex || '#d9cfc0'}; --tag-ink: ${tagInk(color.hex)}; --drop: ${72 + (cIndex % 3) * 24}px;`"
+                                            :class="{
+                                                'is-selected': String(selectedVariantByItemId[activeItem.id]) === String(color.id),
+                                                'is-swinging': String(swingingColorId) === String(color.id)
+                                            }"
+                                            :style="`--tag-color: ${color.hex || '#d9cfc0'}; --tag-ink: ${tagInk(color.hex)}; --drop: ${46 + (cIndex % 3) * 18}px; --stagger: ${cIndex * 65}ms;`"
                                             @click.stop="selectColor(activeItem.id, color.id)"
                                             :aria-pressed="String(selectedVariantByItemId[activeItem.id]) === String(color.id) ? 'true' : 'false'"
                                             :aria-label="color.name">
@@ -323,6 +326,16 @@
                                 <span>{{ __('rack.see_availability') }}</span>
                                 <span aria-hidden="true">{!! is_rtl() ? '&#8598;' : '&#8599;' !!}</span>
                             </a>
+                        </div>
+                    </div>
+
+                    {{-- Pinned bottom marquee ticker stays live during Spotlight (matches reference video) --}}
+                    <div class="rack-marquee rack-marquee--spot" aria-hidden="true">
+                        <div class="rack-marquee-track">
+                            <span>{{ $marquee }}</span>
+                            <span>{{ $marquee }}</span>
+                            <span>{{ $marquee }}</span>
+                            <span>{{ $marquee }}</span>
                         </div>
                     </div>
                 </div>

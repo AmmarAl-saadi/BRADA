@@ -117,13 +117,13 @@ class HomeController
     protected function buildRackProducts()
     {
         $slugs = [
-            'wool-wrap-coat',
-            'cashmere-crewneck',
-            'charcoal-two-piece-suit',
+            'oxford-shirt',
+            'boxy-cropped-jacket',
+            'linen-blazer',
             'poplin-oversized-shirt',
             'silk-knit-polo',
-            'linen-blazer',
-            'merino-cardigan',
+            'cotton-turtleneck',
+            'heavy-cotton-tee',
         ];
 
         $bySlug = Product::published()
