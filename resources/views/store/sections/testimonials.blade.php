@@ -11,9 +11,9 @@
         <div class="mt-10 grid gap-6 md:grid-cols-3">
             @foreach($reviews->take(3) as $review)
                 <figure class="border border-line bg-surface p-7 transition hover:border-accent">
-                    <div class="flex gap-0.5 text-accent">
+                    <div class="flex gap-0.5 text-accent" aria-label="{{ $review->rating }} / 5">
                         @for($i = 1; $i <= 5; $i++)
-                            <x-icon name="star" :size="14" class="{{ $i <= $review->rating ? '' : 'opacity-30' }}" />
+                            <x-icon name="star" :size="14" class="{{ $i <= $review->rating ? 'fill-current' : 'opacity-25' }}" />
                         @endfor
                     </div>
                     @if($review->t('title'))

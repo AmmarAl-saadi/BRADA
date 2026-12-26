@@ -7,18 +7,18 @@
             <a href="{{ route('cart.index') }}" class="text-sm link-underline">{{ __('cart.title') }}</a>
         </div>
 
-        <div class="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-xs uppercase tracking-wider text-muted">
-            <span class="text-ink">1. {{ __('checkout.contact') }}</span>
-            <span>2. {{ __('checkout.shipping') }}</span>
-            <span>3. {{ __('checkout.payment') }}</span>
-            <span>4. {{ __('checkout.review') }}</span>
-        </div>
+        <nav class="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-xs uppercase tracking-wider text-muted" aria-label="{{ __('checkout.title') }}">
+            <a href="#checkout-contact" class="text-ink transition hover:text-accent">1. {{ __('checkout.contact') }}</a>
+            <a href="#checkout-shipping" class="transition hover:text-accent">2. {{ __('checkout.shipping') }}</a>
+            <a href="#checkout-payment" class="transition hover:text-accent">3. {{ __('checkout.payment') }}</a>
+            <a href="#checkout-review" class="transition hover:text-accent">4. {{ __('checkout.review') }}</a>
+        </nav>
 
         <form method="POST" action="{{ route('checkout.store') }}" class="mt-9 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
             @csrf
             <div class="space-y-10">
                 {{-- 1. Contact --}}
-                <section>
+                <section id="checkout-contact" class="scroll-mt-28">
                     <h2 class="font-heading text-2xl">{{ __('checkout.contact') }}</h2>
                     <div class="mt-5 grid gap-4 sm:grid-cols-2">
                         <div>
@@ -44,7 +44,7 @@
                 </section>
 
                 {{-- 2. Shipping --}}
-                <section>
+                <section id="checkout-shipping" class="scroll-mt-28">
                     <h2 class="font-heading text-2xl">{{ __('checkout.shipping') }}</h2>
 
                     @if($addresses->isNotEmpty())
@@ -108,7 +108,7 @@
                 </section>
 
                 {{-- 3. Payment --}}
-                <section>
+                <section id="checkout-payment" class="scroll-mt-28">
                     <h2 class="font-heading text-2xl">{{ __('checkout.payment') }}</h2>
                     <div class="mt-5 space-y-3" x-data="{ method: '{{ old('payment_method', $methods[0]['key']) }}' }">
                         @foreach($methods as $method)
@@ -132,7 +132,7 @@
                 </section>
 
                 {{-- 4. Review --}}
-                <section>
+                <section id="checkout-review" class="scroll-mt-28">
                     <h2 class="font-heading text-2xl">{{ __('checkout.review') }}</h2>
                     <ul class="mt-4 divide-y divide-line border-y border-line">
                         @foreach($cart->items as $item)
@@ -148,7 +148,12 @@
 
                     <label class="mt-5 flex items-start gap-2 text-sm">
                         <input type="checkbox" name="accept_terms" value="1" required class="mt-0.5 rounded border-line text-primary focus:ring-primary">
-                        <span>{{ __('checkout.accept_terms') }}</span>
+                        <span>
+                            {{ __('checkout.accept_terms_prefix') }}
+                            <a href="{{ route('store.page', 'terms') }}" target="_blank" rel="noopener" class="underline decoration-line underline-offset-4 transition hover:text-accent hover:decoration-accent">{{ __('checkout.terms_link') }}</a>
+                            {{ __('checkout.and') }}
+                            <a href="{{ route('store.page', 'privacy') }}" target="_blank" rel="noopener" class="underline decoration-line underline-offset-4 transition hover:text-accent hover:decoration-accent">{{ __('checkout.privacy_link') }}</a>.
+                        </span>
                     </label>
                     @error('accept_terms')<p class="field-error">{{ $message }}</p>@enderror
 
@@ -166,15 +171,17 @@
 
                     <div class="mt-4 space-y-3">
                         @foreach($cart->items as $item)
+                            @php($itemImg = $item->variant?->image ?: $item->product->main_image)
                             <div class="flex gap-3">
                                 <div class="h-16 w-14 shrink-0 overflow-hidden rounded bg-canvas">
-                                    @if($image = $item->product->main_image)
-                                        <img src="{{ media_url($image) }}" alt="" class="h-full w-full object-cover">
+                                    @if($itemImg)
+                                        <img src="{{ media_url($itemImg) }}" alt="{{ $item->product->t('name') }}"
+                                             class="h-full w-full {{ is_cutout_image($itemImg) ? 'object-contain p-1' : 'object-cover' }}">
                                     @endif
                                 </div>
                                 <div class="flex-1 text-xs">
                                     <p class="font-medium leading-snug">{{ $item->product->t('name') }}</p>
-                                    <p class="mt-0.5 text-muted">{{ collect([$item->variant?->color?->name, $item->variant?->size?->name])->filter()->implode(' / ') }}</p>
+                                    <p class="mt-0.5 text-muted">{{ collect([$item->variant?->color?->displayName(), $item->variant?->size?->name])->filter()->implode(' / ') }}</p>
                                     <p class="mt-0.5 text-muted">× {{ $item->quantity }}</p>
                                 </div>
                                 <p class="text-xs font-medium">{{ money($item->line_total) }}</p>
@@ -209,7 +216,12 @@
                     @endif
                 </div>
 
-                <p class="mt-4 text-xs leading-relaxed text-muted">{{ setting('checkout.terms_note') }}</p>
+                <p class="mt-4 text-xs leading-relaxed text-muted">
+                    {{ __('checkout.summary_terms_prefix') }}
+                    <a href="{{ route('store.page', 'terms') }}" target="_blank" rel="noopener" class="underline decoration-line underline-offset-4 transition hover:text-accent hover:decoration-accent">{{ __('checkout.terms_link') }}</a>
+                    {{ __('checkout.and') }}
+                    <a href="{{ route('store.page', 'privacy') }}" target="_blank" rel="noopener" class="underline decoration-line underline-offset-4 transition hover:text-accent hover:decoration-accent">{{ __('checkout.privacy_link') }}</a>.
+                </p>
             </aside>
         </form>
     </div>

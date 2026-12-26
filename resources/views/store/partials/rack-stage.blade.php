@@ -62,7 +62,7 @@
 
             $colors[] = [
                 'id' => (int) $colorId,
-                'name' => $variant->color->name,
+                'name' => $variant->color->displayName(),
                 'hex' => $variant->color->hex,
                 'price' => money($variant->effective_price),
                 'in_stock' => $variants->contains(fn ($v) => $v->stock > 0 && $v->is_active),
@@ -332,7 +332,7 @@
 
                             <a class="rack-spot-link" :href="productUrl(activeItem)" @click="closeSpotlight()">
                                 <span>{{ __('rack.see_availability') }}</span>
-                                <span aria-hidden="true">&#8599;</span>
+                                <span aria-hidden="true">{!! is_rtl() ? '&#8598;' : '&#8599;' !!}</span>
                             </a>
                         </div>
                     </div>

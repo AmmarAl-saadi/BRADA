@@ -6,7 +6,7 @@ return [
     'name' => 'Your name',
     'email' => 'Your email',
     'phone' => 'Phone (optional)',
-    'subject' => 'Subject',
+    'subject' => 'Subject (optional)',
     'message' => 'How can we help?',
     'send' => 'Send message',
 ];

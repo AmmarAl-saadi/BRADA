@@ -42,16 +42,21 @@ class ProductController
             ->limit(4)
             ->get();
 
-        $colors = Color::whereIn('id', $product->variants->pluck('color_id')->filter())->orderBy('position')->get();
-        $sizes = Size::whereIn('id', $product->variants->pluck('size_id')->filter())->orderBy('position')->get();
+        $activeVariants = $product->variants->where('is_active', true);
+
+        $colors = Color::whereIn('id', $activeVariants->pluck('color_id')->filter())->orderBy('position')->get();
+        $sizes = Size::whereIn('id', $activeVariants->pluck('size_id')->filter())->orderBy('position')->orderBy('id')->get();
 
         $recentlyViewed = Product::published()
             ->with('images')
             ->whereIn('id', $recent)
             ->get();
 
-        $variantPayload = $product->variants
-            ->where('is_active', true)
+        $imagesByColor = $product->images
+            ->filter(fn ($img) => filled($img->color_id) && (blank($img->kind) || $img->kind === 'front'))
+            ->keyBy('color_id');
+
+        $variantPayload = $activeVariants
             ->map(fn ($variant) => [
                 'id' => $variant->id,
                 'color_id' => $variant->color_id,
@@ -59,12 +64,22 @@ class ProductController
                 'sku' => $variant->sku,
                 'stock' => $variant->stock,
                 'price' => (float) $variant->effective_price,
-                'image' => $variant->image ? media_url($variant->image) : null,
+                'image' => $variant->image
+                    ? media_url($variant->image)
+                    : ($imagesByColor->has($variant->color_id) ? media_url($imagesByColor->get($variant->color_id)->path) : null),
             ])->values();
 
         // Optional ?color=<id> preselects a colourway (used by the rack quick view).
+        // Otherwise default to the first colour with stock so sizes are immediately selectable.
         $requestedColor = (int) $request->query('color', 0);
-        $initialColor = $colors->contains('id', $requestedColor) ? $requestedColor : null;
+        if ($colors->contains('id', $requestedColor)) {
+            $initialColor = $requestedColor;
+        } else {
+            $inStockColorId = $activeVariants->first(fn ($v) => $v->stock > 0 && $v->color_id)?->color_id;
+            $initialColor = $inStockColorId ?? $colors->first()?->id;
+        }
+
+        $colorNames = $colors->mapWithKeys(fn (Color $c) => [$c->id => $c->displayName()])->all();
 
         $meta = [
             'title' => $product->meta_title ?: $product->t('name').' — '.setting('site.name'),
@@ -76,7 +91,7 @@ class ProductController
 
         return view('store.product', compact(
             'product', 'related', 'colors', 'sizes', 'variantPayload',
-            'recentlyViewed', 'meta', 'initialColor'
+            'recentlyViewed', 'meta', 'initialColor', 'colorNames'
         ));
     }
 

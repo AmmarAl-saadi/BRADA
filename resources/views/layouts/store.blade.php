@@ -6,8 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ setting('branding.primary', '#1c1917') }}">
 
-    <title>{{ $meta['title'] ?? setting('seo.meta_title', setting('site.name')) }}</title>
-    <meta name="description" content="{{ $meta['description'] ?? setting('seo.meta_description') }}">
+    <title>{{ $meta['title'] ?? setting_localized('seo.meta_title', setting('site.name')) }}</title>
+    <meta name="description" content="{{ $meta['description'] ?? setting_localized('seo.meta_description') }}">
     @if(!empty($meta['robots']))
         <meta name="robots" content="{{ $meta['robots'] }}">
     @endif
@@ -96,7 +96,9 @@
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
 </head>
-<body class="min-h-screen bg-surface text-ink" x-data="{ mobileMenu: false, cartOpen: false, searchOpen: false }">
+<body class="min-h-screen bg-surface text-ink"
+      x-data="{ mobileMenu: false, cartOpen: false, searchOpen: false }"
+      @keydown.escape.window="mobileMenu = false; cartOpen = false; searchOpen = false">
 
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-fg">
     {{ __('shop.skip_to_content') }}
@@ -104,7 +106,7 @@
 
 @if(setting('site.announcement_enabled', true) && setting_localized('site.announcement_text'))
     <div class="bg-espresso text-[#e9dcc4]">
-        <div class="container-page flex items-center justify-center gap-3 py-2.5 text-center text-[0.68rem] uppercase leading-relaxed tracking-[0.12em] sm:text-[0.74rem] sm:tracking-[0.18em]">
+        <div class="container-page flex items-center justify-center gap-3 py-2 text-center text-[0.66rem] uppercase leading-snug tracking-[0.08em] sm:py-2.5 sm:text-[0.74rem] sm:tracking-[0.18em]">
             <span class="hidden h-px w-8 bg-accent sm:block"></span>
             @if(setting('site.announcement_link'))
                 <a href="{{ setting('site.announcement_link') }}" class="transition hover:text-accent">{{ setting_localized('site.announcement_text') }}</a>
@@ -121,7 +123,7 @@
     <div class="container-page">
         <div class="grid h-[4.5rem] grid-cols-[1fr_auto_1fr] items-center gap-2 lg:flex lg:h-24 lg:justify-between lg:gap-4">
             <div class="flex items-center lg:hidden">
-                <button type="button" @click="mobileMenu = true" class="btn-ghost -ms-2 p-2" aria-label="{{ __('shop.menu') }}">
+                <button type="button" @click="mobileMenu = true" class="btn-ghost -ms-2 min-h-[44px] min-w-[44px] p-2.5" aria-label="{{ __('shop.menu') }}">
                     <x-icon name="menu" :size="22" />
                 </button>
             </div>
@@ -167,7 +169,7 @@
                            aria-label="{{ $locale['label'] }}"><span class="sm:hidden">{{ strtoupper($code) }}</span><span class="hidden sm:inline">{{ $locale['label'] }}</span></a>
                     @endforeach
                 @endif
-                <button type="button" @click="searchOpen = !searchOpen" class="btn-ghost p-2.5" aria-label="{{ __('shop.search') }}">
+                <button type="button" @click="searchOpen = !searchOpen" class="btn-ghost min-h-[44px] min-w-[44px] p-2.5" aria-label="{{ __('shop.search') }}">
                     <x-icon name="search" :size="20" />
                 </button>
 
@@ -201,9 +203,9 @@
                 @endauth
 
                 <button type="button" @click="cartOpen = true; fetch('{{ route('cart.mini') }}').then(r => r.json()).then(d => { document.getElementById('mini-cart').innerHTML = d.html; })"
-                        class="btn-ghost relative p-2.5" aria-label="{{ __('cart.title') }}">
+                        class="btn-ghost relative min-h-[44px] min-w-[44px] p-2.5" aria-label="{{ __('cart.title') }}">
                     <x-icon name="bag" :size="20" />
-                    <span id="cart-count" class="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[0.68rem] font-semibold text-accent-fg">
+                    <span id="cart-count" data-bag-count class="absolute end-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[0.68rem] font-semibold text-accent-fg">
                         {{ $cartCount ?? 0 }}
                     </span>
                 </button>
@@ -352,7 +354,7 @@
 
     <div class="border-t border-[#3a2c20]">
         <div class="container-page flex flex-col items-center justify-between gap-4 py-6 text-[0.76rem] uppercase tracking-[0.1em] text-[#8d7c65] sm:flex-row">
-            <p>&copy; {{ now()->year }} {{ setting('site.name') }}. {{ setting('site.copyright') }}</p>
+            <p><bdi dir="ltr">&copy; {{ now()->year }} {{ setting('site.name') }}</bdi>@if(filled(setting('site.copyright'))) &middot; {{ setting('site.copyright') }}@endif</p>
             <div class="flex items-center gap-5">
                 @if(count((array) setting('site.locales', ['en'])) > 1)
                     @foreach(config('store.locales') as $code => $locale)

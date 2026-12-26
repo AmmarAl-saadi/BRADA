@@ -50,7 +50,7 @@ class ProductVariant extends Model
 
     public function getLabelAttribute(): string
     {
-        return collect([$this->color?->name, $this->size?->name])->filter()->implode(' / ');
+        return collect([$this->color?->displayName(), $this->size?->name])->filter()->implode(' / ');
     }
 
     public function getIsLowStockAttribute(): bool
@@ -64,6 +64,10 @@ class ProductVariant extends Model
             return null;
         }
 
-        return $this->product->images->firstWhere('color_id', $this->color_id)?->path;
+        $images = $this->product->images->where('color_id', $this->color_id);
+
+        return ($images->firstWhere('kind', 'front')
+            ?? $images->first(fn ($img) => blank($img->kind))
+            ?? $images->first())?->path;
     }
 }

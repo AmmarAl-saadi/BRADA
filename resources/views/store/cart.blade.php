@@ -15,10 +15,12 @@
                 <div>
                     <div class="border-t border-line">
                         @foreach($cart->items as $item)
+                            @php($itemImg = $item->variant?->image ?: $item->product->main_image)
                             <div class="flex gap-4 border-b border-line py-6">
                                 <a href="{{ $item->product->url }}" class="h-32 w-24 shrink-0 overflow-hidden rounded bg-canvas sm:h-40 sm:w-32">
-                                    @if($image = $item->product->main_image)
-                                        <img src="{{ media_url($image) }}" alt="{{ $item->product->t('name') }}" class="h-full w-full object-cover">
+                                    @if($itemImg)
+                                        <img src="{{ media_url($itemImg) }}" alt="{{ $item->product->t('name') }}"
+                                             class="h-full w-full {{ is_cutout_image($itemImg) ? 'object-contain p-2' : 'object-cover' }}">
                                     @endif
                                 </a>
 
@@ -27,7 +29,7 @@
                                         <div>
                                             <a href="{{ $item->product->url }}" class="font-medium hover:underline">{{ $item->product->t('name') }}</a>
                                             <p class="mt-1 text-xs text-muted">
-                                                {{ collect([$item->variant?->color?->name, $item->variant?->size?->name])->filter()->implode(' / ') }}
+                                                {{ collect([$item->variant?->color?->displayName(), $item->variant?->size?->name])->filter()->implode(' / ') }}
                                             </p>
                                             @if($item->variant && $item->variant->stock <= 3)
                                                 <p class="mt-1 text-xs text-amber-700">{{ __('product.low_stock', ['count' => $item->variant->stock]) }}</p>
@@ -41,12 +43,12 @@
                                             @csrf
                                             @method('PATCH')
                                             <button type="submit" name="quantity" value="{{ max(1, $item->quantity - 1) }}"
-                                                    class="px-3 py-2 text-muted hover:text-ink" aria-label="{{ __('cart.quantity') }}">
+                                                    class="px-3 py-2 text-muted hover:text-ink" aria-label="{{ __('cart.decrease_quantity') }}">
                                                 <x-icon name="minus" :size="13" />
                                             </button>
                                             <span class="w-9 text-center text-sm">{{ $item->quantity }}</span>
                                             <button type="submit" name="quantity" value="{{ min(20, $item->quantity + 1) }}"
-                                                    class="px-3 py-2 text-muted hover:text-ink" aria-label="{{ __('cart.quantity') }}">
+                                                    class="px-3 py-2 text-muted hover:text-ink" aria-label="{{ __('cart.increase_quantity') }}">
                                                 <x-icon name="plus" :size="13" />
                                             </button>
                                         </form>
@@ -65,7 +67,7 @@
                     </div>
 
                     <a href="{{ route('store.shop') }}" class="mt-8 inline-flex items-center gap-2 text-sm link-underline">
-                        <x-icon name="chevron-left" :size="14" /> {{ __('cart.continue_shopping') }}
+                        <x-icon :name="is_rtl() ? 'chevron-right' : 'chevron-left'" :size="14" /> {{ __('cart.continue_shopping') }}
                     </a>
                 </div>
 
@@ -130,7 +132,7 @@
                                         <option value="{{ $governorate }}" @selected(session('shipping_governorate') === $governorate)>{{ $governorate }}</option>
                                     @endforeach
                                 </select>
-                                <button type="submit" class="btn-outline btn-sm">{{ __('shop.apply_filters') }}</button>
+                                <button type="submit" class="btn-outline btn-sm shrink-0 whitespace-nowrap">{{ __('cart.estimate') }}</button>
                             </form>
                             <p class="mt-2 text-xs text-muted" x-cloak x-show="result" x-text="result ? '{{ __('cart.shipping') }}: ' + result.shipping + ' · {{ __('cart.total') }}: ' + result.total : ''"></p>
                         </div>

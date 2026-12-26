@@ -23,4 +23,37 @@ class Color extends Model
     {
         return $this->hasMany(ProductImage::class);
     }
+
+    public function displayName(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+
+        if ($locale === 'ar') {
+            $map = [
+                'ivory' => 'عاجي',
+                'black' => 'أسود',
+                'camel' => 'جملي',
+                'olive' => 'زيتوني',
+                'navy' => 'كحلي',
+                'terracotta' => 'تيراكوتا',
+                'grey' => 'رمادي',
+                'gray' => 'رمادي',
+                'rose' => 'وردي',
+                'espresso' => 'إسبريسو',
+                'charcoal' => 'فحمي',
+                'stone' => 'حجري',
+                'sand' => 'رملي',
+                'white' => 'أبيض',
+                'brown' => 'بني',
+            ];
+
+            $key = strtolower(trim((string) $this->name));
+
+            if (isset($map[$key])) {
+                return $map[$key];
+            }
+        }
+
+        return (string) $this->name;
+    }
 }

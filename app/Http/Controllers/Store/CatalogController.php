@@ -115,9 +115,21 @@ class CatalogController
 
     protected function filterOptions(?array $categoryIds = null): array
     {
+        $productIds = $categoryIds
+            ? Product::published()->whereIn('category_id', $categoryIds)->pluck('id')
+            : null;
+
+        $sizesQuery = Size::orderBy('position')->orderBy('id');
+        $colorsQuery = Color::where('is_active', true)->orderBy('position');
+
+        if ($productIds !== null) {
+            $sizesQuery->whereHas('variants', fn (Builder $q) => $q->whereIn('product_id', $productIds)->where('is_active', true));
+            $colorsQuery->whereHas('variants', fn (Builder $q) => $q->whereIn('product_id', $productIds)->where('is_active', true));
+        }
+
         return [
-            'sizes' => Size::orderBy('position')->get(),
-            'colors' => Color::where('is_active', true)->orderBy('position')->get(),
+            'sizes' => $sizesQuery->get(),
+            'colors' => $colorsQuery->get(),
             'brands' => Brand::where('is_active', true)->orderBy('name')->get(),
             'price_range' => [
                 'min' => (float) Product::published()->min('base_price'),

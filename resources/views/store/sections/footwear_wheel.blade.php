@@ -35,7 +35,7 @@
                 <p class="wheel-price" x-text="activeShoe ? activeShoe.price : ''">{{ $shoes[0]['price'] }}</p>
                 <button type="button" class="wheel-details-btn" @click.stop="openModal()">
                     <span>{{ __('showcase.wheel.view_details') }}</span>
-                    <span aria-hidden="true">&rarr;</span>
+                    <span aria-hidden="true">{!! is_rtl() ? '&larr;' : '&rarr;' !!}</span>
                 </button>
             </div>
 
@@ -198,7 +198,7 @@
                            :href="activeShoe ? activeShoe.url : '#'"
                            @click="closeModal()">
                             <span>{{ __('showcase.wheel.view_full_details') }}</span>
-                            <span aria-hidden="true">&rarr;</span>
+                            <span aria-hidden="true">{!! is_rtl() ? '&larr;' : '&rarr;' !!}</span>
                         </a>
                     </div>
                 </div>

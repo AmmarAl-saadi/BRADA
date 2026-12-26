@@ -5,6 +5,7 @@
 .lookbook {
     position: relative;
     width: 100%;
+    scroll-margin-top: 6.5rem;
     border-bottom: 1px solid var(--c-border, #e3d7c3);
     background: var(--rack-studio, #f5efe4);
     color: var(--c-text, #241a12);
@@ -17,16 +18,22 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.7rem clamp(1rem, 3vw, 2.5rem);
+    padding: 0.55rem clamp(1rem, 3vw, 2.5rem);
     border-bottom: 1px solid rgba(36, 26, 18, 0.08);
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     letter-spacing: 0.06em;
     color: var(--c-muted, #7a6a58);
 }
 
 .lookbook-topbar a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    padding: 0.35rem 0.25rem;
     color: var(--c-text, #241a12);
     font-weight: 500;
+    white-space: nowrap;
     transition: color 0.25s ease;
 }
 
@@ -108,13 +115,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border: 1px solid rgba(36, 26, 18, 0.2);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.85);
     color: var(--c-text, #241a12);
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     cursor: pointer;
     transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
 }
@@ -472,13 +479,13 @@ button.lookbook-pin.is-hot {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.15rem;
-    height: 2.15rem;
+    width: 2.5rem;
+    height: 2.5rem;
     border: 1px solid rgba(36, 26, 18, 0.18);
     border-radius: 999px;
     background: transparent;
     color: var(--c-text, #241a12);
-    font-size: 1rem;
+    font-size: 1.05rem;
     line-height: 1;
     cursor: pointer;
     transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
@@ -603,7 +610,12 @@ button.lookbook-bundle-cta:hover {
 
 @media (max-width: 640px) {
     .lookbook-topbar {
-        font-size: 0.62rem;
+        font-size: 0.64rem;
+    }
+
+    .lookbook-piece-add {
+        width: 2.75rem;
+        height: 2.75rem;
     }
 
     .lookbook-stage {

@@ -10,11 +10,12 @@
 
         <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach($categories as $category)
+                @php($cutout = is_cutout_image($category->image))
                 <a href="{{ $category->url }}" class="group relative block overflow-hidden border border-line bg-canvas transition hover:border-accent">
                     <div class="aspect-[4/5] overflow-hidden">
                         @if($category->image)
                             <img src="{{ media_url($category->image) }}" alt="{{ $category->t('name') }}" loading="lazy"
-                                 class="h-full w-full object-cover transition duration-[900ms] group-hover:scale-[1.05]">
+                                 class="h-full w-full transition duration-[900ms] group-hover:scale-[1.05] {{ $cutout ? 'object-contain p-5 pb-20 drop-shadow-[0_14px_18px_rgba(33,23,16,0.14)]' : 'object-cover' }}">
                         @else
                             <div class="flex h-full items-center justify-center bg-canvas">
                                 <span class="font-heading text-6xl text-accent">{{ mb_substr($category->t('name'), 0, 1) }}</span>

@@ -4,11 +4,16 @@
     <div class="container-page py-10 md:py-14">
         <h1 class="font-heading text-4xl">{{ __('search.title') }}</h1>
 
-        <form method="GET" action="{{ route('store.search') }}" class="mt-6 flex max-w-2xl items-center gap-2 border-b border-line pb-3" role="search">
+        <form method="GET" action="{{ route('store.search') }}" x-data="{ q: @js($term) }"
+              class="mt-6 flex max-w-4xl items-center gap-2 border-b border-line pb-3" role="search">
             <x-icon name="search" :size="20" class="text-muted" />
-            <input type="search" name="q" value="{{ $term }}" placeholder="{{ __('search.placeholder') }}" autofocus
+            <input type="search" name="q" x-model="q" placeholder="{{ __('search.placeholder') }}" autofocus
                    class="w-full border-0 bg-transparent p-0 text-lg placeholder:text-muted focus:ring-0">
-            <button type="submit" class="btn-primary btn-sm">{{ __('shop.search') }}</button>
+            <button type="button" x-show="q.length > 0" x-cloak @click="q = ''"
+                    class="p-1.5 text-muted transition hover:text-ink" aria-label="{{ __('shop.close') }}">
+                <x-icon name="close" :size="16" />
+            </button>
+            <button type="submit" class="btn-primary btn-sm shrink-0">{{ __('shop.search') }}</button>
         </form>
 
         @if($term !== '')

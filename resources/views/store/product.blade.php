@@ -15,23 +15,25 @@
         </div>
     </div>
 
-    <div class="container-page pb-16" x-data="productOptions(@js($variantPayload), { basePrice: {{ (float) $product->base_price }}, colour: {{ $initialColor ?? 'null' }} })">
+    <div class="container-page pb-16" x-data="productOptions(@js($variantPayload), { basePrice: {{ (float) $product->base_price }}, colour: {{ $initialColor ?? 'null' }}, colorNames: @js($colorNames ?? []) })">
         <div class="grid gap-10 lg:grid-cols-2 lg:gap-14">
             {{-- Gallery --}}
             <div class="space-y-3" x-data="{ active: 0 }">
                 <div class="relative aspect-editorial overflow-hidden border border-line bg-canvas">
                     @forelse($product->images as $index => $image)
-                        <img x-show="active === {{ $index }} || (image && @js(media_url($image->path)) === image)"
+                        @php($cutout = is_cutout_image($image->path))
+                        <img x-show="!image && active === {{ $index }}"
                              x-transition.opacity.duration.200ms
                              src="{{ media_url($image->path) }}" alt="{{ $image->alt ?: $product->t('name') }}"
-                             class="absolute inset-0 h-full w-full object-cover" loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
+                             class="absolute inset-0 h-full w-full {{ $cutout ? 'object-contain p-6 drop-shadow-[0_18px_24px_rgba(33,23,16,0.14)]' : 'object-cover' }}" loading="{{ $index === 0 ? 'eager' : 'lazy' }}">
                     @empty
                         <div class="flex h-full items-center justify-center text-sm uppercase tracking-widest text-muted">
                             {{ $product->t('name') }}
                         </div>
                     @endforelse
                     <template x-if="image">
-                        <img :src="image" :alt="'{{ $product->t('name') }}'" class="absolute inset-0 h-full w-full object-cover">
+                        <img :src="image" :alt="@js($product->t('name'))"
+                             class="absolute inset-0 h-full w-full {{ is_cutout_image($product->main_image) ? 'object-contain p-6 drop-shadow-[0_18px_24px_rgba(33,23,16,0.14)]' : 'object-cover' }}">
                     </template>
 
                     @if($product->is_sold_out)
@@ -44,10 +46,15 @@
                 @if($product->images->count() > 1)
                     <div class="grid grid-cols-5 gap-2">
                         @foreach($product->images as $index => $image)
-                            <button type="button" @click="active = {{ $index }}"
-                                    :class="active === {{ $index }} ? 'border-primary' : 'border-transparent'"
-                                    class="aspect-square overflow-hidden rounded border-2 bg-canvas">
-                                <img src="{{ media_url($image->path) }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                            @php($thumbUrl = media_url($image->path))
+                            @php($thumbCutout = is_cutout_image($image->path))
+                            @php($thumbLabel = $product->t('name') . ' — ' . ($index + 1))
+                            <button type="button" @click="active = {{ $index }}; manualImage = @js($thumbUrl)"
+                                    :class="(image ? image === @js($thumbUrl) : active === {{ $index }}) ? 'border-primary' : 'border-transparent'"
+                                    class="aspect-square overflow-hidden rounded border-2 bg-canvas"
+                                    aria-label="{{ $thumbLabel }}">
+                                <img src="{{ $thumbUrl }}" alt="{{ $thumbLabel }}" loading="lazy"
+                                     class="h-full w-full {{ $thumbCutout ? 'object-contain p-1.5' : 'object-cover' }}">
                             </button>
                         @endforeach
                     </div>
@@ -74,10 +81,10 @@
                     <a href="#reviews" class="mt-3 inline-flex items-center gap-2 text-sm text-muted">
                         <span class="flex gap-0.5 text-accent">
                             @for($i = 1; $i <= 5; $i++)
-                                <x-icon name="star" :size="13" class="{{ $i <= round($product->rating) ? '' : 'opacity-30' }}" />
+                                <x-icon name="star" :size="13" class="{{ $i <= round($product->rating) ? 'fill-current' : 'opacity-25' }}" />
                             @endfor
                         </span>
-                        {{ $product->approvedReviews->count() }} {{ __('product.reviews') }}
+                        {{ trans_choice('product.reviews_count', $product->approvedReviews->count(), ['count' => $product->approvedReviews->count()]) }}
                     </a>
                 @endif
 
@@ -93,16 +100,19 @@
                     @if($colors->isNotEmpty())
                         <div>
                             <div class="flex items-center justify-between">
-                                <p class="eyebrow">{{ __('product.select_colour') }}</p>
+                                <p class="eyebrow">
+                                    {{ __('product.select_colour') }}
+                                    <span class="ms-2 font-normal normal-case tracking-normal text-ink" x-show="colourName" x-text="'— ' + colourName"></span>
+                                </p>
                                 <span class="text-xs text-muted" x-text="variant && variant.sku ? variant.sku : ''"></span>
                             </div>
                             <div class="mt-3 flex flex-wrap gap-2">
                                 @foreach($colors as $color)
-                                    <button type="button" @click="colour = {{ $color->id }}"
+                                    <button type="button" @click="selectColour({{ $color->id }})"
                                             :class="String(colour) === '{{ $color->id }}' ? 'ring-2 ring-primary ring-offset-2' : ''"
                                             class="h-9 w-9 rounded-full border border-line"
                                             style="background-color: {{ $color->hex }}"
-                                            title="{{ $color->name }}" aria-label="{{ $color->name }}"></button>
+                                            title="{{ $color->displayName() }}" aria-label="{{ $color->displayName() }}"></button>
                                 @endforeach
                             </div>
                         </div>
@@ -135,12 +145,12 @@
 
                     <div class="flex items-center gap-4">
                         <div class="flex items-center border border-line">
-                            <button type="button" class="px-3 py-2.5 text-muted hover:text-ink" @click="quantity = Math.max(1, quantity - 1)" aria-label="{{ __('product.quantity') }}">
+                            <button type="button" class="px-3 py-2.5 text-muted hover:text-ink" @click="quantity = Math.max(1, quantity - 1)" aria-label="{{ __('cart.decrease_quantity') }}">
                                 <x-icon name="minus" :size="14" />
                             </button>
                             <input type="number" name="quantity" x-model.number="quantity" min="1" max="20"
                                    class="w-12 border-0 bg-transparent p-0 text-center text-sm focus:ring-0" aria-label="{{ __('product.quantity') }}">
-                            <button type="button" class="px-3 py-2.5 text-muted hover:text-ink" @click="quantity = Math.min(20, quantity + 1)" aria-label="{{ __('product.quantity') }}">
+                            <button type="button" class="px-3 py-2.5 text-muted hover:text-ink" @click="quantity = Math.min(20, quantity + 1)" aria-label="{{ __('cart.increase_quantity') }}">
                                 <x-icon name="plus" :size="14" />
                             </button>
                         </div>
@@ -177,7 +187,7 @@
                 @endauth
 
                 <dl class="mt-8 space-y-2.5 border-t border-accent pt-6 text-[0.82rem] text-muted">
-                    <div class="flex gap-2"><x-icon name="truck" :size="15" /><span>{{ __('pages.trust_shipping') }} · <bdi>{{ setting('shipping.delivery_time') }}</bdi></span></div>
+                    <div class="flex gap-2"><x-icon name="truck" :size="15" /><span>{{ __('pages.trust_shipping') }} · <bdi>{{ setting_localized('shipping.delivery_time') }}</bdi></span></div>
                     <div class="flex gap-2"><x-icon name="refresh" :size="15" /><span>{{ __('pages.trust_returns') }}</span></div>
                     <div class="flex gap-2"><x-icon name="shield" :size="15" /><span>{{ __('pages.trust_secure') }}</span></div>
                 </dl>
@@ -206,7 +216,7 @@
                 <div x-show="tab === 'shipping'" x-cloak class="prose-editorial max-w-prose">
                     {!! $product->t('shipping_returns') ? nl2br(e($product->t('shipping_returns'))) : '<p>'.e(__('pages.trust_returns')).'</p>' !!}
                 </div>
-                <div x-show="tab === 'reviews'" x-cloak id="reviews" class="max-w-3xl">
+                <div x-show="tab === 'reviews'" x-cloak id="reviews" class="max-w-3xl scroll-mt-28">
                     @if($product->approvedReviews->isEmpty())
                         <p class="text-sm text-muted">{{ __('product.no_reviews') }}</p>
                     @else
@@ -216,7 +226,7 @@
                                     <div class="flex items-center gap-2">
                                         <span class="flex gap-0.5 text-accent">
                                             @for($i = 1; $i <= 5; $i++)
-                                                <x-icon name="star" :size="13" class="{{ $i <= $review->rating ? '' : 'opacity-30' }}" />
+                                                <x-icon name="star" :size="13" class="{{ $i <= $review->rating ? 'fill-current' : 'opacity-25' }}" />
                                             @endfor
                                         </span>
                                         <span class="text-sm font-medium">{{ $review->author_name }}</span>

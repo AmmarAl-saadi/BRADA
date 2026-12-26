@@ -128,6 +128,15 @@ export default function lookbookStage(looks = [], config = {}) {
             const next = forceState === null ? !this.focused : Boolean(forceState);
             this.focused = next;
             if (!next) this.hoveredPin = null;
+            if (next) {
+                const section = this.$root;
+                if (section) {
+                    const top = section.getBoundingClientRect().top;
+                    if (top < 96) {
+                        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            }
             this.render();
         },
 
@@ -310,10 +319,13 @@ export default function lookbookStage(looks = [], config = {}) {
         },
 
         bumpHeaderBag(delta = 1, exactCount = null) {
-            document.querySelectorAll('[data-bag-count], header a[href*="/cart"] span').forEach((badge) => {
+            document.querySelectorAll('#cart-count, [data-bag-count], header a[href*="/cart"] span').forEach((badge) => {
                 const n = Number(badge.textContent?.trim());
                 if (!Number.isNaN(n)) {
                     badge.textContent = String(exactCount !== null ? exactCount : n + delta);
+                    badge.classList.remove('animate-pulse-badge');
+                    void badge.offsetWidth;
+                    badge.classList.add('animate-pulse-badge');
                 }
             });
         },

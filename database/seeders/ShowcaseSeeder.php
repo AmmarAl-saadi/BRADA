@@ -46,6 +46,11 @@ class ShowcaseSeeder extends Seeder
             );
         }
 
+        $espresso = Color::firstOrCreate(
+            ['name' => 'Espresso'],
+            ['hex' => '#3e2723', 'position' => 9, 'is_active' => true],
+        );
+
         $colorByName = Color::all()->keyBy(fn (Color $c) => strtolower($c->name));
         $defaultColor = $colorByName->get('black') ?? Color::first();
 
@@ -58,7 +63,7 @@ class ShowcaseSeeder extends Seeder
                 'short_ar' => 'لوفر من السويد الإيطالي بلون الإسبريسو مع نعل جلدي متقن.',
                 'price' => '136.000',
                 'image' => 'demo/footwear/shoe-01.webp',
-                'color' => 'camel',
+                'color' => 'espresso',
                 'category' => $loafersCategory,
                 'is_new' => false,
             ],

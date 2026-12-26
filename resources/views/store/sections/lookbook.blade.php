@@ -17,7 +17,7 @@
 
         <div class="lookbook-topbar">
             <span>{{ __('showcase.lookbook.tap_pin') }}</span>
-            <a href="{{ route('store.shop') }}">{{ __('showcase.lookbook.shop_collection') }} &rarr;</a>
+            <a href="{{ route('store.shop') }}">{{ __('showcase.lookbook.shop_collection') }} <span aria-hidden="true">{!! is_rtl() ? '&larr;' : '&rarr;' !!}</span></a>
         </div>
 
         <div class="lookbook-grid">

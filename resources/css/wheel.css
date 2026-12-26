@@ -5,6 +5,7 @@
 .wheel-section {
     position: relative;
     width: 100%;
+    scroll-margin-top: 6.5rem;
     border-bottom: 1px solid var(--c-border, #e3d7c3);
     background:
         radial-gradient(95% 80% at 50% 42%, #ffffff 0%, rgba(251, 247, 239, 0.72) 55%, var(--rack-studio, #f5efe4) 100%);
@@ -80,16 +81,21 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    margin-top: 0.85rem;
-    padding: 0 0 0.2rem;
+    min-height: 44px;
+    margin-top: 0.45rem;
+    padding: 0.45rem 0;
     border: 0;
-    border-bottom: 1px solid currentColor;
     background: transparent;
     color: var(--c-text, #241a12);
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 500;
     cursor: pointer;
     transition: color 0.22s ease, gap 0.22s ease;
+}
+
+.wheel-details-btn > span:first-child {
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.16rem;
 }
 
 .wheel-details-btn:hover {
@@ -186,7 +192,7 @@
 .wheel-scrubber {
     position: relative;
     width: clamp(11.5rem, 24vw, 15.5rem);
-    height: 1.05rem;
+    height: 1.25rem;
     border-radius: 999px;
     border: 1px solid rgba(36, 26, 18, 0.28);
     background: linear-gradient(
@@ -201,9 +207,15 @@
         inset 0 2px 4px rgba(24, 18, 12, 0.36),
         inset 0 -2px 4px rgba(255, 255, 255, 0.72),
         0 4px 12px -4px rgba(33, 23, 16, 0.26);
-    overflow: hidden;
+    overflow: visible;
     cursor: grab;
     touch-action: none;
+}
+
+.wheel-scrubber::before {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
 }
 
 .wheel-scrubber.is-grabbing {
@@ -286,17 +298,18 @@ body.wheel-lock {
 .wheel-modal {
     position: fixed;
     inset: 0;
-    z-index: 120;
+    z-index: 9999;
     display: flex;
     align-items: stretch;
     justify-content: center;
-    background:
+    background-color: #f6f2ea;
+    background-image:
         radial-gradient(100% 80% at 32% 46%, #ffffff 0%, #f6f2ea 62%, #eee7da 100%);
     color: var(--c-text, #241a12);
 }
 
 .wheel-modal-t {
-    transition: opacity 0.28s ease;
+    transition: opacity 0.16s ease;
 }
 
 .wheel-modal-t--off {

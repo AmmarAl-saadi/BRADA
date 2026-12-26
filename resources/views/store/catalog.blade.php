@@ -37,7 +37,7 @@
     </div>
 
     @if($category && $category->children->isNotEmpty())
-        <div class="border-b border-line bg-canvas">
+        <div class="relative z-10 border-b border-line bg-canvas">
             <div class="container-page flex gap-2 overflow-x-auto py-3 no-scrollbar">
                 @foreach($category->children as $child)
                     <a href="{{ $child->url }}" class="chip whitespace-nowrap bg-surface">{{ $child->t('name') }}</a>
@@ -70,8 +70,8 @@
                                     <input type="checkbox" name="color[]" value="{{ $color->id }}" class="peer sr-only"
                                            @checked(in_array($color->id, (array) request('color', [])))>
                                     <span class="flex h-8 w-8 items-center justify-center rounded-full border border-line ring-offset-2 transition peer-checked:ring-2 peer-checked:ring-accent"
-                                          style="background-color: {{ $color->hex }}" title="{{ $color->name }}">
-                                        <span class="sr-only">{{ $color->name }}</span>
+                                          style="background-color: {{ $color->hex }}" title="{{ $color->displayName() }}">
+                                        <span class="sr-only">{{ $color->displayName() }}</span>
                                     </span>
                                 </label>
                             @endforeach
@@ -108,7 +108,7 @@
                         <div>
                             <p class="eyebrow mb-3">{{ __('shop.brand') }}</p>
                             <select name="brand" class="field-input">
-                                <option value="">All brands</option>
+                                <option value="">{{ __('shop.all_brands') }}</option>
                                 @foreach($filters['brands'] as $brand)
                                     <option value="{{ $brand->id }}" @selected(request('brand') == $brand->id)>{{ $brand->name }}</option>
                                 @endforeach
@@ -130,8 +130,8 @@
                     </div>
 
                     <div class="flex gap-2">
-                        <button type="submit" class="btn-primary btn-sm flex-1">{{ __('shop.apply_filters') }}</button>
-                        <a href="{{ url()->current() }}" class="btn-outline btn-sm">{{ __('admin.reset') }}</a>
+                        <button type="submit" class="btn-primary btn-sm flex-1 whitespace-nowrap">{{ __('shop.apply_filters') }}</button>
+                        <a href="{{ url()->current() }}" class="btn-outline btn-sm whitespace-nowrap">{{ __('admin.reset') }}</a>
                     </div>
                 </form>
             </aside>
@@ -140,7 +140,7 @@
             <div class="flex-1">
                 <div class="mb-7 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                     <p class="text-[0.78rem] uppercase tracking-[0.12em] text-muted">{{ trans_choice('shop.products_count', $products->total(), ['count' => $products->total()]) }}</p>
-                    <form method="GET" class="flex items-center gap-2 text-sm">
+                    <form method="GET" action="{{ url()->current() }}" class="flex items-center gap-2.5 text-sm">
                         @foreach(request()->except('sort') as $key => $value)
                             @if(is_array($value))
                                 @foreach($value as $item)
@@ -151,7 +151,7 @@
                             @endif
                         @endforeach
                         <label for="sort" class="whitespace-nowrap text-[0.78rem] uppercase tracking-[0.12em] text-muted">{{ __('shop.sort') }}</label>
-                        <select id="sort" name="sort" onchange="this.form.submit()" class="field-input py-2">
+                        <select id="sort" name="sort" onchange="this.form.submit()" class="field-input w-auto min-w-[11.5rem] py-2">
                             <option value="newest" @selected(request('sort') === 'newest')>{{ __('shop.sort_newest') }}</option>
                             <option value="price_asc" @selected(request('sort') === 'price_asc')>{{ __('shop.sort_price_low') }}</option>
                             <option value="price_desc" @selected(request('sort') === 'price_desc')>{{ __('shop.sort_price_high') }}</option>

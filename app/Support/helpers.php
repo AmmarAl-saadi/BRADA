@@ -87,3 +87,20 @@ if (! function_exists('media_url')) {
         return asset('storage/'.ltrim($path, '/'));
     }
 }
+
+if (! function_exists('is_cutout_image')) {
+    /**
+     * Transparent studio cutouts (.webp) should render with object-contain so
+     * shoe toes/heels and garment sleeves are never cropped by portrait cards.
+     */
+    function is_cutout_image(?string $path): bool
+    {
+        if (blank($path)) {
+            return false;
+        }
+
+        $clean = (string) (parse_url($path, PHP_URL_PATH) ?: $path);
+
+        return str_ends_with(strtolower($clean), '.webp');
+    }
+}

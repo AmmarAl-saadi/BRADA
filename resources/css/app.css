@@ -120,6 +120,31 @@
         @apply block w-full rounded-brand border border-line bg-surface px-3 py-2.5 text-sm text-ink transition placeholder:text-muted focus:border-accent focus:ring-1 focus:ring-accent;
     }
 
+    select.field-input {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        padding-inline-end: 2.5rem;
+        background-position: right 0.65rem center;
+        background-repeat: no-repeat;
+        background-size: 1.35em 1.35em;
+    }
+
+    select.field-input::picker-icon {
+        display: none;
+    }
+
+    [dir='rtl'] select.field-input {
+        background-position: left 0.65rem center;
+        padding-right: 0.75rem;
+        padding-left: 2.5rem;
+    }
+
+    input[type='search']::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
     .field-hint {
         @apply mt-1 text-xs text-muted;
     }

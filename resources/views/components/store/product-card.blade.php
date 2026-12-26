@@ -4,6 +4,8 @@
     $main = $product->main_image;
     $hover = $product->hover_image;
     $url = $product->url;
+    $mainCutout = is_cutout_image($main);
+    $hoverCutout = is_cutout_image($hover);
 @endphp
 
 <article class="group">
@@ -12,7 +14,7 @@
             @if($main)
                 <img src="{{ media_url($main) }}" alt="{{ $product->t('name') }}"
                      loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async"
-                     class="h-full w-full object-cover transition duration-[900ms] group-hover:scale-[1.04] {{ $hover ? 'group-hover:opacity-0' : '' }}">
+                     class="h-full w-full transition duration-[900ms] group-hover:scale-[1.04] {{ $mainCutout ? 'object-contain p-4 drop-shadow-[0_14px_18px_rgba(33,23,16,0.12)]' : 'object-cover' }} {{ $hover ? 'group-hover:opacity-0' : '' }}">
             @else
                 <div class="flex h-full items-center justify-center bg-canvas p-6 text-center text-xs uppercase tracking-[0.24em] text-muted">
                     {{ $product->t('name') }}
@@ -20,7 +22,7 @@
             @endif
             @if($hover)
                 <img src="{{ media_url($hover) }}" alt="" loading="lazy" decoding="async" aria-hidden="true"
-                     class="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-[900ms] group-hover:scale-[1.04] group-hover:opacity-100">
+                     class="absolute inset-0 h-full w-full opacity-0 transition duration-[900ms] group-hover:scale-[1.04] group-hover:opacity-100 {{ $hoverCutout ? 'object-contain p-4 drop-shadow-[0_14px_18px_rgba(33,23,16,0.12)]' : 'object-cover' }}">
             @endif
         </a>
 

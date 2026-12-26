@@ -23,8 +23,8 @@ class HomeController
         }
 
         $meta = [
-            'title' => setting('seo.meta_title'),
-            'description' => setting('seo.meta_description'),
+            'title' => setting_localized('seo.meta_title', setting('site.name')),
+            'description' => setting_localized('seo.meta_description'),
             'image' => setting('seo.meta_image'),
         ];
 
@@ -94,17 +94,14 @@ class HomeController
                     ->get(),
             ],
             SectionType::Gallery => [
-                'images' => Product::published()
-                    ->with('images')
-                    ->whereHas('images')
-                    ->latest()
-                    ->limit($limit ?: 6)
-                    ->get()
-                    ->flatMap(fn (Product $p) => $p->images->take(2)->map(fn ($img) => [
-                        'path' => $img->path,
-                        'url' => $p->url,
-                    ]))
-                    ->take(6),
+                'images' => collect([
+                    ['path' => 'demo/looks/look-01.webp', 'url' => route('store.product', 'merino-cardigan')],
+                    ['path' => 'demo/looks/look-02.webp', 'url' => route('store.product', 'linen-blazer')],
+                    ['path' => 'demo/shoes.jpg', 'url' => route('store.product', 'suede-loafers')],
+                    ['path' => 'demo/looks/look-03.webp', 'url' => route('store.product', 'cashmere-crewneck')],
+                    ['path' => 'demo/bag.jpg', 'url' => route('store.product', 'structured-tote')],
+                    ['path' => 'demo/looks/look-05.webp', 'url' => route('store.product', 'boxy-cropped-jacket')],
+                ])->take($limit ?: 6),
             ],
             SectionType::Story => [
                 'categories' => Category::active()->roots()->limit(3)->get(),
@@ -215,7 +212,7 @@ class HomeController
         $slugs = collect($definitions)->flatMap(fn ($d) => collect($d['pieces'])->pluck('slug'))->unique()->all();
         $productsBySlug = Product::published()
             ->whereIn('slug', $slugs)
-            ->with(['images', 'category', 'brand', 'variants' => fn ($q) => $q->where('is_active', true)->orderByDesc('stock')])
+            ->with(['images', 'category', 'brand', 'variants' => fn ($q) => $q->where('is_active', true)->with('color')->orderByDesc('stock')])
             ->get()
             ->keyBy('slug');
 
@@ -232,9 +229,14 @@ class HomeController
                     continue;
                 }
 
-                $variant = $product->variants->first();
+                // Prefer the variant matching the product's primary image color so sidebar & cart stay 100% consistent
+                $primaryColorId = $product->images->firstWhere('path', $product->main_image)?->color_id;
+                $variant = ($primaryColorId
+                    ? $product->variants->first(fn ($v) => (int) $v->color_id === (int) $primaryColorId && $v->stock > 0)
+                    : null) ?? $product->variants->first();
                 $priceNum = (float) ($variant?->effective_price ?? $product->base_price);
                 $sum += $priceNum;
+                $pieceImg = $variant?->image ?: $product->main_image;
 
                 $pieces[] = [
                     'index' => $idx + 1,
@@ -244,7 +246,7 @@ class HomeController
                     'eyebrow' => strtoupper($product->category?->t('name') ?: 'BRADA'),
                     'price' => money($priceNum),
                     'price_num' => $priceNum,
-                    'image' => $product->main_image ? media_url($product->main_image) : '',
+                    'image' => $pieceImg ? media_url($pieceImg) : '',
                     'url' => $product->url,
                     'is_new' => (bool) ($pieceDef['is_new'] || $product->is_new),
                     'pin' => $pieceDef['pin'],

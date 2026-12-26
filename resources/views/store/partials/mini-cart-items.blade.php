@@ -7,17 +7,19 @@
 @else
     <ul class="divide-y divide-line">
         @foreach($cart->items as $item)
+            @php($itemImg = $item->variant?->image ?: $item->product->main_image)
             <li class="flex gap-3 py-4">
                 <a href="{{ $item->product->url }}" class="h-24 w-20 shrink-0 overflow-hidden rounded bg-canvas">
-                    @if($image = $item->product->main_image)
-                        <img src="{{ media_url($image) }}" alt="{{ $item->product->t('name') }}" class="h-full w-full object-cover">
+                    @if($itemImg)
+                        <img src="{{ media_url($itemImg) }}" alt="{{ $item->product->t('name') }}"
+                             class="h-full w-full {{ is_cutout_image($itemImg) ? 'object-contain p-1.5' : 'object-cover' }}">
                     @endif
                 </a>
                 <div class="flex flex-1 flex-col justify-between">
                     <div>
                         <p class="text-sm font-medium leading-snug">{{ $item->product->t('name') }}</p>
                         <p class="mt-1 text-xs text-muted">
-                            {{ collect([$item->variant?->color?->name, $item->variant?->size?->name])->filter()->implode(' / ') }}
+                            {{ collect([$item->variant?->color?->displayName(), $item->variant?->size?->name])->filter()->implode(' / ') }}
                         </p>
                     </div>
                     <div class="flex items-center justify-between text-sm">

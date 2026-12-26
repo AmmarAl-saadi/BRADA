@@ -22,6 +22,7 @@ return [
     'size' => 'المقاس',
     'colour' => 'اللون',
     'brand' => 'الماركة',
+    'all_brands' => 'كل الماركات',
     'availability' => 'التوفر',
     'in_stock_only' => 'المتوفر فقط',
     'on_sale_only' => 'المخفّض فقط',

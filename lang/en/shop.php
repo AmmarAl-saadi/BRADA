@@ -22,6 +22,7 @@ return [
     'size' => 'Size',
     'colour' => 'Colour',
     'brand' => 'Brand',
+    'all_brands' => 'All brands',
     'availability' => 'Availability',
     'in_stock_only' => 'In stock only',
     'on_sale_only' => 'On sale only',

@@ -4,7 +4,7 @@
 <section class="bg-marble py-20 md:py-28">
     <div class="container-page grid items-center gap-12 md:grid-cols-2 md:gap-16">
         <div class="relative">
-            <div class="border border-accent p-2.5">
+            <div class="border border-accent bg-surface p-2.5 shadow-soft">
                 <div class="aspect-[4/5] overflow-hidden bg-canvas">
                     @if($image)
                         <img src="{{ media_url($image) }}" alt="{{ $section->t('title') }}" loading="lazy" class="h-full w-full object-cover">
@@ -15,7 +15,6 @@
                     @endif
                 </div>
             </div>
-            <span class="pointer-events-none absolute -bottom-3 -end-3 hidden h-16 w-16 border-b border-e border-accent md:block"></span>
         </div>
 
         <div class="max-w-md">

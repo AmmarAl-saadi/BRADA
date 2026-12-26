@@ -423,10 +423,10 @@ export default function rackRack(items = [], labels = {}) {
             const mid = (n - 1) / 2;
             const open = this.openIndex;
 
-            // Tight shoulder-to-shoulder packed width like a real boutique bar
-            const railAvail = Math.min(this.stageW * 0.72, 920);
-            const baseStep = clamp(railAvail / Math.max(n + 2.1, 7), 62, 82);
-            const openExtra = clamp(this.cardW * 0.42, 96, 126);
+            // Tight shoulder-to-shoulder packed width so even outer garments #0 & #6 stay comfortably inside the frame
+            const railAvail = Math.min(this.stageW * 0.66, 840);
+            const baseStep = clamp(railAvail / Math.max(n + 2.2, 7.2), 56, 76);
+            const openExtra = clamp(this.cardW * 0.39, 90, 118);
 
             let x = (i - mid) * baseStep;
             let rot = 64; // lush 3/4 side profile facing gently inward
@@ -435,14 +435,14 @@ export default function rackRack(items = [], labels = {}) {
 
             if (open !== null && open >= 0 && open < n) {
                 if (i === open) {
-                    // Gently shift the whole group slightly so even outer #0 and #6 stay balanced inside the rail
-                    const edgeComp = (mid - open) * (baseStep * 0.14);
+                    // Gently shift the whole group slightly so outer #0 and #6 stay completely unoccluded
+                    const edgeComp = (mid - open) * (baseStep * 0.22);
                     x += edgeComp;
                     rot = 0;
                     z = 85;
                     s = 1.04;
                 } else {
-                    const edgeComp = (mid - open) * (baseStep * 0.14);
+                    const edgeComp = (mid - open) * (baseStep * 0.22);
                     const side = i < open ? -1 : 1;
                     x += edgeComp + side * openExtra;
                     rot = side < 0 ? 64 : -64;
@@ -572,13 +572,11 @@ export default function rackRack(items = [], labels = {}) {
                 swingEl.style.setProperty('--garment-b', (0.93 + openFactor * 0.07).toFixed(3));
             }
 
-            // Track the quiet garment label directly underneath whichever piece is open!
+            // Keep the garment label cleanly centered right above the SEE AVAILABILITY pill
             if (captionEl) {
                 const open = this.openIndex;
-                const st = open !== null ? this.springs[open] : null;
-                const shiftX = st ? clamp(st.x, -(this.stageW * 0.34), this.stageW * 0.34) : 0;
-                captionEl.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
-                captionEl.style.opacity = open !== null ? '1' : '0';
+                captionEl.style.transform = 'translate3d(0px, 0, 0)';
+                captionEl.style.opacity = open !== null ? '1' : '0.88';
             }
         },
 
@@ -603,6 +601,7 @@ export default function rackRack(items = [], labels = {}) {
         onItemEnter(index, event) {
             if (this.spotlight || this.drag || this.isMobile) return;
             if (event.pointerType && event.pointerType !== 'mouse') return;
+            if (event.target?.closest?.('.rack-readout')) return;
             this.hoveringStage = true;
             this.stopAutoPeek();
             this.activeIndex = index;
