@@ -1,4 +1,6 @@
 @import './rack.css';
+@import './lookbook.css';
+@import './wheel.css';
 
 @tailwind base;
 @tailwind components;

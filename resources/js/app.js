@@ -1,5 +1,7 @@
 import Alpine from 'alpinejs';
 import rackRack from './rack';
+import lookbookStage from './lookbook';
+import footwearWheel from './wheel';
 
 window.Alpine = Alpine;
 
@@ -40,6 +42,8 @@ Alpine.data('productOptions', (variants, initial = {}) => ({
 }));
 
 Alpine.data('rackRack', rackRack);
+Alpine.data('lookbookStage', lookbookStage);
+Alpine.data('footwearWheel', footwearWheel);
 
 Alpine.data('miniCart', (count = 0) => ({
     open: false,

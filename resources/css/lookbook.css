@@ -1,0 +1,630 @@
+/* ------------------------------------------------------------------
+ | Design 2 — "Try the Look." Full-Outfit Editorial Lookbook
+ * ------------------------------------------------------------------ */
+
+.lookbook {
+    position: relative;
+    width: 100%;
+    border-bottom: 1px solid var(--c-border, #e3d7c3);
+    background: var(--rack-studio, #f5efe4);
+    color: var(--c-text, #241a12);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.lookbook-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem clamp(1rem, 3vw, 2.5rem);
+    border-bottom: 1px solid rgba(36, 26, 18, 0.08);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--c-muted, #7a6a58);
+}
+
+.lookbook-topbar a {
+    color: var(--c-text, #241a12);
+    font-weight: 500;
+    transition: color 0.25s ease;
+}
+
+.lookbook-topbar a:hover {
+    color: var(--c-accent, #b08d57);
+}
+
+.lookbook-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(305px, 375px);
+    min-height: clamp(34rem, 78vh, 45rem);
+}
+
+/* ---- Left editorial stage ---------------------------------------- */
+.lookbook-stage-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(100% 75% at 50% 6%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 62%),
+        radial-gradient(85% 65% at 50% 100%, rgba(33, 23, 16, 0.06) 0%, rgba(33, 23, 16, 0) 70%),
+        var(--rack-studio, #f5efe4);
+    overflow: hidden;
+}
+
+.lookbook-header {
+    position: relative;
+    z-index: 60;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: clamp(1.35rem, 3vh, 2.2rem) clamp(1.25rem, 3.2vw, 2.75rem) 0;
+    pointer-events: none;
+}
+
+.lookbook-heading-block {
+    pointer-events: auto;
+}
+
+.lookbook-title {
+    font-family: var(--font-heading, Georgia, serif);
+    font-size: clamp(1.9rem, 3.2vw, 2.85rem);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    color: var(--c-text, #241a12);
+}
+
+.lookbook-sub {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--c-muted, #7a6a58);
+}
+
+.lookbook-focus-eyebrow {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--c-muted, #7a6a58);
+}
+
+[dir='rtl'] .lookbook-focus-eyebrow,
+[dir='rtl'] .lookbook-sidebar-count,
+[dir='rtl'] .lookbook-piece-eyebrow {
+    letter-spacing: 0;
+}
+
+.lookbook-focus-title {
+    margin-top: 0.2rem;
+    font-family: var(--font-heading, Georgia, serif);
+    font-size: clamp(1.45rem, 2.4vw, 2rem);
+    font-weight: 400;
+    line-height: 1.1;
+}
+
+.lookbook-close-focus {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid rgba(36, 26, 18, 0.2);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--c-text, #241a12);
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+
+.lookbook-close-focus:hover {
+    border-color: var(--c-text, #241a12);
+    background: #fff;
+    transform: scale(1.05);
+}
+
+/* ---- Model carousel stage ---------------------------------------- */
+.lookbook-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: clamp(25rem, 58vh, 35rem);
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    cursor: grab;
+}
+
+.lookbook-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.lookbook-stage:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+.lookbook-floor {
+    position: absolute;
+    left: 50%;
+    bottom: 1.25rem;
+    width: min(76%, 560px);
+    height: 1.7rem;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(33, 23, 16, 0.14) 0%, rgba(33, 23, 16, 0.04) 55%, rgba(33, 23, 16, 0) 78%);
+    filter: blur(7px);
+    pointer-events: none;
+}
+
+.lookbook-item {
+    position: absolute;
+    left: 50%;
+    bottom: 1.1rem;
+    height: min(92%, 33.5rem);
+    aspect-ratio: 3 / 4;
+    margin-left: calc(min(92%, 33.5rem) * 0.75 / -2);
+    transform-origin: 50% 92%;
+    transition: filter 0.36s ease, opacity 0.36s ease;
+    will-change: transform, opacity, filter;
+}
+
+.lookbook-stage.is-focused .lookbook-item {
+    transition: transform 0.52s cubic-bezier(0.22, 0.8, 0.24, 1), filter 0.4s ease, opacity 0.4s ease;
+}
+
+.lookbook-model-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.lookbook-model-btn:focus,
+.lookbook-model-btn:focus-visible {
+    outline: none;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+.lookbook-model-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 18px 22px rgba(33, 23, 16, 0.12));
+}
+
+/* ---- Interactive Hotspot Pins (visible in Focus mode) ------------ */
+.lookbook-pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+button.lookbook-pin {
+    position: absolute;
+    z-index: 40;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.95rem;
+    height: 1.95rem;
+    transform: translate(-50%, -50%) scale(0.85);
+    border: 1.5px solid rgba(36, 26, 18, 0.16);
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.94);
+    color: var(--c-text, #241a12);
+    font-size: 0.7rem;
+    font-weight: 700;
+    box-shadow: 0 6px 18px rgba(33, 23, 16, 0.24);
+    cursor: pointer;
+    transition: transform 0.28s cubic-bezier(0.2, 1.3, 0.4, 1), background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    animation: lookbook-pin-pop 0.4s cubic-bezier(0.2, 1.35, 0.4, 1) both;
+}
+
+button.lookbook-pin::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    opacity: 0.7;
+    animation: lookbook-pulse 2.2s ease-out infinite;
+}
+
+button.lookbook-pin:hover,
+button.lookbook-pin.is-hot {
+    transform: translate(-50%, -50%) scale(1.18);
+    background-color: var(--c-primary, #241a12);
+    border-color: var(--c-primary, #241a12);
+    color: var(--c-primary-fg, #f7edda);
+}
+
+@keyframes lookbook-pin-pop {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes lookbook-pulse {
+    0% { transform: scale(0.95); opacity: 0.75; }
+    100% { transform: scale(1.55); opacity: 0; }
+}
+
+/* ---- Stage Arrows & Progress Dots -------------------------------- */
+.lookbook-arrow {
+    position: absolute;
+    top: 52%;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    transform: translateY(-50%);
+    border: 1px solid rgba(36, 26, 18, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.62);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--c-text, #241a12);
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.lookbook-stage-wrap:hover .lookbook-arrow,
+.lookbook-arrow:focus-visible {
+    opacity: 1;
+}
+
+.lookbook-arrow:hover {
+    border-color: var(--c-accent, #b08d57);
+}
+
+.lookbook-arrow--left {
+    left: clamp(0.65rem, 2vw, 1.5rem);
+}
+
+.lookbook-arrow--right {
+    right: clamp(0.65rem, 2vw, 1.5rem);
+}
+
+.lookbook-dots {
+    position: relative;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.45rem 1rem 1rem;
+}
+
+.lookbook-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(36, 26, 18, 0.22);
+    cursor: pointer;
+    transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.lookbook-dot.is-on {
+    width: 1.65rem;
+    background: var(--c-primary, #241a12);
+}
+
+/* ---- Right Sidebar ("In this look") ------------------------------ */
+.lookbook-sidebar {
+    display: flex;
+    flex-direction: column;
+    border-inline-start: 1px solid rgba(36, 26, 18, 0.1);
+    background: var(--c-bg, #fbf7ef);
+    padding: clamp(1.25rem, 2.6vh, 1.85rem) clamp(1.1rem, 2vw, 1.6rem);
+}
+
+.lookbook-sidebar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(36, 26, 18, 0.08);
+}
+
+.lookbook-sidebar-title {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--c-text, #241a12);
+}
+
+.lookbook-sidebar-count {
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--c-muted, #7a6a58);
+}
+
+.lookbook-pieces {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    flex: 1 1 auto;
+}
+
+.lookbook-piece {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem;
+    border: 1px solid rgba(36, 26, 18, 0.08);
+    border-radius: 8px;
+    background: rgba(244, 236, 221, 0.42);
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lookbook-piece:hover,
+.lookbook-piece.is-hot {
+    border-color: rgba(36, 26, 18, 0.35);
+    background: #ffffff;
+    box-shadow: 0 10px 24px -16px rgba(33, 23, 16, 0.35);
+    transform: translateY(-1px);
+}
+
+.lookbook-piece-thumb {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    padding: 0.35rem;
+    border-radius: 6px;
+    background: var(--rack-studio, #f5efe4);
+    overflow: hidden;
+}
+
+.lookbook-piece-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.lookbook-piece-num {
+    position: absolute;
+    top: 0.28rem;
+    inset-inline-end: 0.28rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--c-text, #241a12);
+    font-size: 0.58rem;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.lookbook-piece-new {
+    position: absolute;
+    top: 0.28rem;
+    inset-inline-start: 0.28rem;
+    padding: 0.1rem 0.32rem;
+    border-radius: 2px;
+    background: var(--c-primary, #241a12);
+    color: var(--c-primary-fg, #f7edda);
+    font-size: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.lookbook-piece-info {
+    min-width: 0;
+}
+
+.lookbook-piece-eyebrow {
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-muted, #7a6a58);
+}
+
+.lookbook-piece-name {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--c-text, #241a12);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lookbook-piece-name:hover {
+    color: var(--c-accent, #b08d57);
+}
+
+.lookbook-piece-price {
+    margin-top: 0.18rem;
+    font-size: 0.74rem;
+    color: var(--c-muted, #7a6a58);
+}
+
+.lookbook-piece-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    border: 1px solid rgba(36, 26, 18, 0.18);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c-text, #241a12);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.lookbook-piece-add:hover,
+.lookbook-piece-add.is-added {
+    background: var(--c-primary, #241a12);
+    border-color: var(--c-primary, #241a12);
+    color: var(--c-primary-fg, #f7edda);
+}
+
+/* ---- Bottom Bundle Summary --------------------------------------- */
+.lookbook-bundle {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(36, 26, 18, 0.1);
+}
+
+.lookbook-bundle-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.lookbook-bundle-title {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--c-text, #241a12);
+}
+
+.lookbook-bundle-sub {
+    margin-top: 0.15rem;
+    font-size: 0.68rem;
+    color: var(--c-muted, #7a6a58);
+}
+
+.lookbook-bundle-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    white-space: nowrap;
+}
+
+.lookbook-bundle-old {
+    font-size: 0.72rem;
+    color: var(--c-muted, #7a6a58);
+    text-decoration: line-through;
+    opacity: 0.75;
+}
+
+.lookbook-bundle-new {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--c-text, #241a12);
+}
+
+button.lookbook-bundle-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 0.85rem;
+    padding: 0.78rem 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--c-primary, #241a12);
+    color: var(--c-primary-fg, #f7edda);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+[dir='rtl'] button.lookbook-bundle-cta {
+    letter-spacing: 0;
+}
+
+button.lookbook-bundle-cta:hover {
+    background-color: #3a2b1e;
+}
+
+.lookbook-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.75rem;
+    z-index: 200;
+    transform: translateX(-50%);
+    padding: 0.75rem 1.35rem;
+    border-radius: 999px;
+    background: var(--c-primary, #241a12);
+    color: var(--c-primary-fg, #f7edda);
+    font-size: 0.76rem;
+    font-weight: 500;
+    box-shadow: 0 14px 32px rgba(20, 14, 9, 0.28);
+}
+
+/* ---- Responsive -------------------------------------------------- */
+@media (max-width: 960px) {
+    .lookbook-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lookbook-sidebar {
+        border-inline-start: 0;
+        border-top: 1px solid rgba(36, 26, 18, 0.1);
+    }
+
+    .lookbook-stage {
+        min-height: 24.5rem;
+    }
+
+    .lookbook-item {
+        height: 22.5rem;
+        margin-left: calc(22.5rem * 0.75 / -2);
+    }
+}
+
+@media (max-width: 640px) {
+    .lookbook-topbar {
+        font-size: 0.62rem;
+    }
+
+    .lookbook-stage {
+        min-height: 23.5rem;
+    }
+
+    .lookbook-item {
+        height: 20.2rem;
+        bottom: 0.9rem;
+        margin-left: calc(20.2rem * 0.75 / -2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lookbook-pin::after {
+        animation: none;
+    }
+
+    .lookbook-item,
+    .lookbook-pin,
+    .lookbook-piece {
+        transition: none !important;
+    }
+}

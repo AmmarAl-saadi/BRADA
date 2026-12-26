@@ -1,0 +1,608 @@
+/* ------------------------------------------------------------------
+ | Design 3 — Footwear 3D Orbital Wheel Showcase
+ * ------------------------------------------------------------------ */
+
+.wheel-section {
+    position: relative;
+    width: 100%;
+    border-bottom: 1px solid var(--c-border, #e3d7c3);
+    background:
+        radial-gradient(95% 80% at 50% 42%, #ffffff 0%, rgba(251, 247, 239, 0.72) 55%, var(--rack-studio, #f5efe4) 100%);
+    color: var(--c-text, #241a12);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.wheel-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(33rem, 76vh, 44rem);
+    overflow: hidden;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    cursor: grab;
+}
+
+.wheel-stage.is-dragging {
+    cursor: grabbing;
+}
+
+.wheel-stage:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+/* ---- Top-left product readout ------------------------------------ */
+.wheel-readout {
+    position: absolute;
+    top: clamp(1.5rem, 5vh, 3.2rem);
+    inset-inline-start: clamp(1.25rem, 4.5vw, 4rem);
+    z-index: 80;
+    max-width: min(54vw, 24rem);
+    pointer-events: auto;
+}
+
+.wheel-counter {
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--c-muted, #7a6a58);
+}
+
+.wheel-title {
+    margin-top: 0.35rem;
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: clamp(1.5rem, 3vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--c-text, #241a12);
+}
+
+[dir='rtl'] .wheel-title,
+[dir='rtl'] .wheel-scrub-label,
+[dir='rtl'] .wheel-modal-title,
+[dir='rtl'] .wheel-modal-size-label {
+    letter-spacing: 0;
+}
+
+.wheel-price {
+    margin-top: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #544637;
+}
+
+.wheel-details-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.85rem;
+    padding: 0 0 0.2rem;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    background: transparent;
+    color: var(--c-text, #241a12);
+    font-size: 0.74rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.22s ease, gap 0.22s ease;
+}
+
+.wheel-details-btn:hover {
+    color: var(--c-accent, #b08d57);
+    gap: 0.65rem;
+}
+
+/* ---- Diagonal Orbital Arc Shoes ---------------------------------- */
+.wheel-track {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.wheel-item {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: clamp(15rem, 30vw, 27rem);
+    aspect-ratio: 3 / 2;
+    margin-left: calc(clamp(15rem, 30vw, 27rem) / -2);
+    margin-top: calc(clamp(15rem, 30vw, 27rem) * 0.666 / -2);
+    transform-origin: 50% 50%;
+    will-change: transform, opacity;
+}
+
+.wheel-shoe-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.wheel-shoe-btn:focus,
+.wheel-shoe-btn:focus-visible {
+    outline: none;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+.wheel-shoe-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 24px 24px rgba(33, 23, 16, 0.16));
+    transition: filter 0.35s ease;
+}
+
+.wheel-item.is-active .wheel-shoe-img {
+    filter: drop-shadow(0 30px 28px rgba(33, 23, 16, 0.22));
+}
+
+/* ---- Bottom-center Tactile Knurled Thumbwheel -------------------- */
+.wheel-scrub-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(1.1rem, 3.2vh, 2rem);
+    z-index: 80;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.wheel-scrub-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--c-text, #241a12);
+    opacity: 0.6;
+}
+
+.wheel-scrub-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.wheel-scrub-end {
+    font-size: 0.6rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--c-muted, #7a6a58);
+}
+
+.wheel-scrubber {
+    position: relative;
+    width: clamp(11.5rem, 24vw, 15.5rem);
+    height: 1.05rem;
+    border-radius: 999px;
+    border: 1px solid rgba(36, 26, 18, 0.28);
+    background: linear-gradient(
+        90deg,
+        #6d6860 0%,
+        #d6d2cb 16%,
+        #f8f6f2 50%,
+        #d6d2cb 84%,
+        #6d6860 100%
+    );
+    box-shadow:
+        inset 0 2px 4px rgba(24, 18, 12, 0.36),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.72),
+        0 4px 12px -4px rgba(33, 23, 16, 0.26);
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+}
+
+.wheel-scrubber.is-grabbing {
+    cursor: grabbing;
+}
+
+.wheel-scrubber-ticks {
+    position: absolute;
+    inset: 1px;
+    border-radius: 999px;
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(36, 26, 18, 0.38) 0px,
+        rgba(36, 26, 18, 0.38) 1px,
+        transparent 1px,
+        transparent 8px
+    );
+    /* Cylindrical shading over ticks so the thumbwheel reads genuinely 3D */
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 22%, #000 78%, rgba(0, 0, 0, 0.25));
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 22%, #000 78%, rgba(0, 0, 0, 0.25));
+}
+
+.wheel-scrub-label {
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--c-muted, #7a6a58);
+}
+
+/* ---- Bottom-right Quick Size Matrix ------------------------------ */
+.wheel-quick-sizes {
+    position: absolute;
+    bottom: clamp(1.2rem, 3.5vh, 2.2rem);
+    inset-inline-end: clamp(1.25rem, 4.5vw, 4rem);
+    z-index: 80;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(2.85rem, 3.25rem));
+    gap: 0.38rem;
+}
+
+button.wheel-size-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.35rem;
+    border: 1px solid rgba(36, 26, 18, 0.16);
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.68);
+    color: var(--c-text, #241a12);
+    font-size: 0.72rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+}
+
+button.wheel-size-btn:hover:not(:disabled):not(.is-on) {
+    border-color: var(--c-primary, #241a12);
+    background-color: #ffffff;
+}
+
+button.wheel-size-btn.is-on,
+button.wheel-size-btn.is-on:hover {
+    background-color: var(--c-primary, #241a12);
+    border-color: var(--c-primary, #241a12);
+    color: var(--c-primary-fg, #f7edda);
+}
+
+button.wheel-size-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+/* ---- Split Quick-View Modal (Video 2 Frames 2–5 & 12–13) --------- */
+body.wheel-lock {
+    overflow: hidden;
+}
+
+.wheel-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    background:
+        radial-gradient(100% 80% at 32% 46%, #ffffff 0%, #f6f2ea 62%, #eee7da 100%);
+    color: var(--c-text, #241a12);
+}
+
+.wheel-modal-t {
+    transition: opacity 0.28s ease;
+}
+
+.wheel-modal-t--off {
+    opacity: 0;
+}
+
+.wheel-modal-t--on {
+    opacity: 1;
+}
+
+.wheel-modal-close {
+    position: absolute;
+    top: clamp(1rem, 3vh, 2rem);
+    inset-inline-end: clamp(1rem, 3.2vw, 2.5rem);
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.45rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--c-text, #241a12);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.wheel-modal-close:hover {
+    opacity: 0.6;
+}
+
+.wheel-modal-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    width: 100%;
+    max-width: 1440px;
+    height: 100%;
+    padding: clamp(3.6rem, 7vh, 5rem) clamp(1.25rem, 4.5vw, 4.5rem) clamp(1.5rem, 4vh, 2.75rem);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+}
+
+.wheel-modal-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 0;
+}
+
+.wheel-modal-hero {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 1rem;
+}
+
+.wheel-modal-hero img {
+    max-width: min(92%, 34rem);
+    max-height: min(100%, 48vh);
+    object-fit: contain;
+    filter: drop-shadow(0 30px 28px rgba(33, 23, 16, 0.18));
+    transition: filter 0.26s ease, transform 0.26s ease, opacity 0.26s ease;
+}
+
+.wheel-modal-hero img.is-blurred {
+    filter: blur(12px) drop-shadow(0 20px 20px rgba(33, 23, 16, 0.12));
+    transform: scale(0.95);
+    opacity: 0.5;
+}
+
+.wheel-modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-top: 1rem;
+}
+
+.wheel-thumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+button.wheel-thumb {
+    width: 3.15rem;
+    height: 2.35rem;
+    padding: 0.22rem;
+    border: 1px solid rgba(36, 26, 18, 0.14);
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.wheel-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.wheel-thumb.is-on {
+    border-color: var(--c-primary, #241a12);
+    box-shadow: 0 0 0 1px var(--c-primary, #241a12);
+}
+
+.wheel-modal-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+button.wheel-step-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid rgba(36, 26, 18, 0.2);
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.65);
+    color: var(--c-text, #241a12);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+button.wheel-step-btn:hover {
+    background-color: var(--c-primary, #241a12);
+    border-color: var(--c-primary, #241a12);
+    color: var(--c-primary-fg, #f7edda);
+}
+
+.wheel-modal-right {
+    display: flex;
+    flex-direction: column;
+    max-width: 27rem;
+}
+
+.wheel-modal-title {
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    transition: filter 0.24s ease, opacity 0.24s ease;
+}
+
+.wheel-modal-title.is-blurred {
+    filter: blur(5px);
+    opacity: 0.55;
+}
+
+.wheel-modal-price {
+    margin-top: 0.55rem;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #4b3d2f;
+}
+
+.wheel-modal-size-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    margin-bottom: 0.6rem;
+}
+
+.wheel-modal-size-label {
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--c-muted, #7a6a58);
+}
+
+.wheel-modal-size-val {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--c-text, #241a12);
+}
+
+.wheel-modal-sizes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+}
+
+button.wheel-modal-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: 3.15rem;
+    margin-top: 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--c-primary, #241a12);
+    color: var(--c-primary-fg, #f7edda);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+button.wheel-modal-cta:disabled {
+    background-color: #b5aea4;
+    color: #f9f6f0;
+    cursor: not-allowed;
+}
+
+button.wheel-modal-cta:hover:not(:disabled) {
+    background-color: #3a2b1e;
+}
+
+.wheel-spinner {
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid rgba(247, 237, 218, 0.32);
+    border-top-color: #f7edda;
+    border-radius: 999px;
+    animation: wheel-spin 0.65s linear infinite;
+}
+
+@keyframes wheel-spin {
+    to { transform: rotate(360deg); }
+}
+
+.wheel-modal-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: flex-start;
+    margin-top: 1.15rem;
+    padding-bottom: 0.2rem;
+    border-bottom: 1px solid rgba(36, 26, 18, 0.45);
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--c-text, #241a12);
+    transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.wheel-modal-link:hover {
+    color: var(--c-accent, #b08d57);
+    gap: 0.65rem;
+}
+
+/* ---- Responsive -------------------------------------------------- */
+@media (max-width: 900px) {
+    .wheel-quick-sizes {
+        display: none;
+    }
+
+    .wheel-modal-grid {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+        align-content: start;
+        gap: 1.25rem;
+        padding: 4rem 1.25rem 2rem;
+    }
+
+    .wheel-modal-left {
+        height: auto;
+    }
+
+    .wheel-modal-hero img {
+        max-height: 30vh;
+    }
+
+    .wheel-modal-right {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .wheel-stage {
+        height: 29rem;
+    }
+
+    .wheel-readout {
+        top: 1.2rem;
+        max-width: 82vw;
+    }
+
+    .wheel-item {
+        top: 53%;
+        width: 15.5rem;
+        margin-left: -7.75rem;
+        margin-top: -5.15rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wheel-modal-hero img,
+    .wheel-modal-title,
+    .wheel-modal-t {
+        transition: none !important;
+    }
+}

@@ -5,6 +5,8 @@ namespace App\Enums;
 enum SectionType: string
 {
     case Hero = 'hero';
+    case Lookbook = 'lookbook';
+    case FootwearWheel = 'footwear_wheel';
     case CategoryTiles = 'category_tiles';
     case NewArrivals = 'new_arrivals';
     case Rack = 'rack';

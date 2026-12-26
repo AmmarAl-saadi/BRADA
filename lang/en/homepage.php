@@ -3,6 +3,8 @@
 return [
     'sections' => [
         'hero' => 'Hero slider',
+        'lookbook' => 'Try the Look (Shop the Look)',
+        'footwear_wheel' => 'Footwear 3D Orbital Wheel',
         'category_tiles' => 'Category tiles',
         'new_arrivals' => 'New arrivals',
         'rack' => '3D clothing rack',

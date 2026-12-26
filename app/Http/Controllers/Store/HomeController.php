@@ -40,11 +40,26 @@ class HomeController
                 'banners' => Banner::visible()->where('placement', 'home_hero')->get(),
                 'categories' => Category::active()->roots()->orderBy('position')->limit(8)->get(),
                 'products' => Product::published()
+                    ->whereNotIn('slug', [
+                        'suede-loafers',
+                        'court-leather-low',
+                        'onyx-sculpt-runner',
+                        'desert-suede-chukka',
+                        'cobalt-high-top',
+                        'stone-knit-trainer',
+                        'ivory-heritage-low',
+                    ])
                     ->with(['images', 'category', 'variants.color'])
                     ->latest('published_at')
                     ->latest('id')
                     ->limit(8)
                     ->get(),
+            ],
+            SectionType::Lookbook => [
+                'looks' => $this->buildLooks(),
+            ],
+            SectionType::FootwearWheel => [
+                'shoes' => $this->buildFootwearWheel(),
             ],
             SectionType::CategoryTiles => [
                 'categories' => Category::active()
@@ -110,5 +125,192 @@ class HomeController
             ],
             default => [],
         };
+    }
+
+    /**
+     * Build the curated 5 head-to-toe editorial looks mapped to real Brada products.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function buildLooks(): array
+    {
+        $definitions = [
+            [
+                'id' => 'look-01',
+                'num' => '01',
+                'name_en' => 'Gallery Opening',
+                'name_ar' => 'افتتاح المعرض',
+                'image' => 'demo/looks/look-01.webp',
+                'pieces' => [
+                    ['slug' => 'merino-cardigan', 'pin' => ['x' => 50, 'y' => 30], 'is_new' => true],
+                    ['slug' => 'corduroy-straight-trousers', 'pin' => ['x' => 48, 'y' => 63], 'is_new' => false],
+                    ['slug' => 'suede-loafers', 'pin' => ['x' => 44, 'y' => 92], 'is_new' => false],
+                ],
+            ],
+            [
+                'id' => 'look-02',
+                'num' => '02',
+                'name_en' => 'Amman Tailoring',
+                'name_ar' => 'خياطة عمّان',
+                'image' => 'demo/looks/look-02.webp',
+                'pieces' => [
+                    ['slug' => 'linen-blazer', 'pin' => ['x' => 41, 'y' => 32], 'is_new' => false],
+                    ['slug' => 'pleated-wide-trousers', 'pin' => ['x' => 52, 'y' => 64], 'is_new' => false],
+                    ['slug' => 'suede-loafers', 'pin' => ['x' => 44, 'y' => 92], 'is_new' => false],
+                ],
+            ],
+            [
+                'id' => 'look-03',
+                'num' => '03',
+                'name_en' => 'Studio Day',
+                'name_ar' => 'يوم في الاستوديو',
+                'image' => 'demo/looks/look-03.webp',
+                'pieces' => [
+                    ['slug' => 'cashmere-crewneck', 'pin' => ['x' => 50, 'y' => 33], 'is_new' => true],
+                    ['slug' => 'wide-leg-jeans', 'pin' => ['x' => 49, 'y' => 65], 'is_new' => false],
+                    ['slug' => 'ivory-heritage-low', 'pin' => ['x' => 43, 'y' => 92], 'is_new' => true],
+                ],
+            ],
+            [
+                'id' => 'look-04',
+                'num' => '04',
+                'name_en' => 'Quiet Utility',
+                'name_ar' => 'أناقة هادئة',
+                'image' => 'demo/looks/look-04.webp',
+                'pieces' => [
+                    ['slug' => 'poplin-oversized-shirt', 'pin' => ['x' => 51, 'y' => 33], 'is_new' => false],
+                    ['slug' => 'tapered-chinos', 'pin' => ['x' => 49, 'y' => 65], 'is_new' => false],
+                    ['slug' => 'suede-loafers', 'pin' => ['x' => 44, 'y' => 92], 'is_new' => false],
+                ],
+            ],
+            [
+                'id' => 'look-05',
+                'num' => '05',
+                'name_en' => 'Weekend Layer',
+                'name_ar' => 'إطلالة نهاية الأسبوع',
+                'image' => 'demo/looks/look-05.webp',
+                'pieces' => [
+                    ['slug' => 'boxy-cropped-jacket', 'pin' => ['x' => 41, 'y' => 31], 'is_new' => true],
+                    ['slug' => 'tailored-wool-trousers', 'pin' => ['x' => 51, 'y' => 64], 'is_new' => false],
+                    ['slug' => 'onyx-sculpt-runner', 'pin' => ['x' => 43, 'y' => 92], 'is_new' => true],
+                ],
+            ],
+        ];
+
+        $slugs = collect($definitions)->flatMap(fn ($d) => collect($d['pieces'])->pluck('slug'))->unique()->all();
+        $productsBySlug = Product::published()
+            ->whereIn('slug', $slugs)
+            ->with(['images', 'category', 'brand', 'variants' => fn ($q) => $q->where('is_active', true)->orderByDesc('stock')])
+            ->get()
+            ->keyBy('slug');
+
+        $isArabic = app()->getLocale() === 'ar';
+        $looks = [];
+
+        foreach ($definitions as $def) {
+            $pieces = [];
+            $sum = 0.0;
+
+            foreach ($def['pieces'] as $idx => $pieceDef) {
+                $product = $productsBySlug->get($pieceDef['slug']);
+                if (! $product) {
+                    continue;
+                }
+
+                $variant = $product->variants->first();
+                $priceNum = (float) ($variant?->effective_price ?? $product->base_price);
+                $sum += $priceNum;
+
+                $pieces[] = [
+                    'index' => $idx + 1,
+                    'product_id' => $product->id,
+                    'variant_id' => $variant?->id,
+                    'title' => $product->t('name'),
+                    'eyebrow' => strtoupper($product->category?->t('name') ?: 'BRADA'),
+                    'price' => money($priceNum),
+                    'price_num' => $priceNum,
+                    'image' => $product->main_image ? media_url($product->main_image) : '',
+                    'url' => $product->url,
+                    'is_new' => (bool) ($pieceDef['is_new'] || $product->is_new),
+                    'pin' => $pieceDef['pin'],
+                ];
+            }
+
+            if ($pieces === []) {
+                continue;
+            }
+
+            $bundlePrice = round($sum * 0.9, 3);
+
+            $looks[] = [
+                'id' => $def['id'],
+                'num' => $def['num'],
+                'name' => $isArabic ? $def['name_ar'] : $def['name_en'],
+                'image' => media_url($def['image']),
+                'pieces' => $pieces,
+                'original_total' => money($sum),
+                'bundle_total' => money($bundlePrice),
+            ];
+        }
+
+        return $looks;
+    }
+
+    /**
+     * Build the 7 footwear silhouettes for the 3D Orbital Wheel showcase.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    protected function buildFootwearWheel(): array
+    {
+        $slugs = [
+            'suede-loafers',
+            'court-leather-low',
+            'onyx-sculpt-runner',
+            'desert-suede-chukka',
+            'cobalt-high-top',
+            'stone-knit-trainer',
+            'ivory-heritage-low',
+        ];
+
+        $products = Product::published()
+            ->whereIn('slug', $slugs)
+            ->with(['images', 'variants.size', 'category'])
+            ->get()
+            ->keyBy('slug');
+
+        $shoes = [];
+        foreach ($slugs as $slug) {
+            $product = $products->get($slug);
+            if (! $product) {
+                continue;
+            }
+
+            $sizes = $product->variants
+                ->where('is_active', true)
+                ->filter(fn ($v) => $v->size && preg_match('/^\d{2}$/', (string) $v->size->name))
+                ->sortBy(fn ($v) => (int) $v->size->name)
+                ->values()
+                ->map(fn ($v) => [
+                    'id' => $v->size->id,
+                    'variant_id' => $v->id,
+                    'label' => (string) $v->size->name,
+                    'in_stock' => $v->stock > 0,
+                ])
+                ->all();
+
+            $shoes[] = [
+                'id' => $product->id,
+                'slug' => $product->slug,
+                'title' => $product->t('name'),
+                'subtitle' => $product->t('short_description'),
+                'price' => money($product->base_price),
+                'image' => $product->main_image ? media_url($product->main_image) : '',
+                'url' => $product->url,
+                'sizes' => $sizes,
+            ];
+        }
+
+        return $shoes;
     }
 }
