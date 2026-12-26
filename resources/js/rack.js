@@ -689,6 +689,10 @@ export default function rackRack(items = [], labels = {}) {
             const swing = swayOn ? clamp(-this.velocity * 0.9, -6, 6) : 0;
             const t = this.clock;
 
+            const stage = this.$refs.stage;
+            const rail = stage?.querySelector('.rack-rail');
+            const railHalf = rail ? Math.max(120, rail.offsetWidth / 2 - 18) : 9999;
+
             for (let i = 0; i < this.els.length; i++) {
                 const el = this.els[i];
                 const swingEl = el.querySelector('.rack-swing');
@@ -698,13 +702,14 @@ export default function rackRack(items = [], labels = {}) {
                 const abs = Math.abs(offset);
                 const sign = offset > 0 ? 1 : -1;
                 const near = smooth(1 - abs); // 1 at the centre, 0 at neighbours
-                const hidden = abs > 5.5;
 
                 // Video-style cluster: neighbours hang nearly sideways along the rail
                 // and smoothly part left/right when the active piece turns to face forward.
                 const part = sign * gap * smooth(clamp(abs, 0, 1));
 
                 const x = (offset * spacing + part) * dir;
+                const pastRail = Math.abs(x) > railHalf;
+                const hidden = abs > 5.5 || pastRail;
                 const tiltAbs = abs < 1 ? abs * 74 : Math.min(82, 74 + (abs - 1) * 2.5);
                 const tilt = abs < 0.0001 ? 0 : -dir * sign * tiltAbs;
                 const z = 95 * near - Math.min(abs, 4) * 18;
@@ -714,7 +719,8 @@ export default function rackRack(items = [], labels = {}) {
                     ? Math.sin(t * 1.1 + i * 1.9) * 0.55 * (1 - near * 0.92)
                       + swing * (0.16 + 0.84 * (1 - near * 0.8))
                     : 0;
-                const opacity = hidden ? 0 : clamp(1 - Math.max(0, abs - 4.2) * 0.6, 0.25, 1);
+                const edgeFade = clamp((railHalf - Math.abs(x)) / 36, 0, 1);
+                const opacity = hidden ? 0 : clamp(1 - Math.max(0, abs - 4.2) * 0.6, 0.25, 1) * edgeFade;
                 el.style.zIndex = String(100 - Math.round(abs * 10));
                 el.style.pointerEvents = hidden ? 'none' : 'auto';
                 el.classList.toggle('is-active', i === this.activeIndex);

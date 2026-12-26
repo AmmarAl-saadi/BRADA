@@ -80,8 +80,8 @@
 .rack-rail {
     position: absolute;
     top: clamp(4.6rem, 11vh, 6.6rem);
-    left: clamp(5%, 13vw, 21%);
-    right: clamp(5%, 13vw, 21%);
+    left: clamp(2.5%, 6vw, 12%);
+    right: clamp(2.5%, 6vw, 12%);
     height: 0.36rem;
     z-index: 5;
     pointer-events: none;
